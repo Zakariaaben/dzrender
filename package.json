@@ -1,0 +1,38 @@
+{
+  "name": "archimagine",
+  "private": true,
+  "type": "module",
+  "workspaces": {
+    "packages": [
+      "apps/*",
+      "packages/*"
+    ],
+    "catalog": {
+      "zod": "^4.0.2",
+      "@trpc/server": "^11.5.0",
+      "@trpc/client": "^11.5.0",
+      "better-auth": "^1.3.28",
+      "dotenv": "^17.2.2"
+    }
+  },
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "check-types": "turbo check-types",
+    "dev:native": "turbo -F native dev",
+    "dev:web": "turbo -F web dev",
+    "db:push": "turbo -F @archimagine/db db:push",
+    "db:studio": "turbo -F @archimagine/db db:studio",
+    "db:generate": "turbo -F @archimagine/db db:generate",
+    "db:migrate": "turbo -F @archimagine/db db:migrate"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.2",
+    "zod": "^4.1.11"
+  },
+  "devDependencies": {
+    "turbo": "^2.5.4",
+    "@types/node": "^22.13.11"
+  },
+  "packageManager": "bun@1.3.2"
+}
