@@ -17,11 +17,15 @@
     "typescript": "^5"
   },
   "dependencies": {
-    "@trpc/server": "catalog:",
+    "@ai-sdk/google": "^2.0.40",
+    "@ai-sdk/google-vertex": "^3.0.72",
+    "@archimagine/auth": "workspace:*",
+    "@archimagine/db": "workspace:*",
     "@trpc/client": "catalog:",
+    "@trpc/server": "catalog:",
+    "@chargily/chargily-pay": "catalog:",
     "dotenv": "catalog:",
     "zod": "catalog:",
-    "@archimagine/auth": "workspace:*",
-    "@archimagine/db": "workspace:*"
-  }
+    "ai": "^5.0.98"
+    }
 }

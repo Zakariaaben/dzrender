@@ -1,4 +1,8 @@
-import { pgTable, text, timestamp, boolean, serial } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, boolean, serial, integer } from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
+import { project } from "./projects";
+import { generation } from "./generations";
+import { transaction } from "./transactions";
 
 export const user = pgTable("user", {
 	id: text("id").primaryKey(),
@@ -6,9 +10,16 @@ export const user = pgTable("user", {
 	email: text("email").notNull().unique(),
 	emailVerified: boolean("email_verified").notNull(),
 	image: text("image"),
+	credits: integer().default(0),
 	createdAt: timestamp("created_at").notNull(),
 	updatedAt: timestamp("updated_at").notNull(),
 });
+
+export const userRelations = relations(user, ({ many }) => ({
+	projects: many(project),
+	generations: many(generation),
+	transactions: many(transaction),
+}));
 
 export const session = pgTable("session", {
 	id: text("id").primaryKey(),

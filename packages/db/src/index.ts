@@ -1,3 +1,14 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 
-export const db = drizzle(process.env.DATABASE_URL || "");
+import * as schema from "./schema/index";
+
+export {
+    schema
+}
+
+export { eq, sql, and, or, not, inArray } from "drizzle-orm";
+
+export const db = drizzle(process.env.DATABASE_URL || "", {
+    schema: schema,
+});
+

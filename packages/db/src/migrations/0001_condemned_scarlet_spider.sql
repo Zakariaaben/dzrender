@@ -1,0 +1,2 @@
+CREATE TYPE "public"."transaction_status" AS ENUM('SUCCESS', 'FAILED', 'PENDING', 'EXPIRED', 'CANCELED');--> statement-breakpoint
+ALTER TABLE "transaction" ADD COLUMN "status" "transaction_status" DEFAULT 'SUCCESS' NOT NULL;
