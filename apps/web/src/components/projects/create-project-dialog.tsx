@@ -1,5 +1,5 @@
 import { useState } from "react";
-import {  useTRPC } from "@/utils/trpc";
+import { useTRPC } from "@/utils/trpc";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -32,19 +32,19 @@ export function CreateProjectDialog({ onSuccess }: CreateProjectDialogProps) {
     const createProject = useMutation(
         {
             ...trpc.projects.create.mutationOptions(),
-        onSuccess: () => {
-            toast.success("Projet créé avec succès");
-            setOpen(false);
-            setName("");
-            setDescription("");
-            setGlobalPrompt("");
-            queryClient.invalidateQueries({queryKey: trpc.projects.getAll.queryKey()});
-            onSuccess?.();
-        },
-        onError: (error) => {
-            toast.error(error.message);
-        },
-    });
+            onSuccess: () => {
+                toast.success("Projet créé avec succès");
+                setOpen(false);
+                setName("");
+                setDescription("");
+                setGlobalPrompt("");
+                queryClient.invalidateQueries({ queryKey: trpc.projects.getAll.queryKey() });
+                onSuccess?.();
+            },
+            onError: (error) => {
+                toast.error(error.message);
+            },
+        });
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
