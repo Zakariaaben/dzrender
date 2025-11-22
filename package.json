@@ -1,5 +1,5 @@
 {
-  "name": "archimagine",
+  "name": "dzrender",
   "private": true,
   "type": "module",
   "workspaces": {
@@ -23,10 +23,10 @@
     "check-types": "turbo check-types",
     "dev:native": "turbo -F native dev",
     "dev:web": "turbo -F web dev",
-    "db:push": "turbo -F @archimagine/db db:push",
-    "db:studio": "turbo -F @archimagine/db db:studio",
-    "db:generate": "turbo -F @archimagine/db db:generate",
-    "db:migrate": "turbo -F @archimagine/db db:migrate"
+    "db:push": "turbo -F @dzrender/db db:push",
+    "db:studio": "turbo -F @dzrender/db db:studio",
+    "db:generate": "turbo -F @dzrender/db db:generate",
+    "db:migrate": "turbo -F @dzrender/db db:migrate"
   },
   "dependencies": {
     "dotenv": "^17.2.2",

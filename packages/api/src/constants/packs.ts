@@ -1,5 +1,16 @@
 import { z } from "zod";
 
+// Pack tags for marketing and promotions
+export const PACK_TAGS = {
+    SPECIAL: "Spécial",
+    PROMOTION: "Promotion",
+    POPULAR: "Populaire",
+    NEW: "Nouveau",
+    BEST_VALUE: "Meilleur rapport",
+} as const;
+
+export type PackTag = (typeof PACK_TAGS)[keyof typeof PACK_TAGS];
+
 // Pack IDs as const for type safety
 export const PACK_IDS = {
     DECOUVERTE: "decouverte",
@@ -12,17 +23,23 @@ export type PackId = (typeof PACK_IDS)[keyof typeof PACK_IDS];
 export const PACKS = {
     [PACK_IDS.DECOUVERTE]: {
         id: PACK_IDS.DECOUVERTE,
-        name: "Découverte",
+        name: "5 Crédits",
         credits: 5,
         price: 400, // DA (Algerian Dinar)
-        features: ["5 générations", "Export standard"],
+        originalPrice: null, // Set to a number if there's a discount
+        features: ["Idéal pour découvrir", "Sans expiration"],
+        tag: null, // Can be PACK_TAGS.SPECIAL, PACK_TAGS.PROMOTION, etc.
+        highlighted: false, // Whether to highlight this pack in the UI
     },
     [PACK_IDS.PROFESSIONNEL]: {
         id: PACK_IDS.PROFESSIONNEL,
-        name: "Professionnel",
+        name: "40 Crédits",
         credits: 40,
         price: 2500, // DA
-        features: ["40 générations", "Export HD", "Support prioritaire"],
+        originalPrice: 2800, // e.g., 3000 if discounted to 2500
+        features: ["Idéal pour les professionnels", "Sans expiration"],
+        tag: PACK_TAGS.BEST_VALUE, // Example: mark as best value
+        highlighted: true, // Highlight in the UI
     },
 } as const;
 
@@ -38,7 +55,7 @@ export function getPackById(packId: PackId): Pack {
 
 // Type-safe metadata for Chargily checkout
 export const checkoutMetadataSchema = z.object({
-    userId: z.string().uuid(),
+    userId: z.string(),
     packId: packIdSchema,
     credits: z.number().int().positive(),
 });

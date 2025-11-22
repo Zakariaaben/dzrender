@@ -1,6 +1,6 @@
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
-import { appRouter } from "@archimagine/api/routers/index";
-import { createContext } from "@archimagine/api/context";
+import { appRouter } from "@dzrender/api/routers/index";
+import { createContext } from "@dzrender/api/context";
 import { createFileRoute } from "@tanstack/react-router";
 
 function handler({ request }: { request: Request }) {

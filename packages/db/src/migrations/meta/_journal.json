@@ -15,6 +15,13 @@
       "when": 1763827006885,
       "tag": "0001_condemned_scarlet_spider",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1763854539346,
+      "tag": "0002_brown_tinkerer",
+      "breakpoints": true
     }
   ]
 }

@@ -4,7 +4,8 @@ import { user } from "./auth";
 import { project } from "./projects";
 
 export const generationStatusEnum = pgEnum("generation_status", ["pending", "completed", "failed"]);
-export const generationAspectRatioEnum = pgEnum("aspect_ratio", ["16:9", "4:3", "1:1"]);
+export const generationAspectRatioEnum = pgEnum("aspect_ratio", ["16:9", "4:3", "1:1", "9:16"]);
+export const generationTypeEnum = pgEnum("generation_type", ["plan_2d_to_3d", "facade_render", "interior_iso", "exterior_render"]);
 
 export const generation = pgTable("generation", {
     id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
@@ -14,6 +15,8 @@ export const generation = pgTable("generation", {
     projectId: text("project_id")
         .references(() => project.id, { onDelete: "set null" }),
     parentId: text("parent_id").references((): PgColumn => generation.id, { onDelete: "set null" }),
+    type: generationTypeEnum("type").notNull(),
+    resolution: text("resolution").notNull().default("2K"),
     prompt: text("prompt").notNull(),
     sourceImageUrl: text("source_image_url"),
     aspectRatio: generationAspectRatioEnum("aspect_ratio"),

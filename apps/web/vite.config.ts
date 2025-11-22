@@ -5,8 +5,8 @@ import tailwindcss from "@tailwindcss/vite";
 import viteReact from "@vitejs/plugin-react";
 
 export default defineConfig({
-	server  : {
-		allowedHosts : ["2d27b7d04a14.ngrok-free.app"]
+	server: {
+		allowedHosts: ["2d27b7d04a14.ngrok-free.app"]
 	},
 	plugins: [tsconfigPaths(), tailwindcss(), tanstackStart(), viteReact()],
 });

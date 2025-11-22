@@ -1,4 +1,4 @@
-import { auth } from "@archimagine/auth";
+import { auth } from "@dzrender/auth";
 import { createMiddleware } from "@tanstack/react-start";
 
 export const authMiddleware = createMiddleware().server(

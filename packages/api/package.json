@@ -1,5 +1,5 @@
 {
-  "name": "@archimagine/api",
+  "name": "@dzrender/api",
   "exports": {
     ".": {
       "default": "./src/index.ts"
@@ -11,7 +11,7 @@
   "type": "module",
   "scripts": {},
   "devDependencies": {
-    "@archimagine/config": "workspace:*"
+    "@dzrender/config": "workspace:*"
   },
   "peerDependencies": {
     "typescript": "^5"
@@ -19,8 +19,8 @@
   "dependencies": {
     "@ai-sdk/google": "^2.0.40",
     "@ai-sdk/google-vertex": "^3.0.72",
-    "@archimagine/auth": "workspace:*",
-    "@archimagine/db": "workspace:*",
+    "@dzrender/auth": "workspace:*",
+    "@dzrender/db": "workspace:*",
     "@trpc/client": "catalog:",
     "@trpc/server": "catalog:",
     "@chargily/chargily-pay": "catalog:",

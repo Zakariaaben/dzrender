@@ -1,4 +1,4 @@
-import { auth } from "@archimagine/auth";
+import { auth } from "@dzrender/auth";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/api/auth/$")({

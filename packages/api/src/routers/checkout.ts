@@ -27,7 +27,6 @@ export const checkoutRouter = router({
                 currency: "dzd",
                 success_url: `${process.env.APP_URL}/payment/success`,
                 failure_url: `${process.env.APP_URL}/payment/failure`,
-                webhook_endpoint: `${process.env.APP_URL}/api/webhook/chargily`,
                 description: `Pack ${pack.name} - ${pack.credits} crédits`,
                 locale: "fr",
                 metadata, // Type-safe metadata

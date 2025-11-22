@@ -7,8 +7,7 @@ export const Footer: React.FC = () => {
             <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12 mb-20">
                 <div className="col-span-1 md:col-span-1">
                     <div className="flex items-center space-x-2 mb-6">
-                        <Hexagon className="w-6 h-6 text-white fill-white/20" />
-                        <span className="text-lg font-bold text-white">Archivision</span>
+                        <span className="text-lg font-bold text-white">DzRender</span>
                     </div>
                     <p className="text-neutral-500 text-sm leading-relaxed">
                         Donner à la prochaine génération d'architectes l'intelligence et la vitesse.
@@ -46,7 +45,7 @@ export const Footer: React.FC = () => {
             </div>
 
             <div className="max-w-7xl mx-auto pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4">
-                <p className="text-neutral-600 text-xs">© 2024 Archivision Inc. Tous droits réservés.</p>
+                <p className="text-neutral-600 text-xs">© 2025 DzRender Inc. Tous droits réservés.</p>
                 <div className="flex gap-6 text-xs text-neutral-600">
                     <a href="#" className="hover:text-neutral-400">Politique de confidentialité</a>
                     <a href="#" className="hover:text-neutral-400">Conditions d'utilisation</a>

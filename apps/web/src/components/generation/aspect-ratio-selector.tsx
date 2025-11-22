@@ -2,8 +2,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { Label } from "@/components/ui/label"
 import { Square, RectangleHorizontal, RectangleVertical } from "lucide-react"
-
-export type AspectRatio = '1:1' | '16:9' | '9:16' | '4:3' | '3:4'
+import { ASPECT_RATIOS, type AspectRatio } from "@dzrender/api/constants/generations"
 
 interface AspectRatioOption {
     id: AspectRatio
@@ -12,11 +11,11 @@ interface AspectRatioOption {
     ratio: number
 }
 
-const ASPECT_RATIOS: AspectRatioOption[] = [
-    { id: '1:1', label: 'Carré', icon: Square, ratio: 1 },
-    { id: '16:9', label: 'Paysage', icon: RectangleHorizontal, ratio: 16 / 9 },
-    { id: '9:16', label: 'Portrait', icon: RectangleVertical, ratio: 9 / 16 },
-    { id: '4:3', label: 'Standard', icon: RectangleHorizontal, ratio: 4 / 3 },
+const ASPECT_RATIO_OPTIONS: AspectRatioOption[] = [
+    { id: ASPECT_RATIOS.SQUARE, label: 'Carré', icon: Square, ratio: 1 },
+    { id: ASPECT_RATIOS.LANDSCAPE, label: 'Paysage', icon: RectangleHorizontal, ratio: 16 / 9 },
+    { id: ASPECT_RATIOS.PORTRAIT, label: 'Portrait', icon: RectangleVertical, ratio: 9 / 16 },
+    { id: ASPECT_RATIOS.STANDARD, label: 'Standard', icon: RectangleHorizontal, ratio: 4 / 3 },
 ]
 
 interface AspectRatioSelectorProps {
@@ -29,7 +28,7 @@ export function AspectRatioSelector({ value, onChange }: AspectRatioSelectorProp
         <div className="space-y-3">
             <Label>Format</Label>
             <div className="flex gap-2">
-                {ASPECT_RATIOS.map((option) => (
+                {ASPECT_RATIO_OPTIONS.map((option) => (
                     <button
                         key={option.id}
                         type="button"

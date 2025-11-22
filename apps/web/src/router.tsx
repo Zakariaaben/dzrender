@@ -10,7 +10,7 @@ import {
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import { createTRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import { toast } from "sonner";
-import type { AppRouter } from "@archimagine/api/routers/index";
+import type { AppRouter } from "@dzrender/api/routers/index";
 import { TRPCProvider } from "./utils/trpc";
 
 export const queryClient = new QueryClient({

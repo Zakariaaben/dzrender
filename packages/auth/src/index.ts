@@ -1,8 +1,8 @@
 import { reactStartCookies } from 'better-auth/react-start';
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { db } from "@archimagine/db";
-import * as schema from "@archimagine/db/schema/auth";
+import { db } from "@dzrender/db";
+import * as schema from "@dzrender/db/schema/auth";
 
 export const auth = betterAuth<BetterAuthOptions>({
 	database: drizzleAdapter(db, {
@@ -13,14 +13,6 @@ export const auth = betterAuth<BetterAuthOptions>({
 	trustedOrigins: [process.env.CORS_ORIGIN || ""],
 	emailAndPassword: {
 		enabled: false,
-	},
-	user : {
-		additionalFields : {
-			credits : {
-				type: "number",
-				defaultValue: 10,
-			}
-		}
 	},
 	socialProviders : {
 		google :  {

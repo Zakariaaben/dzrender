@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "archimagine",
+      "name": "dzrender",
       "dependencies": {
         "dotenv": "^17.2.2",
         "zod": "^4.1.11",
@@ -16,9 +16,9 @@
     "apps/web": {
       "name": "web",
       "dependencies": {
-        "@archimagine/api": "workspace:*",
-        "@archimagine/auth": "workspace:*",
-        "@archimagine/db": "workspace:*",
+        "@dzrender/api": "workspace:*",
+        "@dzrender/auth": "workspace:*",
+        "@dzrender/db": "workspace:*",
         "@chargily/chargily-pay": "catalog:",
         "@heroui/react": "^3.0.0-beta.2",
         "@heroui/styles": "^3.0.0-beta.2",
@@ -56,7 +56,7 @@
         "zod": "catalog:",
       },
       "devDependencies": {
-        "@archimagine/config": "workspace:*",
+        "@dzrender/config": "workspace:*",
         "@tanstack/react-query-devtools": "^5.85.5",
         "@tanstack/react-router-devtools": "^1.132.31",
         "@testing-library/dom": "^10.4.0",
@@ -71,12 +71,12 @@
       },
     },
     "packages/api": {
-      "name": "@archimagine/api",
+      "name": "@dzrender/api",
       "dependencies": {
         "@ai-sdk/google": "^2.0.40",
         "@ai-sdk/google-vertex": "^3.0.72",
-        "@archimagine/auth": "workspace:*",
-        "@archimagine/db": "workspace:*",
+        "@dzrender/auth": "workspace:*",
+        "@dzrender/db": "workspace:*",
         "@chargily/chargily-pay": "catalog:",
         "@trpc/client": "catalog:",
         "@trpc/server": "catalog:",
@@ -85,33 +85,33 @@
         "zod": "catalog:",
       },
       "devDependencies": {
-        "@archimagine/config": "workspace:*",
+        "@dzrender/config": "workspace:*",
       },
       "peerDependencies": {
         "typescript": "^5",
       },
     },
     "packages/auth": {
-      "name": "@archimagine/auth",
+      "name": "@dzrender/auth",
       "dependencies": {
-        "@archimagine/db": "workspace:*",
+        "@dzrender/db": "workspace:*",
         "better-auth": "catalog:",
         "dotenv": "catalog:",
         "zod": "catalog:",
       },
       "devDependencies": {
-        "@archimagine/config": "workspace:*",
+        "@dzrender/config": "workspace:*",
       },
       "peerDependencies": {
         "typescript": "^5",
       },
     },
     "packages/config": {
-      "name": "@archimagine/config",
+      "name": "@dzrender/config",
       "version": "0.0.0",
     },
     "packages/db": {
-      "name": "@archimagine/db",
+      "name": "@dzrender/db",
       "dependencies": {
         "dotenv": "catalog:",
         "drizzle-orm": "^0.44.2",
@@ -119,7 +119,7 @@
         "zod": "catalog:",
       },
       "devDependencies": {
-        "@archimagine/config": "workspace:*",
+        "@dzrender/config": "workspace:*",
         "@types/pg": "^8.11.11",
         "drizzle-kit": "^0.31.2",
       },
@@ -149,13 +149,13 @@
 
     "@ai-sdk/provider-utils": ["@ai-sdk/provider-utils@3.0.17", "", { "dependencies": { "@ai-sdk/provider": "2.0.0", "@standard-schema/spec": "^1.0.0", "eventsource-parser": "^3.0.6" }, "peerDependencies": { "zod": "^3.25.76 || ^4.1.8" } }, "sha512-TR3Gs4I3Tym4Ll+EPdzRdvo/rc8Js6c4nVhFLuvGLX/Y4V9ZcQMa/HTiYsHEgmYrf1zVi6Q145UEZUfleOwOjw=="],
 
-    "@archimagine/api": ["@archimagine/api@workspace:packages/api"],
+    "@dzrender/api": ["@dzrender/api@workspace:packages/api"],
 
-    "@archimagine/auth": ["@archimagine/auth@workspace:packages/auth"],
+    "@dzrender/auth": ["@dzrender/auth@workspace:packages/auth"],
 
-    "@archimagine/config": ["@archimagine/config@workspace:packages/config"],
+    "@dzrender/config": ["@dzrender/config@workspace:packages/config"],
 
-    "@archimagine/db": ["@archimagine/db@workspace:packages/db"],
+    "@dzrender/db": ["@dzrender/db@workspace:packages/db"],
 
     "@asamuzakjp/css-color": ["@asamuzakjp/css-color@3.2.0", "", { "dependencies": { "@csstools/css-calc": "^2.1.3", "@csstools/css-color-parser": "^3.0.9", "@csstools/css-parser-algorithms": "^3.0.4", "@csstools/css-tokenizer": "^3.0.3", "lru-cache": "^10.4.3" } }, "sha512-K1A6z8tS3XsmCMM86xoWdn7Fkdn9m6RSVtocUrJYIwZnFVkng/PvkEoWtOWmP+Scc6saYWHWZYbndEEXxl24jw=="],
 

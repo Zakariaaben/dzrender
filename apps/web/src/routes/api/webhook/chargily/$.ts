@@ -1,9 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { verifySignature } from "@chargily/chargily-pay"
-import { db, schema, eq, sql } from "@archimagine/db"
-import { checkoutMetadataSchema, type CheckoutMetadata } from "@archimagine/api/constants/packs"
+import { db, schema, eq, sql } from "@dzrender/db"
+import { checkoutMetadataSchema, type CheckoutMetadata } from "@dzrender/api/constants/packs"
 
-const API_KEY = process.env.CHARGILY_API_KEY;
+const mode = process.env.CHARGILY_MODE === "live" ? "live" : "test";
+const API_KEY = mode === "live" ? process.env.CHARGILY_API_KEY_LIVE || "" : process.env.CHARGILY_API_KEY_TEST || "";
 
 // Chargily Webhook Types
 type WebhookEventType =
@@ -70,10 +71,10 @@ export const Route = createFileRoute('/api/webhook/chargily/$')({
         }
 
         const rawBody = await request.text();
-        const payload = Buffer.from(rawBody);
+        const payload = Buffer.from(rawBody, 'utf-8');
 
         try {
-          if (!verifySignature(payload, signature, API_KEY!)) {
+          if (!verifySignature(payload, signature, API_KEY)) {
             console.log('Invalid signature');
             return new Response('Invalid signature', { status: 401 });
           }

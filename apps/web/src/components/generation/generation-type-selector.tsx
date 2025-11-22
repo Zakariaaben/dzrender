@@ -1,9 +1,15 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 import { Label } from "@/components/ui/label"
-import { CheckCircle2, Layers, Home, Box, Maximize } from "lucide-react"
-
-export type GenerationType = 'plan_floor' | 'plan_facade' | 'interior_iso' | 'exterior'
+import { CheckCircle2, Layers, Home, Box, Maximize, Sparkles } from "lucide-react"
+import {
+    GENERATION_TYPES,
+    GENERATION_TYPE_LABELS,
+    GENERATION_TYPE_DESCRIPTIONS,
+    GENERATION_TYPE_ICONS,
+    GENERATION_BASE_PRICES,
+    type GenerationType
+} from "@dzrender/api/constants/generations"
 
 interface GenerationOption {
     id: GenerationType
@@ -12,11 +18,39 @@ interface GenerationOption {
     icon: React.ElementType
 }
 
+// Map icon names to actual icon components
+const iconMap: Record<string, React.ElementType> = {
+    Layers,
+    Home,
+    Box,
+    Maximize,
+}
+
 const GENERATION_OPTIONS: GenerationOption[] = [
-    { id: 'plan_floor', label: 'Plan 2D → 3D', description: 'Transformez un plan de masse en élévation 3D.', icon: Layers },
-    { id: 'plan_facade', label: 'Réhabilitation Façade', description: 'Modernisez ou changez le style d\'une façade.', icon: Home },
-    { id: 'interior_iso', label: 'Intérieur Isométrique', description: 'Vue écorchée pour l\'agencement.', icon: Box },
-    { id: 'exterior', label: 'Rendu Extérieur', description: 'Visualisation réaliste d\'environnement.', icon: Maximize },
+    {
+        id: GENERATION_TYPES.PLAN_2D_TO_3D,
+        label: GENERATION_TYPE_LABELS[GENERATION_TYPES.PLAN_2D_TO_3D],
+        description: GENERATION_TYPE_DESCRIPTIONS[GENERATION_TYPES.PLAN_2D_TO_3D],
+        icon: iconMap[GENERATION_TYPE_ICONS[GENERATION_TYPES.PLAN_2D_TO_3D]]
+    },
+    {
+        id: GENERATION_TYPES.FACADE_RENDER,
+        label: GENERATION_TYPE_LABELS[GENERATION_TYPES.FACADE_RENDER],
+        description: GENERATION_TYPE_DESCRIPTIONS[GENERATION_TYPES.FACADE_RENDER],
+        icon: iconMap[GENERATION_TYPE_ICONS[GENERATION_TYPES.FACADE_RENDER]]
+    },
+    {
+        id: GENERATION_TYPES.INTERIOR_ISO,
+        label: GENERATION_TYPE_LABELS[GENERATION_TYPES.INTERIOR_ISO],
+        description: GENERATION_TYPE_DESCRIPTIONS[GENERATION_TYPES.INTERIOR_ISO],
+        icon: iconMap[GENERATION_TYPE_ICONS[GENERATION_TYPES.INTERIOR_ISO]]
+    },
+    {
+        id: GENERATION_TYPES.EXTERIOR_RENDER,
+        label: GENERATION_TYPE_LABELS[GENERATION_TYPES.EXTERIOR_RENDER],
+        description: GENERATION_TYPE_DESCRIPTIONS[GENERATION_TYPES.EXTERIOR_RENDER],
+        icon: iconMap[GENERATION_TYPE_ICONS[GENERATION_TYPES.EXTERIOR_RENDER]]
+    },
 ]
 
 interface GenerationTypeSelectorProps {
@@ -46,8 +80,14 @@ export function GenerationTypeSelector({ value, onChange }: GenerationTypeSelect
                         )}>
                             <option.icon size={18} />
                         </div>
-                        <div>
-                            <div className="font-medium text-sm">{option.label}</div>
+                        <div className="flex-1">
+                            <div className="font-medium text-sm flex items-center gap-2">
+                                {option.label}
+                                <span className="inline-flex items-center gap-1 text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">
+                                    <Sparkles size={10} />
+                                    {GENERATION_BASE_PRICES[option.id]}
+                                </span>
+                            </div>
                             <div className="text-xs text-muted-foreground mt-1 line-clamp-2">
                                 {option.description}
                             </div>

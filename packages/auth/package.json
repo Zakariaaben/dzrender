@@ -1,5 +1,5 @@
 {
-  "name": "@archimagine/auth",
+  "name": "@dzrender/auth",
   "exports": {
     ".": {
       "default": "./src/index.ts"
@@ -11,7 +11,7 @@
   "type": "module",
   "scripts": {},
   "devDependencies": {
-    "@archimagine/config": "workspace:*"
+    "@dzrender/config": "workspace:*"
   },
   "peerDependencies": {
     "typescript": "^5"
@@ -20,6 +20,6 @@
     "better-auth": "catalog:",
     "dotenv": "catalog:",
     "zod": "catalog:",
-    "@archimagine/db": "workspace:*"
+    "@dzrender/db": "workspace:*"
   }
 }

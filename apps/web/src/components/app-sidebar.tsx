@@ -8,10 +8,14 @@ import {
     FileText,
     Image as ImageIcon,
     LogOut,
-    Triangle
+    Triangle,
+    Hexagon,
+    Sparkles
 } from "lucide-react"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { authClient } from "@/lib/auth-client"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Button } from "@/components/ui/button"
 
 import {
     Sidebar,
@@ -34,7 +38,8 @@ import {
     DropdownMenuTrigger,
     DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu"
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
+import { useQuery } from "@tanstack/react-query"
+import { useTRPC } from "@/utils/trpc"
 
 // Menu items.
 const items = [
@@ -61,7 +66,9 @@ const items = [
 ] as const
 
 export function AppSidebar() {
+    const trpc = useTRPC()
     const { data: session } = authClient.useSession()
+    const { data: creditsData, isLoading: isCreditsLoading } = useQuery(trpc.credits.getRemaining.queryOptions())
     const navigate = useNavigate()
 
     return (
@@ -71,9 +78,9 @@ export function AppSidebar() {
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild className="justify-center">
                             <Link to="/">
-                                <Triangle className="min-h-10 min-w-10 text-indigo-500" />
+                                <Hexagon className="w-6 h-6 text-white fill-white/20" />
                                 <div className="flex flex-col items-start text-sm leading-tight">
-                                    <span className="truncate text-xl font-semibold">ArchImagine</span>
+                                    <span className="truncate text-xl font-semibold">DzRender</span>
                                 </div>
                             </Link>
                         </SidebarMenuButton>
@@ -105,8 +112,28 @@ export function AppSidebar() {
             </SidebarContent>
             <SidebarFooter>
                 <SidebarMenu>
-                    <SidebarMenuItem>
-                        Crédits utilisés: <span className="font-mono font-bold ml-1">42</span> / <span className="font-mono font-bold ml-1">1000</span>
+                    <SidebarMenuItem className="p-2">
+                        <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-sm">
+                            <div className="flex items-center justify-between">
+                                <div className="flex flex-col gap-1">
+                                    <span className="text-xs font-medium text-muted-foreground">Solde actuel</span>
+                                    {isCreditsLoading ? (
+                                        <Skeleton className="h-6 w-16" />
+                                    ) : (
+                                        <span className="text-xl font-bold text-foreground">{creditsData?.remainingCredits ?? 0}</span>
+                                    )}
+                                </div>
+                                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary">
+                                    <Sparkles className="h-4 w-4" />
+                                </div>
+                            </div>
+
+                            <Button size="sm" className="w-full shadow-none" asChild>
+                                <Link to="/dashboard/plans">
+                                    Obtenir des crédits
+                                </Link>
+                            </Button>
+                        </div>
                     </SidebarMenuItem>
                     <SidebarMenuItem>
                         <DropdownMenu>

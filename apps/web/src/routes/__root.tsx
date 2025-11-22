@@ -14,7 +14,7 @@ import appCss from "../index.css?url";
 import type { QueryClient } from "@tanstack/react-query";
 
 import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
-import type { AppRouter } from "@archimagine/api/routers/index";
+import type { AppRouter } from "@dzrender/api/routers/index";
 export interface RouterAppContext {
 	trpc: TRPCOptionsProxy<AppRouter>;
 	queryClient: QueryClient;

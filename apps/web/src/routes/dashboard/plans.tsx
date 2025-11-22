@@ -1,0 +1,132 @@
+import { createFileRoute } from '@tanstack/react-router'
+import { Check, Loader2 } from 'lucide-react';
+import { Button } from "@/components/ui/button";
+import { PACKS, type Pack } from "@dzrender/api/constants/packs";
+import { useTRPC } from "@/utils/trpc";
+import { toast } from "sonner";
+import { useMutation } from '@tanstack/react-query';
+
+
+export const Route = createFileRoute('/dashboard/plans')({
+    component: PlansPage,
+})
+
+
+function PlansPage() {
+    const trpc = useTRPC();
+    const createCheckout = useMutation({
+        ...trpc.checkout.createCheckout.mutationOptions(),
+        onSuccess: (data) => {
+            window.location.href = data.checkoutUrl;
+        },
+        onError: (error) => {
+            toast.error("Erreur lors de la création du paiement");
+            console.error(error);
+        }
+
+    });
+
+    const handleSubscribe = (packId: string) => {
+        createCheckout.mutate({ packId: packId as any });
+    }
+
+    return (
+        <div className="p-8 max-w-7xl mx-auto">
+            <div className="mb-10">
+                <h1 className="text-3xl font-bold text-foreground mb-2">Plans & Tarifs</h1>
+                <p className="text-muted-foreground">Rechargez votre compte avec des crédits pour générer plus d'images.</p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl">
+                {Object.values(PACKS).map((pack) => (
+                    <PlanCard
+                        key={pack.id}
+                        pack={pack}
+                        onSubscribe={() => handleSubscribe(pack.id)}
+                        isLoading={createCheckout.isPending && createCheckout.variables?.packId === pack.id}
+                        disabled={createCheckout.isPending}
+                    />
+                ))}
+            </div>
+
+            <div className="mt-12 flex items-center justify-center gap-3 text-muted-foreground">
+                <img src="/chargily.jpg" alt="Chargily" className="h-8 w-auto" />
+                <span className="text-sm">Paiements Sécurisés par Chargily</span>
+            </div>
+        </div>
+    )
+}
+
+interface PlanCardProps {
+    pack: Pack;
+    onSubscribe: () => void;
+    isLoading: boolean;
+    disabled: boolean;
+}
+
+function PlanCard({ pack, onSubscribe, isLoading, disabled }: PlanCardProps) {
+
+    return (
+        <div className={`p-8 flex flex-col border rounded-lg transition-all duration-200 relative ${pack.highlighted
+            ? 'border-primary/20 bg-primary/5 hover:border-primary/40'
+            : 'border-border bg-card hover:border-primary/20'
+            }`}>
+            {pack.tag && (
+                <div className="absolute -top-3 right-6">
+                    <span className="bg-primary text-primary-foreground text-xs font-medium px-3 py-1 rounded-full shadow-lg">
+                        {pack.tag}
+                    </span>
+                </div>
+            )}
+
+            <div className="mb-8">
+                <h3 className="text-xl font-semibold text-foreground mb-2">{pack.name}</h3>
+                <div className="flex items-baseline gap-2">
+                    {pack.originalPrice && (
+                        <span className="text-2xl font-medium text-muted-foreground line-through">
+                            {pack.originalPrice}
+                        </span>
+                    )}
+                    <span className="text-4xl font-bold text-foreground">{pack.price}</span>
+                    <span className="text-muted-foreground">DA</span>
+                </div>
+                {pack.originalPrice && (
+                    <p className="text-sm text-primary font-medium mt-1">
+                        Économisez {Math.round(((pack.originalPrice - pack.price) / pack.originalPrice) * 100)}%
+                    </p>
+                )}
+                <p className="text-sm text-muted-foreground mt-2">
+                    {pack.id === 'professionnel' ? "Pour les créateurs exigeants." : "Pour commencer à explorer."}
+                </p>
+            </div>
+
+            <ul className="space-y-4 mb-8 flex-1">
+                {pack.features.map((feature, index) => (
+                    <li key={index} className="flex items-center gap-3 text-sm text-muted-foreground">
+                        <Check size={16} className="text-primary" />
+                        <span>{feature}</span>
+                    </li>
+                ))}
+
+            </ul>
+
+            <Button
+                onClick={onSubscribe}
+                disabled={disabled}
+                className={`w-full h-12 text-base ${pack.highlighted
+                    ? 'bg-primary text-primary-foreground hover:bg-primary/90'
+                    : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
+                    }`}
+            >
+                {isLoading ? (
+                    <>
+                        <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                        Redirection...
+                    </>
+                ) : (
+                    `Choisir ${pack.name}`
+                )}
+            </Button>
+        </div>
+    );
+}

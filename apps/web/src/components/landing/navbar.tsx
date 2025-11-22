@@ -45,7 +45,7 @@ export const Navbar: React.FC = () => {
                                 <Command size={18} className="text-black" />
                             </div>
                             <span className="text-lg font-semibold tracking-tight text-white">
-                                Archivision
+                                DzRender
                             </span>
                         </div>
 

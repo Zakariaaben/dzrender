@@ -19,7 +19,7 @@ export const Hero: React.FC = () => {
                 {/* Badge */}
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#1A1A1A] border border-white/5 text-xs text-neutral-400 mb-10 animate-fade-in hover:border-white/10 transition-colors cursor-default">
                     <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.5)]"></span>
-                    Archivision 2.0 est en ligne
+                    DzRender 1.0 est en ligne
                 </div>
 
                 {/* Main Heading */}

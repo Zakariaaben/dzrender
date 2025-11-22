@@ -12,11 +12,12 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as DashboardSettingsRouteImport } from './routes/dashboard/settings'
 import { Route as DashboardProjectsRouteImport } from './routes/dashboard/projects'
+import { Route as DashboardPlansRouteImport } from './routes/dashboard/plans'
 import { Route as DashboardGenerationsRouteImport } from './routes/dashboard/generations'
 import { Route as DashboardCreateRouteImport } from './routes/dashboard/create'
+import { Route as ApiUploadthingSplatRouteImport } from './routes/api/uploadthing/$'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api/trpc/$'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiWebhookChargilySplatRouteImport } from './routes/api/webhook/chargily/$'
@@ -36,11 +37,6 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DashboardIndexRoute = DashboardIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => DashboardRouteRoute,
-} as any)
 const DashboardSettingsRoute = DashboardSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -49,6 +45,11 @@ const DashboardSettingsRoute = DashboardSettingsRouteImport.update({
 const DashboardProjectsRoute = DashboardProjectsRouteImport.update({
   id: '/projects',
   path: '/projects',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
+const DashboardPlansRoute = DashboardPlansRouteImport.update({
+  id: '/plans',
+  path: '/plans',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
 const DashboardGenerationsRoute = DashboardGenerationsRouteImport.update({
@@ -60,6 +61,11 @@ const DashboardCreateRoute = DashboardCreateRouteImport.update({
   id: '/create',
   path: '/create',
   getParentRoute: () => DashboardRouteRoute,
+} as any)
+const ApiUploadthingSplatRoute = ApiUploadthingSplatRouteImport.update({
+  id: '/api/uploadthing/$',
+  path: '/api/uploadthing/$',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   id: '/api/trpc/$',
@@ -83,23 +89,26 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/dashboard/create': typeof DashboardCreateRoute
   '/dashboard/generations': typeof DashboardGenerationsRoute
+  '/dashboard/plans': typeof DashboardPlansRoute
   '/dashboard/projects': typeof DashboardProjectsRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
-  '/dashboard/': typeof DashboardIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/api/uploadthing/$': typeof ApiUploadthingSplatRoute
   '/api/webhook/chargily/$': typeof ApiWebhookChargilySplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRouteRouteWithChildren
   '/login': typeof LoginRoute
   '/dashboard/create': typeof DashboardCreateRoute
   '/dashboard/generations': typeof DashboardGenerationsRoute
+  '/dashboard/plans': typeof DashboardPlansRoute
   '/dashboard/projects': typeof DashboardProjectsRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
-  '/dashboard': typeof DashboardIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/api/uploadthing/$': typeof ApiUploadthingSplatRoute
   '/api/webhook/chargily/$': typeof ApiWebhookChargilySplatRoute
 }
 export interface FileRoutesById {
@@ -109,11 +118,12 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/dashboard/create': typeof DashboardCreateRoute
   '/dashboard/generations': typeof DashboardGenerationsRoute
+  '/dashboard/plans': typeof DashboardPlansRoute
   '/dashboard/projects': typeof DashboardProjectsRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
-  '/dashboard/': typeof DashboardIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
+  '/api/uploadthing/$': typeof ApiUploadthingSplatRoute
   '/api/webhook/chargily/$': typeof ApiWebhookChargilySplatRoute
 }
 export interface FileRouteTypes {
@@ -124,23 +134,26 @@ export interface FileRouteTypes {
     | '/login'
     | '/dashboard/create'
     | '/dashboard/generations'
+    | '/dashboard/plans'
     | '/dashboard/projects'
     | '/dashboard/settings'
-    | '/dashboard/'
     | '/api/auth/$'
     | '/api/trpc/$'
+    | '/api/uploadthing/$'
     | '/api/webhook/chargily/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/dashboard'
     | '/login'
     | '/dashboard/create'
     | '/dashboard/generations'
+    | '/dashboard/plans'
     | '/dashboard/projects'
     | '/dashboard/settings'
-    | '/dashboard'
     | '/api/auth/$'
     | '/api/trpc/$'
+    | '/api/uploadthing/$'
     | '/api/webhook/chargily/$'
   id:
     | '__root__'
@@ -149,11 +162,12 @@ export interface FileRouteTypes {
     | '/login'
     | '/dashboard/create'
     | '/dashboard/generations'
+    | '/dashboard/plans'
     | '/dashboard/projects'
     | '/dashboard/settings'
-    | '/dashboard/'
     | '/api/auth/$'
     | '/api/trpc/$'
+    | '/api/uploadthing/$'
     | '/api/webhook/chargily/$'
   fileRoutesById: FileRoutesById
 }
@@ -163,6 +177,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
+  ApiUploadthingSplatRoute: typeof ApiUploadthingSplatRoute
   ApiWebhookChargilySplatRoute: typeof ApiWebhookChargilySplatRoute
 }
 
@@ -189,13 +204,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/dashboard/': {
-      id: '/dashboard/'
-      path: '/'
-      fullPath: '/dashboard/'
-      preLoaderRoute: typeof DashboardIndexRouteImport
-      parentRoute: typeof DashboardRouteRoute
-    }
     '/dashboard/settings': {
       id: '/dashboard/settings'
       path: '/settings'
@@ -208,6 +216,13 @@ declare module '@tanstack/react-router' {
       path: '/projects'
       fullPath: '/dashboard/projects'
       preLoaderRoute: typeof DashboardProjectsRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/plans': {
+      id: '/dashboard/plans'
+      path: '/plans'
+      fullPath: '/dashboard/plans'
+      preLoaderRoute: typeof DashboardPlansRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
     '/dashboard/generations': {
@@ -223,6 +238,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/dashboard/create'
       preLoaderRoute: typeof DashboardCreateRouteImport
       parentRoute: typeof DashboardRouteRoute
+    }
+    '/api/uploadthing/$': {
+      id: '/api/uploadthing/$'
+      path: '/api/uploadthing/$'
+      fullPath: '/api/uploadthing/$'
+      preLoaderRoute: typeof ApiUploadthingSplatRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/trpc/$': {
       id: '/api/trpc/$'
@@ -251,17 +273,17 @@ declare module '@tanstack/react-router' {
 interface DashboardRouteRouteChildren {
   DashboardCreateRoute: typeof DashboardCreateRoute
   DashboardGenerationsRoute: typeof DashboardGenerationsRoute
+  DashboardPlansRoute: typeof DashboardPlansRoute
   DashboardProjectsRoute: typeof DashboardProjectsRoute
   DashboardSettingsRoute: typeof DashboardSettingsRoute
-  DashboardIndexRoute: typeof DashboardIndexRoute
 }
 
 const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardCreateRoute: DashboardCreateRoute,
   DashboardGenerationsRoute: DashboardGenerationsRoute,
+  DashboardPlansRoute: DashboardPlansRoute,
   DashboardProjectsRoute: DashboardProjectsRoute,
   DashboardSettingsRoute: DashboardSettingsRoute,
-  DashboardIndexRoute: DashboardIndexRoute,
 }
 
 const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
@@ -274,6 +296,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
+  ApiUploadthingSplatRoute: ApiUploadthingSplatRoute,
   ApiWebhookChargilySplatRoute: ApiWebhookChargilySplatRoute,
 }
 export const routeTree = rootRouteImport

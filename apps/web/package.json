@@ -8,9 +8,9 @@
     "dev": "vite dev --port=3001"
   },
   "dependencies": {
-    "@archimagine/api": "workspace:*",
-    "@archimagine/auth": "workspace:*",
-    "@archimagine/db": "workspace:*",
+    "@dzrender/api": "workspace:*",
+    "@dzrender/auth": "workspace:*",
+    "@dzrender/db": "workspace:*",
     "@heroui/react": "^3.0.0-beta.2",
     "@heroui/styles": "^3.0.0-beta.2",
     "@radix-ui/react-collapsible": "^1.1.12",
@@ -59,6 +59,6 @@
     "vite": "^7.0.2",
     "web-vitals": "^5.0.3",
     "@tanstack/react-query-devtools": "^5.85.5",
-    "@archimagine/config": "workspace:*"
+    "@dzrender/config": "workspace:*"
   }
 }

@@ -35,7 +35,7 @@ export function Showcase() {
                 <div className="text-center mb-16 space-y-4">
                     <h2 className="text-3xl font-medium tracking-tight sm:text-5xl">From Sketch to Reality</h2>
                     <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                        Drag the slider to see how Archimagine transforms basic 2D plans into detailed 3D environments.
+                        Drag the slider to see how DzRender transforms basic 2D plans into detailed 3D environments.
                     </p>
                 </div>
 
