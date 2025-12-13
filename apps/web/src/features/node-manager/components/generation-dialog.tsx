@@ -22,7 +22,14 @@ import {
 
 import { Sparkles, Loader2 } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ASPECT_RATIOS, GENERATION_TYPE_LABELS, GENERATION_TYPES, RESOLUTION_LABELS, RESOLUTIONS, type AspectRatio, type GenerationType, type Resolution } from "@dzrender/api/constants/generations";
+import {
+    getEnabledGenerationTypes,
+    getEnabledResolutions,
+    getEnabledAspectRatios,
+    type AspectRatioId,
+    type GenerationTypeId,
+    type ResolutionId,
+} from "@dzrender/config/client";
 
 interface GenerationDialogProps {
     open: boolean;
@@ -38,12 +45,16 @@ export function GenerationDialog({
     projectId,
 }: GenerationDialogProps) {
     const [prompt, setPrompt] = useState("");
-    const [type, setType] = useState<GenerationType>(GENERATION_TYPES.FACADE_RENDER);
-    const [resolution, setResolution] = useState<Resolution>(RESOLUTIONS["2K"]);
-    const [aspectRatio, setAspectRatio] = useState<AspectRatio>(ASPECT_RATIOS.LANDSCAPE);
+    const [type, setType] = useState<GenerationTypeId>("facade_render");
+    const [resolution, setResolution] = useState<ResolutionId>("2K");
+    const [aspectRatio, setAspectRatio] = useState<AspectRatioId>("landscape");
 
-   const trpc = useTRPC();
-   const queryClient = useQueryClient()
+    const generationTypes = getEnabledGenerationTypes();
+    const resolutions = getEnabledResolutions();
+    const aspectRatios = getEnabledAspectRatios();
+
+    const trpc = useTRPC();
+    const queryClient = useQueryClient();
     const createGeneration = useMutation({
         ...trpc.generations.create.mutationOptions(),
         onSuccess: () => {
@@ -65,7 +76,8 @@ export function GenerationDialog({
             resolution,
             aspectRatio,
             prompt,
-            images: [{ imageUrl: "https://placehold.co/600x400", role: "source" as const }], // Placeholder until backend handles inheritance
+            presets: undefined,
+            images: [{ imageUrl: "https://placehold.co/600x400", role: "source" as const }],
         });
     };
 
@@ -85,19 +97,17 @@ export function GenerationDialog({
                         <Label>Type de génération</Label>
                         <Select
                             value={type}
-                            onValueChange={(v) => setType(v as GenerationType)}
+                            onValueChange={(v) => setType(v as GenerationTypeId)}
                         >
                             <SelectTrigger>
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                                {Object.values(GENERATION_TYPES)
-                                    .filter((t) => t !== GENERATION_TYPES.SOURCE_IMAGE)
-                                    .map((t) => (
-                                        <SelectItem key={t} value={t}>
-                                            {GENERATION_TYPE_LABELS[t]}
-                                        </SelectItem>
-                                    ))}
+                                {generationTypes.map((t) => (
+                                    <SelectItem key={t.id} value={t.id}>
+                                        {t.label}
+                                    </SelectItem>
+                                ))}
                             </SelectContent>
                         </Select>
                     </div>
@@ -107,15 +117,15 @@ export function GenerationDialog({
                             <Label>Résolution</Label>
                             <Select
                                 value={resolution}
-                                onValueChange={(v) => setResolution(v as Resolution)}
+                                onValueChange={(v) => setResolution(v as ResolutionId)}
                             >
                                 <SelectTrigger>
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    {Object.values(RESOLUTIONS).map((r) => (
-                                        <SelectItem key={r} value={r}>
-                                            {RESOLUTION_LABELS[r]}
+                                    {resolutions.map((r) => (
+                                        <SelectItem key={r.id} value={r.id}>
+                                            {r.label}
                                         </SelectItem>
                                     ))}
                                 </SelectContent>
@@ -125,15 +135,15 @@ export function GenerationDialog({
                             <Label>Format</Label>
                             <Select
                                 value={aspectRatio}
-                                onValueChange={(v) => setAspectRatio(v as AspectRatio)}
+                                onValueChange={(v) => setAspectRatio(v as AspectRatioId)}
                             >
                                 <SelectTrigger>
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    {Object.values(ASPECT_RATIOS).map((r) => (
-                                        <SelectItem key={r} value={r}>
-                                            {r}
+                                    {aspectRatios.map((ar) => (
+                                        <SelectItem key={ar.id} value={ar.id}>
+                                            {ar.label} ({ar.ratio})
                                         </SelectItem>
                                     ))}
                                 </SelectContent>

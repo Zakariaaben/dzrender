@@ -65,7 +65,8 @@ const TABS_CONFIG: TabConfig[] = [
     },
 ];
 
-export function BranchingDialog({ parentNode, projectId }: Omit<BranchingDialogProps, 'userCredits'>) {
+export function BranchingDialog({ parentNode, projectId, trigger }: Omit<BranchingDialogProps, 'userCredits'>) {
+    const [open, setOpen] = useState(false);
     const [activeTab, setActiveTab] = useState<TabId>("style");
     const trpc = useTRPC();
     const queryClient = useQueryClient();
@@ -80,6 +81,7 @@ export function BranchingDialog({ parentNode, projectId }: Omit<BranchingDialogP
         ...trpc.generations.create.mutationOptions(),
         onSuccess: () => {
             toast.success("Génération lancée !");
+            setOpen(false); // Close dialog on success
             queryClient.invalidateQueries({
                 queryKey: trpc.projects.getById.queryKey({ id: projectId })
             });
@@ -96,6 +98,14 @@ export function BranchingDialog({ parentNode, projectId }: Omit<BranchingDialogP
             projectId,
             parentId: parentNode.id,
         });
+    };
+
+    // Reset form when dialog opens
+    const handleOpenChange = (newOpen: boolean) => {
+        setOpen(newOpen);
+        if (newOpen) {
+            setActiveTab("style");
+        }
     };
 
     // Memoize tab content components to avoid re-renders
@@ -142,12 +152,14 @@ export function BranchingDialog({ parentNode, projectId }: Omit<BranchingDialogP
     const currentTab = TABS_CONFIG.find(t => t.id === activeTab) || TABS_CONFIG[0];
 
     return (
-        <Dialog>
+        <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogTrigger asChild>
-                <Button size="sm">
-                    <GitBranchIcon className="h-4 w-4 mr-2" />
-                    Créer une variante
-                </Button>
+                {trigger ?? (
+                    <Button size="sm">
+                        <GitBranchIcon className="h-4 w-4 mr-2" />
+                        Créer une variante
+                    </Button>
+                )}
             </DialogTrigger>
             <DialogContent className="max-w-2xl h-[70vh] flex flex-col p-0">
                 <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as TabId)} className="flex flex-col flex-1 min-h-0">

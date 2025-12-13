@@ -13,6 +13,7 @@ import { Link, useNavigate } from "@tanstack/react-router"
 import { authClient } from "@/lib/auth-client"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Button } from "@/components/ui/button"
+import { ModeToggle } from "@/components/mode-toggle"
 
 import {
     Sidebar,
@@ -76,12 +77,15 @@ export function AppSidebar() {
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild className="justify-center">
                             <Link to="/">
-                                <Hexagon className="w-6 h-6 text-white fill-white/20" />
+                                <Hexagon className="w-6 h-6 text-foreground fill-foreground/20" />
                                 <div className="flex flex-col items-start text-sm leading-tight">
                                     <span className="truncate text-xl font-semibold">DzRender</span>
                                 </div>
                             </Link>
                         </SidebarMenuButton>
+                    </SidebarMenuItem>
+                    <SidebarMenuItem className="flex justify-center">
+                        <ModeToggle />
                     </SidebarMenuItem>
                 </SidebarMenu>
             </SidebarHeader>

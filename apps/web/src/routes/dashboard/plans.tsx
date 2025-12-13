@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { Check, Loader2 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
-import { PACKS, type Pack } from "@dzrender/api/constants/packs";
+import { getEnabledPacks, getPackSavings, type PackId } from "@dzrender/config/client";
 import { useTRPC } from "@/utils/trpc";
 import { toast } from "sonner";
 import { useMutation } from '@tanstack/react-query';
@@ -27,8 +27,8 @@ function PlansPage() {
 
     });
 
-    const handleSubscribe = (packId: string) => {
-        createCheckout.mutate({ packId: packId as any });
+    const handleSubscribe = (packId: PackId) => {
+        createCheckout.mutate(packId);
     }
 
     return (
@@ -39,12 +39,12 @@ function PlansPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl">
-                {Object.values(PACKS).map((pack) => (
+                {getEnabledPacks().map((pack) => (
                     <PlanCard
                         key={pack.id}
                         pack={pack}
                         onSubscribe={() => handleSubscribe(pack.id)}
-                        isLoading={createCheckout.isPending && createCheckout.variables?.packId === pack.id}
+                        isLoading={createCheckout.isPending && createCheckout.variables === pack.id}
                         disabled={createCheckout.isPending}
                     />
                 ))}
@@ -59,13 +59,14 @@ function PlansPage() {
 }
 
 interface PlanCardProps {
-    pack: Pack;
+    pack: ReturnType<typeof getEnabledPacks>[number];
     onSubscribe: () => void;
     isLoading: boolean;
     disabled: boolean;
 }
 
 function PlanCard({ pack, onSubscribe, isLoading, disabled }: PlanCardProps) {
+    const savings = getPackSavings(pack.id);
 
     return (
         <div className={`p-8 flex flex-col border rounded-lg transition-all duration-200 relative ${pack.highlighted
@@ -91,9 +92,9 @@ function PlanCard({ pack, onSubscribe, isLoading, disabled }: PlanCardProps) {
                     <span className="text-4xl font-bold text-foreground">{pack.price}</span>
                     <span className="text-muted-foreground">DA</span>
                 </div>
-                {pack.originalPrice && (
+                {savings && (
                     <p className="text-sm text-primary font-medium mt-1">
-                        Économisez {Math.round(((pack.originalPrice - pack.price) / pack.originalPrice) * 100)}%
+                        Économisez {savings}%
                     </p>
                 )}
                 <p className="text-sm text-muted-foreground mt-2">
@@ -102,7 +103,7 @@ function PlanCard({ pack, onSubscribe, isLoading, disabled }: PlanCardProps) {
             </div>
 
             <ul className="space-y-4 mb-8 flex-1">
-                {pack.features.map((feature, index) => (
+                {pack.features.map((feature, index: number) => (
                     <li key={index} className="flex items-center gap-3 text-sm text-muted-foreground">
                         <Check size={16} className="text-primary" />
                         <span>{feature}</span>

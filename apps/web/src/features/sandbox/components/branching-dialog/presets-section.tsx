@@ -8,14 +8,14 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import {
-    PRESET_CATEGORY_LABELS,
-    PRESET_OPTIONS,
-    type PresetCategory,
-} from "@dzrender/api/constants/presets";
+    getEnabledPresetCategories,
+    getPresetOptions,
+    type PresetCategoryId,
+} from "@dzrender/config/client";
 import type { PresetState } from "./types";
 
 interface PresetRowProps {
-    category: PresetCategory;
+    categoryId: PresetCategoryId;
     label: string;
     isEnabled: boolean;
     value: string;
@@ -24,14 +24,14 @@ interface PresetRowProps {
 }
 
 function PresetRow({
-    category,
+    categoryId,
     label,
     isEnabled,
     value,
     onToggle,
     onValueChange,
 }: PresetRowProps) {
-    const options = PRESET_OPTIONS[category];
+    const options = getPresetOptions(categoryId);
 
     return (
         <div className="flex items-center gap-4">
@@ -50,7 +50,7 @@ function PresetRow({
                     </SelectTrigger>
                     <SelectContent>
                         {options.map((option) => (
-                            <SelectItem key={option.value} value={option.value}>
+                            <SelectItem key={option.id} value={option.id}>
                                 {option.label}
                             </SelectItem>
                         ))}
@@ -63,25 +63,25 @@ function PresetRow({
 
 interface PresetsSectionProps {
     presets: PresetState;
-    onToggle: (category: PresetCategory, enabled: boolean) => void;
-    onValueChange: (category: PresetCategory, value: string) => void;
+    onToggle: (category: PresetCategoryId, enabled: boolean) => void;
+    onValueChange: (category: PresetCategoryId, value: string) => void;
 }
 
 export function PresetsSection({ presets, onToggle, onValueChange }: PresetsSectionProps) {
-    const categories = Object.entries(PRESET_CATEGORY_LABELS) as [PresetCategory, string][];
+    const categories = getEnabledPresetCategories();
 
     return (
         <div className="space-y-4">
             <Label>Presets visuels</Label>
-            {categories.map(([category, label]) => (
+            {categories.map((category) => (
                 <PresetRow
-                    key={category}
-                    category={category}
-                    label={label}
-                    isEnabled={presets[category]?.enabled || false}
-                    value={presets[category]?.value || ""}
-                    onToggle={(enabled) => onToggle(category, enabled)}
-                    onValueChange={(value) => onValueChange(category, value)}
+                    key={category.id}
+                    categoryId={category.id as PresetCategoryId}
+                    label={category.label}
+                    isEnabled={presets[category.id as PresetCategoryId]?.enabled || false}
+                    value={presets[category.id as PresetCategoryId]?.value || ""}
+                    onToggle={(enabled) => onToggle(category.id as PresetCategoryId, enabled)}
+                    onValueChange={(value) => onValueChange(category.id as PresetCategoryId, value)}
                 />
             ))}
         </div>

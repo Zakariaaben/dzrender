@@ -1,20 +1,25 @@
+import { useState } from 'react'
 import {
     Dialog,
     DialogContent,
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog'
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
+} from '@/components/ui/alert-dialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select'
 import {
     Image as ImageIcon,
     Layers,
@@ -29,12 +34,21 @@ import {
     ExternalLink,
     Calendar,
     Coins,
+    Download,
+    Trash2,
+    Loader2,
 } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { useTRPC } from '@/utils/trpc'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { useState, useEffect } from 'react'
+import { downloadImage } from '@/lib/utils'
+import {
+    getGenerationTypeById,
+    getPresetCategoryById,
+    type GenerationTypeId,
+    type PresetCategoryId,
+} from '@dzrender/config/client'
 import type { inferRouterOutputs } from '@trpc/server'
 import type { AppRouter } from '@dzrender/api/routers/index'
 
@@ -52,16 +66,6 @@ const TYPE_ICONS: Record<string, React.ReactNode> = {
     facade_render: <Home className="h-4 w-4" />,
     interior_iso: <Box className="h-4 w-4" />,
     exterior_render: <Maximize className="h-4 w-4" />,
-    custom: <Sparkles className="h-4 w-4" />,
-}
-
-const TYPE_LABELS: Record<string, string> = {
-    source_image: 'Image Source',
-    plan_2d_to_3d: 'Plan 2D → 3D',
-    facade_render: 'Rendu Facade',
-    interior_iso: 'Intérieur Isométrique',
-    exterior_render: 'Rendu Extérieur',
-    custom: 'Personnalisé',
 }
 
 const STATUS_CONFIG: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive'; icon: React.ReactNode }> = {
@@ -70,39 +74,23 @@ const STATUS_CONFIG: Record<string, { label: string; variant: 'default' | 'secon
     failed: { label: 'Échoué', variant: 'destructive', icon: <XCircle className="h-3 w-3" /> },
 }
 
-const PRESET_CATEGORY_LABELS: Record<string, string> = {
-    style: 'Style',
-    lighting: 'Éclairage',
-    season: 'Saison',
-    weather: 'Météo',
-    material: 'Matériau',
-}
-
 export function GenerationDetailModal({ generation, open, onOpenChange }: GenerationDetailModalProps) {
+    const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
     const trpc = useTRPC()
     const queryClient = useQueryClient()
-    const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null)
 
-    const { data: projects } = useQuery(trpc.projects.getAll.queryOptions())
-
-    const assignToProject = useMutation({
-        ...trpc.generations.assignToProject.mutationOptions(),
+    const deleteGeneration = useMutation({
+        ...trpc.generations.delete.mutationOptions(),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: trpc.generations.getAll.queryKey() })
-            toast.success(selectedProjectId ? 'Génération assignée au projet' : 'Génération retirée du projet')
+            toast.success('Génération supprimée')
+            setDeleteDialogOpen(false)
             onOpenChange(false)
         },
         onError: (error) => {
             toast.error(error.message)
         },
     })
-
-    // Reset selected project when modal opens with new generation
-    useEffect(() => {
-        if (generation) {
-            setSelectedProjectId(generation.project?.id || null)
-        }
-    }, [generation?.id])
 
     if (!generation) return null
 
@@ -112,35 +100,56 @@ export function GenerationDetailModal({ generation, open, onOpenChange }: Genera
     const displayImage = resultImage?.imageUrl || sourceImage?.imageUrl
     const statusConfig = STATUS_CONFIG[generation.status] || STATUS_CONFIG.pending
 
-    const handleAssign = () => {
-        assignToProject.mutate({
-            generationId: generation.id,
-            projectId: selectedProjectId,
-        })
+    // Get type info from config
+    const typeConfig = getGenerationTypeById(generation.type as GenerationTypeId)
+
+    // Parse presets from JSONB (now Record<PresetCategoryId, string>)
+    const presetsEntries = generation.presets 
+        ? Object.entries(generation.presets as Record<string, string>)
+        : []
+
+    const handleDownload = async () => {
+        if (!displayImage) return
+        const success = await downloadImage(displayImage, `dzrender-${generation.type}-${Date.now()}.png`)
+        if (success) {
+            toast.success('Image téléchargée')
+        } else {
+            toast.error('Échec du téléchargement')
+        }
     }
 
-    const hasProjectChanged = selectedProjectId !== (generation.project?.id || null)
+    const handleDelete = () => {
+        deleteGeneration.mutate({ id: generation.id })
+    }
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange} >
             <DialogContent className="max-h-[90vh] w-[90vw] max-w-3xl sm:max-w-3xl p-0">
                 <DialogHeader className="p-6 pb-0">
                     <DialogTitle className="flex items-center gap-2">
-                        {TYPE_ICONS[generation.type]}
-                        {TYPE_LABELS[generation.type] || generation.type}
+                        {TYPE_ICONS[generation.type] || <Sparkles className="h-4 w-4" />}
+                        {typeConfig?.label || generation.type}
                     </DialogTitle>
                 </DialogHeader>
 
                 <ScrollArea className="max-h-[calc(90vh-80px)]">
                     <div className="space-y-6 p-6 pt-4">
                         {/* Image principale */}
-                        <div className="rounded-lg overflow-hidden bg-muted flex items-center justify-center">
+                        <div className="rounded-lg overflow-hidden bg-muted flex items-center justify-center relative group">
                             {displayImage ? (
-                                <img
-                                    src={displayImage}
-                                    alt="Generation result"
-                                    className="max-h-72 w-full object-contain"
-                                />
+                                <>
+                                    <img
+                                        src={displayImage}
+                                        alt="Generation result"
+                                        className="max-h-72 w-full object-contain"
+                                    />
+                                    <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                        <Button size="sm" variant="secondary" onClick={handleDownload} className="gap-1.5">
+                                            <Download className="h-3.5 w-3.5" />
+                                            Télécharger
+                                        </Button>
+                                    </div>
+                                </>
                             ) : (
                                 <div className="h-40 w-full flex items-center justify-center">
                                     <ImageIcon className="h-12 w-12 text-muted-foreground" />
@@ -176,26 +185,29 @@ export function GenerationDetailModal({ generation, open, onOpenChange }: Genera
 
                         <Separator />
 
-                        {/* Prompt */}
-                        {generation.prompt?.content && (
+                        {/* Prompt - now a direct column on generation */}
+                        {generation.prompt && (
                             <div className="min-w-0">
                                 <h4 className="text-sm font-medium mb-2">Prompt</h4>
                                 <p className="text-sm text-muted-foreground bg-muted p-3 rounded-md break-all">
-                                    {generation.prompt.content}
+                                    {generation.prompt}
                                 </p>
                             </div>
                         )}
 
-                        {/* Presets */}
-                        {generation.presets && generation.presets.length > 0 && (
+                        {/* Presets - now JSONB Record<PresetCategoryId, string> */}
+                        {presetsEntries.length > 0 && (
                             <div>
                                 <h4 className="text-sm font-medium mb-2">Presets</h4>
                                 <div className="flex flex-wrap gap-2">
-                                    {generation.presets.map((preset, idx) => (
-                                        <Badge key={idx} variant="secondary">
-                                            {PRESET_CATEGORY_LABELS[preset.category] || preset.category}: {preset.value}
-                                        </Badge>
-                                    ))}
+                                    {presetsEntries.map(([category, value]) => {
+                                        const categoryConfig = getPresetCategoryById(category as PresetCategoryId)
+                                        return (
+                                            <Badge key={category} variant="secondary">
+                                                {categoryConfig?.label || category}: {value}
+                                            </Badge>
+                                        )
+                                    })}
                                 </div>
                             </div>
                         )}
@@ -227,52 +239,57 @@ export function GenerationDetailModal({ generation, open, onOpenChange }: Genera
                             </div>
                         )}
 
-                        <Separator />
-
-                        {/* Assignation projet */}
-                        <div>
-                            <h4 className="text-sm font-medium mb-2">Projet</h4>
-                            <div className="flex items-center gap-3">
-                                <Select
-                                    value={selectedProjectId || 'none'}
-                                    onValueChange={(value) => setSelectedProjectId(value === 'none' ? null : value)}
-                                >
-                                    <SelectTrigger className="flex-1">
-                                        <SelectValue placeholder="Sélectionner un projet" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="none">
-                                            <span className="text-muted-foreground">Sans projet</span>
-                                        </SelectItem>
-                                        {projects?.map((project) => (
-                                            <SelectItem key={project.id} value={project.id}>
-                                                {project.name}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                                {hasProjectChanged && (
-                                    <Button
-                                        onClick={handleAssign}
-                                        disabled={assignToProject.isPending}
-                                        size="sm"
-                                    >
-                                        {assignToProject.isPending ? 'Enregistrement...' : 'Enregistrer'}
-                                    </Button>
-                                )}
-                            </div>
-                        </div>
-
                         {/* Bouton vers le projet */}
                         {generation.project && (
-                            <Button asChild variant="outline" className="w-full gap-2">
-                                <Link to="/dashboard/project/$projectId" params={{ projectId: generation.project.id }}>
-                                    <FolderOpen className="h-4 w-4" />
-                                    Aller vers le projet "{generation.project.name}"
-                                    <ExternalLink className="h-4 w-4 ml-auto" />
-                                </Link>
-                            </Button>
+                            <>
+                                <Separator />
+                                <Button asChild variant="outline" className="w-full gap-2">
+                                    <Link to="/dashboard/project/$projectId" params={{ projectId: generation.project.id }}>
+                                        <FolderOpen className="h-4 w-4" />
+                                        Aller vers le projet "{generation.project.name}"
+                                        <ExternalLink className="h-4 w-4 ml-auto" />
+                                    </Link>
+                                </Button>
+                            </>
                         )}
+
+                        {/* Delete button */}
+                        <Separator />
+                        <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+                            <AlertDialogTrigger asChild>
+                                <Button variant="destructive" className="w-full gap-2">
+                                    <Trash2 className="h-4 w-4" />
+                                    Supprimer cette génération
+                                </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                                <AlertDialogHeader>
+                                    <AlertDialogTitle>Supprimer la génération ?</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                        Cette action est irréversible. La génération et tous les fichiers associés seront définitivement supprimés.
+                                    </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                    <AlertDialogCancel disabled={deleteGeneration.isPending}>
+                                        Annuler
+                                    </AlertDialogCancel>
+                                    <AlertDialogAction
+                                        onClick={handleDelete}
+                                        disabled={deleteGeneration.isPending}
+                                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                    >
+                                        {deleteGeneration.isPending ? (
+                                            <>
+                                                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                                                Suppression...
+                                            </>
+                                        ) : (
+                                            'Supprimer'
+                                        )}
+                                    </AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                        </AlertDialog>
                     </div>
                 </ScrollArea>
             </DialogContent>

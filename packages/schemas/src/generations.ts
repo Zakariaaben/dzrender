@@ -1,0 +1,100 @@
+import { z } from "zod"
+import {
+    GENERATION_TYPE_IDS,
+    RESOLUTION_IDS,
+    ASPECT_RATIO_IDS,
+    type GenerationTypeId,
+    type ResolutionId,
+    type AspectRatioId,
+} from "@dzrender/config"
+import { presetsInputSchema } from "./presets"
+
+// ============================================================================
+// Generation Types - Re-export from config for convenience
+// ============================================================================
+
+export { type GenerationTypeId } from "@dzrender/config"
+
+export const generationTypeSchema = z.enum(GENERATION_TYPE_IDS as [GenerationTypeId, ...GenerationTypeId[]])
+export type GenerationType = z.infer<typeof generationTypeSchema>
+
+// ============================================================================
+// Resolutions - Re-export from config for convenience
+// ============================================================================
+
+export { type ResolutionId } from "@dzrender/config"
+
+export const resolutionSchema = z.enum(RESOLUTION_IDS as [ResolutionId, ...ResolutionId[]])
+export type Resolution = z.infer<typeof resolutionSchema>
+
+// ============================================================================
+// Aspect Ratios - Re-export from config for convenience
+// ============================================================================
+
+export { type AspectRatioId } from "@dzrender/config"
+
+export const aspectRatioSchema = z.enum(ASPECT_RATIO_IDS as [AspectRatioId, ...AspectRatioId[]])
+export type AspectRatio = z.infer<typeof aspectRatioSchema>
+
+// ============================================================================
+// Generation Statuses - System enum (keep here, won't change based on config)
+// ============================================================================
+
+export const GENERATION_STATUSES = ["pending", "completed", "failed"] as const
+export const generationStatusSchema = z.enum(GENERATION_STATUSES)
+export type GenerationStatus = z.infer<typeof generationStatusSchema>
+
+// ============================================================================
+// Image Roles - System enum (keep here, won't change based on config)
+// ============================================================================
+
+export const IMAGE_ROLES = ["source", "additional", "result"] as const
+export const imageRoleSchema = z.enum(IMAGE_ROLES)
+export type ImageRole = z.infer<typeof imageRoleSchema>
+
+// ============================================================================
+// Input Schemas
+// ============================================================================
+
+export const generationImageInputSchema = z.object({
+    imageUrl: z.string().url(),
+    role: z.enum(["source", "additional"]),
+    description: z.string().optional(),
+})
+export type GenerationImageInput = z.infer<typeof generationImageInputSchema>
+
+export const createGenerationInputSchema = z.object({
+    type: generationTypeSchema,
+    resolution: resolutionSchema,
+    aspectRatio: aspectRatioSchema,
+    projectId: z.string().optional(),
+    parentId: z.string().optional(),
+    images: z.array(generationImageInputSchema).min(1),
+    presets: presetsInputSchema,
+    prompt: z.string().optional(),
+})
+export type CreateGenerationInput = z.infer<typeof createGenerationInputSchema>
+
+export const createSourceInputSchema = z.object({
+    projectId: z.string(),
+    imageUrl: z.string().url(),
+    name: z.string().optional(),
+})
+export type CreateSourceInput = z.infer<typeof createSourceInputSchema>
+
+export const getGenerationInputSchema = z.object({
+    id: z.string(),
+})
+export type GetGenerationInput = z.infer<typeof getGenerationInputSchema>
+
+export const getAllGenerationsInputSchema = z.object({
+    projectId: z.string().optional(),
+    type: generationTypeSchema.optional(),
+    status: generationStatusSchema.optional(),
+})
+export type GetAllGenerationsInput = z.infer<typeof getAllGenerationsInputSchema>
+
+export const deleteGenerationInputSchema = z.object({
+    id: z.string(),
+})
+export type DeleteGenerationInput = z.infer<typeof deleteGenerationInputSchema>

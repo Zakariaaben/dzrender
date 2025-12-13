@@ -20,12 +20,15 @@
     "@ai-sdk/google": "^2.0.40",
     "@ai-sdk/google-vertex": "^3.0.72",
     "@dzrender/auth": "workspace:*",
+    "@dzrender/common": "workspace:*",
     "@dzrender/db": "workspace:*",
+    "@dzrender/schemas": "workspace:*",
     "@trpc/client": "catalog:",
     "@trpc/server": "catalog:",
     "@chargily/chargily-pay": "catalog:",
     "dotenv": "catalog:",
+    "uploadthing": "^7.7.4",
     "zod": "catalog:",
     "ai": "^5.0.98"
-    }
+  }
 }

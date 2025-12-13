@@ -1,88 +1,41 @@
-import { db, eq, schema, desc, and } from "@dzrender/db";
-import { z } from "zod";
-import { protectedProcedure, router } from "..";
+import { db } from "@dzrender/db"
+import {
+    getProjectsByUserQuery,
+    getProjectByIdQuery,
+    createProjectQuery,
+    updateProjectQuery,
+    deleteProjectQuery,
+} from "@dzrender/db/queries"
+import { createProjectInputSchema, updateProjectInputSchema, getProjectInputSchema, deleteProjectInputSchema } from "@dzrender/schemas"
+import { protectedProcedure, router } from ".."
 
 export const projectsRouter = router({
     getAll: protectedProcedure.query(async ({ ctx }) => {
-        const userId = ctx.session.user.id;
-        return await db.query.project.findMany({
-            where: eq(schema.project.userId, userId),
-            orderBy: [desc(schema.project.createdAt)],
-        });
+        return getProjectsByUserQuery(db, ctx.session.user.id)
     }),
 
     getById: protectedProcedure
-        .input(z.object({ id: z.string() }))
+        .input(getProjectInputSchema)
         .query(async ({ ctx, input }) => {
-            const userId = ctx.session.user.id;
-            const project = await db.query.project.findFirst({
-                where: and(eq(schema.project.id, input.id), eq(schema.project.userId, userId)),
-                with: {
-                    generations: {
-                        with: {
-                            images: true,
-                            prompt: true,
-                        },
-                    },
-                },
-            });
-            return project;
+            return getProjectByIdQuery(db, { ...input, userId: ctx.session.user.id })
         }),
 
     create: protectedProcedure
-        .input(
-            z.object({
-                name: z.string().min(1, "Le nom est requis"),
-                description: z.string().optional(),
-                globalPrompt: z.string().optional(),
-            })
-        )
+        .input(createProjectInputSchema)
         .mutation(async ({ ctx, input }) => {
-            const userId = ctx.session.user.id;
-            const [newProject] = await db
-                .insert(schema.project)
-                .values({
-                    userId,
-                    name: input.name,
-                    description: input.description,
-                    globalPrompt: input.globalPrompt,
-                })
-                .returning();
-            return newProject;
+            return createProjectQuery(db, { ...input, userId: ctx.session.user.id })
         }),
 
     update: protectedProcedure
-        .input(
-            z.object({
-                id: z.string(),
-                name: z.string().min(1, "Le nom est requis").optional(),
-                description: z.string().optional(),
-                globalPrompt: z.string().optional(),
-            })
-        )
+        .input(updateProjectInputSchema)
         .mutation(async ({ ctx, input }) => {
-            const userId = ctx.session.user.id;
-            const { id, ...data } = input;
-
-            const [updatedProject] = await db
-                .update(schema.project)
-                .set({
-                    ...data,
-                    updatedAt: new Date(),
-                })
-                .where(and(eq(schema.project.id, id), eq(schema.project.userId, userId)))
-                .returning();
-
-            return updatedProject;
+            return updateProjectQuery(db, { ...input, userId: ctx.session.user.id })
         }),
 
     delete: protectedProcedure
-        .input(z.object({ id: z.string() }))
+        .input(deleteProjectInputSchema)
         .mutation(async ({ ctx, input }) => {
-            const userId = ctx.session.user.id;
-            await db
-                .delete(schema.project)
-                .where(and(eq(schema.project.id, input.id), eq(schema.project.userId, userId)));
-            return { success: true };
+            await deleteProjectQuery(db, { ...input, userId: ctx.session.user.id })
+            return { success: true }
         }),
-});
+})

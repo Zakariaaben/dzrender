@@ -3,7 +3,27 @@ import { useTRPC } from '@/utils/trpc'
 import { useQuery } from '@tanstack/react-query'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Badge } from '@/components/ui/badge'
-import { ScrollArea } from '@/components/ui/scroll-area'
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select'
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from '@/components/ui/popover'
+import {
+    Command,
+    CommandEmpty,
+    CommandGroup,
+    CommandInput,
+    CommandItem,
+    CommandList,
+} from '@/components/ui/command'
+import { Button } from '@/components/ui/button'
 import {
     Image as ImageIcon,
     Layers,
@@ -15,9 +35,14 @@ import {
     CheckCircle2,
     XCircle,
     FolderOpen,
-    ExternalLink
+    ExternalLink,
+    Filter,
+    X,
+    Check,
+    ChevronsUpDown
 } from 'lucide-react'
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
+import { cn } from '@/lib/utils'
 import { GenerationDetailModal } from '@/features/generations'
 import type { inferRouterOutputs } from '@trpc/server'
 import type { AppRouter } from '@dzrender/api/routers/index'
@@ -27,6 +52,102 @@ export const Route = createFileRoute('/dashboard/generations')({
 })
 
 type Generation = inferRouterOutputs<AppRouter>['generations']['getAll'][number]
+
+// Project Filter Combobox Component
+interface ProjectFilterComboboxProps {
+    projects: { id: string; name: string }[]
+    value: string
+    onChange: (value: string) => void
+}
+
+function ProjectFilterCombobox({ projects, value, onChange }: ProjectFilterComboboxProps) {
+    const [open, setOpen] = useState(false)
+
+    const getDisplayLabel = () => {
+        if (value === 'all') return 'Tous les projets'
+        if (value === 'none') return 'Sans projet'
+        const project = projects.find((p) => p.id === value)
+        return project?.name ?? 'Tous les projets'
+    }
+
+    return (
+        <Popover open={open} onOpenChange={setOpen}>
+            <PopoverTrigger asChild>
+                <button
+                    type="button"
+                    className={cn(
+                        "inline-flex items-center gap-1.5 text-sm transition-colors hover:text-foreground",
+                        value !== 'all' ? "text-foreground" : "text-muted-foreground"
+                    )}
+                >
+                    <FolderOpen className="h-3.5 w-3.5" />
+                    <span className="underline underline-offset-4 decoration-dashed">
+                        {getDisplayLabel()}
+                    </span>
+                    <ChevronsUpDown className="h-3 w-3 opacity-50" />
+                </button>
+            </PopoverTrigger>
+            <PopoverContent className="w-[200px] p-0" align="start">
+                <Command>
+                    <CommandInput placeholder="Rechercher un projet..." />
+                    <CommandList>
+                        <CommandEmpty>Aucun projet trouvé.</CommandEmpty>
+                        <CommandGroup>
+                            <CommandItem
+                                value="all"
+                                onSelect={() => {
+                                    onChange('all')
+                                    setOpen(false)
+                                }}
+                            >
+                                <Check
+                                    className={cn(
+                                        "mr-2 h-4 w-4",
+                                        value === 'all' ? "opacity-100" : "opacity-0"
+                                    )}
+                                />
+                                Tous les projets
+                            </CommandItem>
+                            <CommandItem
+                                value="none"
+                                onSelect={() => {
+                                    onChange('none')
+                                    setOpen(false)
+                                }}
+                            >
+                                <Check
+                                    className={cn(
+                                        "mr-2 h-4 w-4",
+                                        value === 'none' ? "opacity-100" : "opacity-0"
+                                    )}
+                                />
+                                Sans projet
+                            </CommandItem>
+                            {projects.map((project) => (
+                                <CommandItem
+                                    key={project.id}
+                                    value={project.name}
+                                    onSelect={() => {
+                                        onChange(project.id)
+                                        setOpen(false)
+                                    }}
+                                >
+                                    <Check
+                                        className={cn(
+                                            "mr-2 h-4 w-4",
+                                            value === project.id ? "opacity-100" : "opacity-0"
+                                        )}
+                                    />
+                                    {project.name}
+                                </CommandItem>
+                            ))}
+                        </CommandGroup>
+                    </CommandList>
+                </Command>
+            </PopoverContent>
+        </Popover>
+    )
+}
 
 const TYPE_ICONS: Record<string, React.ReactNode> = {
     source_image: <ImageIcon className="h-4 w-4" />,
@@ -39,23 +160,49 @@ const TYPE_ICONS: Record<string, React.ReactNode> = {
 
 const TYPE_LABELS: Record<string, string> = {
     source_image: 'Image Source',
-    plan_2d_to_3d: 'Plan 2D → 3D',
+    plan_2d_to_3d: 'Plan 2D -> 3D',
     facade_render: 'Facade',
-    interior_iso: 'Intérieur Iso',
-    exterior_render: 'Extérieur',
-    custom: 'Personnalisé',
+    interior_iso: 'Interieur Iso',
+    exterior_render: 'Exterieur',
+    custom: 'Personnalise',
 }
 
 const STATUS_CONFIG: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive'; icon: React.ReactNode }> = {
     pending: { label: 'En cours', variant: 'secondary', icon: <Clock className="h-3 w-3" /> },
-    completed: { label: 'Terminé', variant: 'default', icon: <CheckCircle2 className="h-3 w-3" /> },
-    failed: { label: 'Échoué', variant: 'destructive', icon: <XCircle className="h-3 w-3" /> },
+    completed: { label: 'Termine', variant: 'default', icon: <CheckCircle2 className="h-3 w-3" /> },
+    failed: { label: 'Echoue', variant: 'destructive', icon: <XCircle className="h-3 w-3" /> },
 }
 
 function GenerationsPage() {
     const trpc = useTRPC()
     const { data: generations, isLoading } = useQuery(trpc.generations.getAll.queryOptions())
+    const { data: projects } = useQuery(trpc.projects.getAll.queryOptions())
     const [selectedGeneration, setSelectedGeneration] = useState<Generation | null>(null)
+
+    // Filters
+    const [typeFilter, setTypeFilter] = useState<string>('all')
+    const [statusFilter, setStatusFilter] = useState<string>('all')
+    const [projectFilter, setProjectFilter] = useState<string>('all')
+
+    const filteredGenerations = useMemo(() => {
+        if (!generations) return []
+
+        return generations.filter((gen) => {
+            if (typeFilter !== 'all' && gen.type !== typeFilter) return false
+            if (statusFilter !== 'all' && gen.status !== statusFilter) return false
+            if (projectFilter === 'none' && gen.project !== null) return false
+            if (projectFilter !== 'all' && projectFilter !== 'none' && gen.project?.id !== projectFilter) return false
+            return true
+        })
+    }, [generations, typeFilter, statusFilter, projectFilter])
+
+    const hasActiveFilters = typeFilter !== 'all' || statusFilter !== 'all' || projectFilter !== 'all'
+
+    const clearFilters = () => {
+        setTypeFilter('all')
+        setStatusFilter('all')
+        setProjectFilter('all')
+    }
 
     if (isLoading) {
         return (
@@ -63,6 +210,11 @@ function GenerationsPage() {
                 <div>
                     <Skeleton className="h-8 w-40" />
                     <Skeleton className="mt-2 h-4 w-64" />
+                </div>
+                <div className="flex gap-3">
+                    <Skeleton className="h-9 w-[140px]" />
+                    <Skeleton className="h-9 w-[140px]" />
+                    <Skeleton className="h-9 w-40" />
                 </div>
                 <div className="space-y-3">
                     {Array.from({ length: 5 }).map((_, i) => (
@@ -76,10 +228,71 @@ function GenerationsPage() {
     return (
         <div className="space-y-6 p-8">
             <div>
-                <h1 className="text-2xl font-semibold tracking-tight">Générations</h1>
+                <h1 className="text-2xl font-semibold tracking-tight">Generations</h1>
                 <p className="text-sm text-muted-foreground">
-                    Toutes vos générations d'images.
+                    Toutes vos generations d'images.
                 </p>
+            </div>
+
+            {/* Filters */}
+            <div className="flex flex-wrap items-center gap-3">
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Filter className="h-4 w-4" />
+                    <span>Filtres</span>
+                </div>
+
+                <Select value={typeFilter} onValueChange={setTypeFilter}>
+                    <SelectTrigger className="w-50 h-9">
+                        <SelectValue placeholder="Type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">Tous les types</SelectItem>
+                        {Object.entries(TYPE_LABELS).map(([value, label]) => (
+                            <SelectItem key={value} value={value}>
+                                <span className="flex items-center gap-2">
+                                    {TYPE_ICONS[value]}
+                                    {label}
+                                </span>
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+
+                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                    <SelectTrigger className="w-50 h-9">
+                        <SelectValue placeholder="Statut" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">Tous les statuts</SelectItem>
+                        {Object.entries(STATUS_CONFIG).map(([value, config]) => (
+                            <SelectItem key={value} value={value}>
+                                <span className="flex items-center gap-2">
+                                    {config.icon}
+                                    {config.label}
+                                </span>
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+
+                <ProjectFilterCombobox
+                    projects={projects ?? []}
+                    value={projectFilter}
+                    onChange={setProjectFilter}
+                />
+
+                {hasActiveFilters && (
+                    <Button variant="ghost" size="sm" onClick={clearFilters} className="h-9 px-2 text-muted-foreground">
+                        <X className="h-4 w-4 mr-1" />
+                        Effacer
+                    </Button>
+                )}
+
+                {generations && (
+                    <span className="text-sm text-muted-foreground ml-auto">
+                        {filteredGenerations.length} / {generations.length} generation{generations.length > 1 ? 's' : ''}
+                    </span>
+                )}
             </div>
 
             {!generations?.length ? (
@@ -87,14 +300,27 @@ function GenerationsPage() {
                     <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
                         <ImageIcon className="h-6 w-6 text-primary" />
                     </div>
-                    <h3 className="mt-4 text-lg font-semibold">Aucune génération</h3>
+                    <h3 className="mt-4 text-lg font-semibold">Aucune generation</h3>
                     <p className="mb-4 mt-2 text-sm text-muted-foreground max-w-sm">
-                        Vous n'avez pas encore généré d'images. Créez un projet et commencez à générer !
+                        Vous n'avez pas encore genere d'images. Creez un projet et commencez a generer !
                     </p>
+                </div>
+            ) : filteredGenerations.length === 0 ? (
+                <div className="flex min-h-[300px] flex-col items-center justify-center rounded-lg border border-dashed p-8 text-center animate-in fade-in-50">
+                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-muted">
+                        <Filter className="h-6 w-6 text-muted-foreground" />
+                    </div>
+                    <h3 className="mt-4 text-lg font-semibold">Aucun resultat</h3>
+                    <p className="mb-4 mt-2 text-sm text-muted-foreground max-w-sm">
+                        Aucune generation ne correspond a vos filtres.
+                    </p>
+                    <Button variant="outline" size="sm" onClick={clearFilters}>
+                        Effacer les filtres
+                    </Button>
                 </div>
             ) : (
                 <div className="space-y-3">
-                    {generations.map((generation) => {
+                    {filteredGenerations.map((generation) => {
                         const resultImage = generation.images?.find(img => img.role === 'result')
                         const sourceImage = generation.images?.find(img => img.role === 'source')
                         const displayImage = resultImage?.imageUrl || sourceImage?.imageUrl
@@ -104,10 +330,10 @@ function GenerationsPage() {
                             <div
                                 key={generation.id}
                                 onClick={() => setSelectedGeneration(generation)}
-                                className="flex items-center gap-4 p-4 rounded-lg border bg-card hover:bg-accent/50 cursor-pointer transition-colors"
+                                className="group flex items-center gap-4 p-4 rounded-lg border bg-card hover:bg-muted cursor-pointer transition-colors"
                             >
                                 {/* Image thumbnail */}
-                                <div className="h-16 w-16 rounded-md bg-muted overflow-hidden">
+                                <div className="h-16 w-16 rounded-md bg-muted overflow-hidden shrink-0">
                                     {displayImage ? (
                                         <img
                                             src={displayImage}
@@ -124,7 +350,7 @@ function GenerationsPage() {
                                 {/* Info */}
                                 <div className="flex-1 min-w-0">
                                     <div className="flex items-center gap-2 mb-1">
-                                        <span className="text-muted-foreground">
+                                        <span className="text-muted-foreground group-hover:text-foreground transition-colors">
                                             {TYPE_ICONS[generation.type]}
                                         </span>
                                         <span className="font-medium text-sm">
@@ -135,10 +361,10 @@ function GenerationsPage() {
                                             {statusConfig.label}
                                         </Badge>
                                     </div>
-                                    <p className="text-xs text-muted-foreground truncate">
-                                        {generation.prompt?.content.slice(0, 100) + ((generation.prompt?.content?.length ?? 0) > 100 ? '...' : '') || 'Pas de prompt'}
+                                    <p className="text-sm text-muted-foreground group-hover:text-foreground/80 transition-colors truncate">
+                                        {generation.prompt?.slice(0, 100) + ((generation.prompt?.length ?? 0) > 100 ? '...' : '') || 'Pas de prompt'}
                                     </p>
-                                    <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
+                                    <div className="flex items-center gap-3 mt-1.5 text-xs text-muted-foreground">
                                         <span>{new Date(generation.createdAt).toLocaleDateString('fr-FR', {
                                             day: 'numeric',
                                             month: 'short',
@@ -158,7 +384,7 @@ function GenerationsPage() {
                                 </div>
 
                                 {/* Project badge */}
-                                <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-2 shrink-0">
                                     {generation.project ? (
                                         <Badge variant="outline" className="gap-1">
                                             <FolderOpen className="h-3 w-3" />
@@ -169,7 +395,7 @@ function GenerationsPage() {
                                             Sans projet
                                         </Badge>
                                     )}
-                                    <ExternalLink className="h-4 w-4 text-muted-foreground" />
+                                    <ExternalLink className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
                                 </div>
                             </div>
                         )

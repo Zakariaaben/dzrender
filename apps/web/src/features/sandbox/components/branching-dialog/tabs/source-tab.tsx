@@ -1,13 +1,19 @@
-import { GENERATION_TYPE_LABELS, type GenerationType, type AspectRatio } from "@dzrender/api/constants/generations";
+import {
+    getGenerationTypeById,
+    type GenerationTypeId,
+    type AspectRatioId,
+} from "@dzrender/config/client";
 
 export interface SourceTabContentProps {
     imageUrl: string | null;
-    type: GenerationType;
+    type: GenerationTypeId;
     resolution: string;
-    aspectRatio: AspectRatio | null;
+    aspectRatio: AspectRatioId | null;
 }
 
 export function SourceTabContent({ imageUrl, type, resolution, aspectRatio }: SourceTabContentProps) {
+    const generationType = getGenerationTypeById(type);
+    
     return (
         <div className="flex flex-col items-center gap-4">
             {imageUrl ? (
@@ -23,7 +29,7 @@ export function SourceTabContent({ imageUrl, type, resolution, aspectRatio }: So
             )}
             <div className="flex gap-2 text-sm text-muted-foreground">
                 <span className="px-2 py-1 rounded bg-secondary">
-                    {GENERATION_TYPE_LABELS[type]}
+                    {generationType.label}
                 </span>
                 <span className="px-2 py-1 rounded bg-secondary">
                     {resolution}

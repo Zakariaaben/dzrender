@@ -4,7 +4,6 @@ import {
 	SidebarProvider,
 	SidebarTrigger,
 } from "@/components/ui/sidebar";
-import { getUser } from "@/functions/get-user";
 import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 import { Separator } from "@/components/ui/separator";
 
@@ -22,6 +21,7 @@ export const Route = createFileRoute("/dashboard")({
 });
 
 function RouteComponent() {
+
 
 
 	return (

@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { DialogFooter as ShadcnDialogFooter } from "@/components/ui/dialog";
+import { DialogFooter as ShadcnDialogFooter, DialogClose } from "@/components/ui/dialog";
 import { Sparkles, Loader2 } from "lucide-react";
 
 interface DialogFooterProps {
@@ -24,9 +24,11 @@ export function DialogFooter({ cost, userCredits, isSubmitting, onSubmit }: Dial
                 </span>
             </div>
             <div className="flex gap-2">
-                <Button variant="destructive">
-                    Annuler
-                </Button>
+                <DialogClose asChild>
+                    <Button variant="outline">
+                        Annuler
+                    </Button>
+                </DialogClose>
 
                 <Button
                     onClick={onSubmit}

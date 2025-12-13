@@ -12,6 +12,7 @@ import {
 import { authClient } from "@/lib/auth-client";
 import { Link } from "@tanstack/react-router";
 import { Route } from '@/routes/__root';
+import { ModeToggle } from "@/components/mode-toggle";
 
 export const Navbar: FC = () => {
     const [isScrolled, setIsScrolled] = useState(false);
@@ -73,6 +74,7 @@ export const Navbar: FC = () => {
                         </div>
 
                         <div className="hidden md:flex items-center gap-4">
+                            <ModeToggle />
                             {session ? (
                                 <Link to="/dashboard">
                                     <Button size="sm">

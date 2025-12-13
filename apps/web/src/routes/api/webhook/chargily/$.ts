@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { verifySignature } from "@chargily/chargily-pay"
 import { db, schema, eq, sql } from "@dzrender/db"
-import { checkoutMetadataSchema, type CheckoutMetadata } from "@dzrender/api/constants/packs"
+import { checkoutMetadataSchema, type CheckoutMetadata } from "@dzrender/schemas"
 
 const mode = process.env.CHARGILY_MODE === "live" ? "live" : "test";
 const API_KEY = mode === "live" ? process.env.CHARGILY_API_KEY_LIVE || "" : process.env.CHARGILY_API_KEY_TEST || "";

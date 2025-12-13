@@ -26,6 +26,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import type { inferRouterOutputs } from "@trpc/server";
 import type { AppRouter } from "@dzrender/api/routers/index";
 
@@ -55,6 +56,13 @@ export function ProjectCard({ project }: ProjectCardProps) {
     return (
         <>
             <Card className="group relative overflow-hidden transition-all hover:shadow-md">
+                <Link
+                    to="/dashboard/project/$projectId"
+                    params={{ projectId: project.id }}
+                    className="absolute inset-0 z-0"
+                >
+                    <span className="sr-only">Voir le projet {project.name}</span>
+                </Link>
                 <CardHeader className="pb-4">
                     <div className="flex items-start justify-between">
                         <div className="flex items-center gap-3">
@@ -66,7 +74,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
                                     {project.name}
                                 </CardTitle>
                                 <CardDescription className="mt-1.5 line-clamp-1 text-xs">
-                                    Créé le {new Date(project.createdAt).toLocaleDateString()}
+                                    Cree le {new Date(project.createdAt).toLocaleDateString()}
                                 </CardDescription>
                             </div>
                         </div>
@@ -75,20 +83,20 @@ export function ProjectCard({ project }: ProjectCardProps) {
                                 <Button
                                     variant="ghost"
                                     size="icon"
-                                    className="h-8 w-8 opacity-0 transition-opacity group-hover:opacity-100"
+                                    className="relative z-10 h-8 w-8 opacity-0 transition-opacity group-hover:opacity-100"
                                 >
                                     <MoreVertical className="h-4 w-4" />
                                     <span className="sr-only">Menu</span>
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                                <DropdownMenuItem onClick={() => setIsEditOpen(true)}>
+                                <DropdownMenuItem onSelect={() => setIsEditOpen(true)}>
                                     <Pencil className="mr-2 h-4 w-4" />
                                     Modifier
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
                                     variant="destructive"
-                                    onClick={() => setIsDeleteOpen(true)}
+                                    onSelect={() => setIsDeleteOpen(true)}
                                 >
                                     <Trash2 className="mr-2 h-4 w-4" />
                                     Supprimer
@@ -102,11 +110,6 @@ export function ProjectCard({ project }: ProjectCardProps) {
                         {project.description || "Aucune description"}
                     </p>
                 </CardContent>
-                {/* <CardFooter className="pt-0">
-                    <Button variant="outline" className="w-full text-xs h-8">
-                        Voir les générations
-                    </Button>
-                </CardFooter> */}
             </Card>
 
             <EditProjectDialog

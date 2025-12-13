@@ -3,14 +3,16 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Download, RotateCcw, ImageIcon, Loader2 } from "lucide-react"
-import { type AspectRatio } from "@dzrender/api/constants/generations"
+import { getAspectRatioById, type AspectRatioId } from "@dzrender/config/client"
+import { downloadImage } from "@/lib/utils"
+import { toast } from "sonner"
 
 interface PreviewPanelProps {
     previewImage: string | null
     generatedImage: string | null
     isGenerating: boolean
     onReset: () => void
-    aspectRatio: AspectRatio
+    aspectRatio: AspectRatioId
 }
 
 export function PreviewPanel({
@@ -20,7 +22,8 @@ export function PreviewPanel({
     onReset,
     aspectRatio
 }: PreviewPanelProps) {
-    const [width, height] = aspectRatio.split(':').map(Number)
+    const aspectRatioConfig = getAspectRatioById(aspectRatio)
+    const [width, height] = aspectRatioConfig.ratio.split(':').map(Number)
     const ratioValue = width / height
     const isPortrait = height > width
 
@@ -61,6 +64,15 @@ export function PreviewPanel({
 }
 
 function ResultState({ image, onReset }: { image: string; onReset: () => void }) {
+    const handleDownload = async () => {
+        const success = await downloadImage(image, `dzrender-generation-${Date.now()}.png`)
+        if (success) {
+            toast.success('Image téléchargée')
+        } else {
+            toast.error('Échec du téléchargement')
+        }
+    }
+
     return (
         <div className="relative w-full h-full group">
             <img
@@ -70,7 +82,7 @@ function ResultState({ image, onReset }: { image: string; onReset: () => void })
             />
             <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
                 <div className="flex justify-end gap-2">
-                    <Button variant="secondary" size="sm">
+                    <Button variant="secondary" size="sm" onClick={handleDownload}>
                         <Download className="h-4 w-4 mr-2" />
                         Télécharger
                     </Button>

@@ -3,7 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
 import { Button } from "@/components/ui/button"
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Wand2, Loader2, Sparkles, FolderOpen } from "lucide-react"
+import { Wand2, Loader2, Sparkles, FolderOpen, Check, ChevronsUpDown } from "lucide-react"
 import { toast } from "sonner"
 import {
   GenerationTypeSelector,
@@ -15,72 +15,74 @@ import {
 } from "@/features/generation"
 import { useTRPC } from "@/utils/trpc"
 import { useMutation, useQuery } from "@tanstack/react-query"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import { Label } from "@/components/ui/label"
 import {
-  GENERATION_TYPES,
-  RESOLUTIONS,
-  ASPECT_RATIOS,
-  calculateGenerationCost,
-  type GenerationType,
-  type Resolution,
-  type AspectRatio
-} from "@dzrender/api/constants/generations"
-import z from "zod"
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command"
+import { cn } from "@/lib/utils"
+import { calculateGenerationCost } from "@dzrender/config/client"
+import { createGenerationInputSchema } from "@dzrender/schemas"
+import { z } from "zod"
 
 export const Route = createFileRoute('/dashboard/create')({
   component: RouteComponent,
 })
 
 function RouteComponent() {
-  const [previewImage, setPreviewImage] = React.useState<string | null>(null)
   const [generatedImage, setGeneratedImage] = React.useState<string | null>(null)
   const [isGenerating, setIsGenerating] = React.useState(false)
+
   const trpc = useTRPC()
   const createGenerationMutation = useMutation(trpc.generations.create.mutationOptions())
   const { data: projects } = useQuery(trpc.projects.getAll.queryOptions())
 
   const form = useForm({
     defaultValues: {
-      type: GENERATION_TYPES.PLAN_2D_TO_3D as GenerationType,
-      resolution: RESOLUTIONS["2K"] as Resolution,
-      aspectRatio: ASPECT_RATIOS.LANDSCAPE as AspectRatio,
-      prompt: '',
-      sourceImageUrl: '' as string,
-      projectId: '' as string, // Empty string means no project
-    },
+      type: "plan_2d_to_3d",
+      resolution: "2K",
+      aspectRatio: "landscape",
+      projectId: undefined,
+      parentId: undefined,
+      images: [],
+      presets: undefined,
+      prompt: undefined,
+
+    } as z.input<typeof createGenerationInputSchema>,
     onSubmit: async ({ value }) => {
+      // Validate we have an image
+      if (!value.images.length || !value.images[0]?.imageUrl) {
+        toast.error("Veuillez uploader une image source")
+        return
+      }
+
       setIsGenerating(true)
       setGeneratedImage(null)
 
       try {
-        // Create generation via TRPC with normalized structure
         toast.info("Création de la génération...")
         const result = await createGenerationMutation.mutateAsync({
           type: value.type,
           resolution: value.resolution,
           aspectRatio: value.aspectRatio,
-          images: [
-            {
-              imageUrl: value.sourceImageUrl,
-              role: "source" as const,
-            }
-          ],
+          images: value.images,
           prompt: value.prompt || undefined,
-          projectId: value.projectId || undefined, // Only send if a project is selected
-          // presets: [], // TODO: Add presets support
+          projectId: value.projectId || undefined,
+          presets: value.presets,
         })
 
         toast.success(`Génération créée ! ${result.cost} crédits utilisés. Solde: ${result.remainingCredits}`)
 
         // TODO: Poll for generation status or redirect to generations list
-        // For now, show a placeholder
         setGeneratedImage("https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?q=80&w=2053&auto=format&fit=crop")
 
       } catch (error) {
@@ -89,31 +91,10 @@ function RouteComponent() {
       } finally {
         setIsGenerating(false)
       }
-
     },
     validators: {
-      onSubmit: z.object({
-        type: z.enum([
-          GENERATION_TYPES.PLAN_2D_TO_3D,
-          GENERATION_TYPES.FACADE_RENDER,
-          GENERATION_TYPES.INTERIOR_ISO,
-          GENERATION_TYPES.EXTERIOR_RENDER,
-        ]),
-        resolution: z.enum([
-          RESOLUTIONS["2K"],
-          RESOLUTIONS["4K"],
-        ]),
-        aspectRatio: z.enum([
-          ASPECT_RATIOS.SQUARE,
-          ASPECT_RATIOS.LANDSCAPE,
-          ASPECT_RATIOS.PORTRAIT,
-          ASPECT_RATIOS.STANDARD,
-        ]),
-        prompt: z.string(), // No max limit, cost scales with length
-        sourceImageUrl: z.string().url("L'image source doit être fournie."),
-      }),
+      onSubmit: createGenerationInputSchema
     }
-
   })
 
   const handleUploadStart = React.useCallback(() => {
@@ -121,19 +102,14 @@ function RouteComponent() {
   }, [])
 
   const handleUploadSuccess = React.useCallback((url: string) => {
-    form.setFieldValue('sourceImageUrl', url)
+    form.setFieldValue('images', [{ imageUrl: url, role: "source" as const }])
     toast.success("Image uploadée avec succès !")
   }, [form])
 
   const handleUploadError = React.useCallback((message: string) => {
     toast.error(message || "Échec de l'upload de l'image")
-    setPreviewImage(null)
-    form.setFieldValue('sourceImageUrl', '')
+    form.setFieldValue('images', [])
   }, [form])
-
-  const handlePreviewChange = React.useCallback((preview: string | null) => {
-    setPreviewImage(preview)
-  }, [])
 
   const handleReset = () => {
     setGeneratedImage(null)
@@ -166,28 +142,45 @@ function RouteComponent() {
           }}
           className="flex flex-col gap-8 flex-1"
         >
-          {/* Type Selection */}
-          <form.Field name="type">
-            {(field) => (
-              <GenerationTypeSelector
-                value={field.state.value}
-                onChange={field.handleChange}
-              />
-            )}
-          </form.Field>
+          {/* Type Selection with Project Selector */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <Label className="text-sm font-medium">Type de generation</Label>
+              <form.Field name="projectId">
+                {(field) => (
+                  <ProjectCombobox
+                    projects={projects ?? []}
+                    value={field.state.value ?? ''}
+                    onChange={(val) => field.handleChange(val)}
+                  />
+                )}
+              </form.Field>
+            </div>
+            <form.Field name="type">
+              {(field) => (
+                <GenerationTypeSelector
+                  value={field.state.value}
+                  onChange={field.handleChange}
+                  hideLabel
+                />
+              )}
+            </form.Field>
+          </div>
 
           {/* Image Upload */}
-          <form.Field name="sourceImageUrl" >
-            {(field) => (
-              <ImageUploader
-                previewUrl={previewImage}
-                onPreviewChange={handlePreviewChange}
-                onUploadStart={handleUploadStart}
-                onUploadSuccess={handleUploadSuccess}
-                onUploadError={handleUploadError}
-                error={field.state.meta.errors[0]?.message}
-              />
-            )}
+          <form.Field name="images">
+            {(field) => {
+              const previewUrl = field.state.value[0]?.imageUrl ?? null
+              return (
+                <ImageUploader
+                  previewUrl={previewUrl}
+                  onPreviewChange={() => {}} // Preview is managed by form state
+                  onUploadStart={handleUploadStart}
+                  onUploadSuccess={handleUploadSuccess}
+                  onUploadError={handleUploadError}
+                />
+              )
+            }}
           </form.Field>
 
           {/* Resolution */}
@@ -211,68 +204,39 @@ function RouteComponent() {
           </form.Field>
 
           {/* Prompt */}
-          <form.Field name="prompt" >
+          <form.Field name="prompt">
             {(field) => (
               <>
-              <PromptInput
-                value={field.state.value}
-                onChange={field.handleChange}
-              />
-              {
-                field.state.meta.errors[0]?.message && (
+                <PromptInput
+                  value={field.state.value ?? ''}
+                  onChange={(val) => field.handleChange(val || undefined)}
+                />
+                {field.state.meta.errors[0] && (
                   <p className="text-sm text-red-500 mt-1">
-                    {field.state.meta.errors[0]?.message}
+                    {String(field.state.meta.errors[0])}
                   </p>
-                )
-              }
+                )}
               </>
-            )}
-          </form.Field>
-
-          {/* Project Selection (Optional) */}
-          <form.Field name="projectId">
-            {(field) => (
-              <div className="space-y-2">
-                <Label className="flex items-center gap-2 text-sm font-medium">
-                  <FolderOpen className="h-4 w-4" />
-                  Projet (optionnel)
-                </Label>
-                <Select
-                  value={field.state.value || 'none'}
-                  onValueChange={(value) => field.handleChange(value === 'none' ? '' : value)}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Sélectionner un projet" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">
-                      <span className="text-muted-foreground">Sans projet</span>
-                    </SelectItem>
-                    {projects?.map((project) => (
-                      <SelectItem key={project.id} value={project.id}>
-                        {project.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <p className="text-xs text-muted-foreground">
-                  Assignez cette génération à un projet pour pouvoir itérer dessus.
-                </p>
-              </div>
             )}
           </form.Field>
 
           <div className="mt-auto pt-6">
             <form.Subscribe
-              selector={(state) => ({ canSubmit: state.canSubmit, resolution: state.values.resolution, prompt: state.values.prompt })}
-              children={({ canSubmit, resolution, prompt }) => {
-                const cost = calculateGenerationCost(resolution, prompt.length)
+              selector={(state) => ({
+                canSubmit: state.canSubmit,
+                resolution: state.values.resolution,
+                prompt: state.values.prompt,
+                hasImage: state.values.images.length > 0 && !!state.values.images[0]?.imageUrl
+              })}
+            >
+              {({ canSubmit, resolution, prompt, hasImage }) => {
+                const cost = calculateGenerationCost(resolution, prompt?.length ?? 0)
                 return (
                   <Button
                     type="submit"
                     size="lg"
                     className="w-full"
-                    disabled={!canSubmit || isGenerating}
+                    disabled={!canSubmit || isGenerating || !hasImage}
                   >
                     {isGenerating ? (
                       <>
@@ -292,15 +256,19 @@ function RouteComponent() {
                   </Button>
                 )
               }}
-            />
+            </form.Subscribe>
           </div>
         </form>
       </div>
 
       {/* Right Panel - Preview & Result */}
       <form.Subscribe
-        selector={(state) => state.values.aspectRatio}
-        children={(aspectRatio) => (
+        selector={(state) => ({
+          aspectRatio: state.values.aspectRatio,
+          previewImage: state.values.images[0]?.imageUrl ?? null
+        })}
+      >
+        {({ aspectRatio, previewImage }) => (
           <PreviewPanel
             previewImage={previewImage}
             generatedImage={generatedImage}
@@ -309,7 +277,82 @@ function RouteComponent() {
             aspectRatio={aspectRatio}
           />
         )}
-      />
+      </form.Subscribe>
     </div>
+  )
+}
+
+// Project Combobox Component
+interface ProjectComboboxProps {
+  projects: { id: string; name: string }[]
+  value: string
+  onChange: (value: string) => void
+}
+
+function ProjectCombobox({ projects, value, onChange }: ProjectComboboxProps) {
+  const [open, setOpen] = React.useState(false)
+  const selectedProject = projects.find((p) => p.id === value)
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          className={cn(
+            "inline-flex items-center gap-1.5 text-sm transition-colors hover:text-foreground",
+            value ? "text-foreground" : "text-muted-foreground"
+          )}
+        >
+          <FolderOpen className="h-3.5 w-3.5" />
+          <span className="underline underline-offset-4 decoration-dashed">
+            {selectedProject?.name ?? "Sans projet"}
+          </span>
+          <ChevronsUpDown className="h-3 w-3 opacity-50" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent className="w-[250px] p-0" align="end">
+        <Command>
+          <CommandInput placeholder="Rechercher un projet..." />
+          <CommandList>
+            <CommandEmpty>Aucun projet trouve.</CommandEmpty>
+            <CommandGroup>
+              <CommandItem
+                value=""
+                onSelect={() => {
+                  onChange("")
+                  setOpen(false)
+                }}
+              >
+                <Check
+                  className={cn(
+                    "mr-2 h-4 w-4",
+                    !value ? "opacity-100" : "opacity-0"
+                  )}
+                />
+                <span className="text-muted-foreground">Sans projet</span>
+              </CommandItem>
+              {projects.map((project) => (
+                <CommandItem
+                  key={project.id}
+                  value={project.name}
+                  onSelect={() => {
+                    onChange(project.id)
+                    setOpen(false)
+                  }}
+                >
+                  <Check
+                    className={cn(
+                      "mr-2 h-4 w-4",
+                      value === project.id ? "opacity-100" : "opacity-0"
+                    )}
+                  />
+                  {project.name}
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
   )
 }

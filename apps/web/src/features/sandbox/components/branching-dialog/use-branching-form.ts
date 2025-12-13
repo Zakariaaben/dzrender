@@ -1,15 +1,14 @@
 import { useState, useMemo, useCallback } from "react";
 import {
-    GENERATION_TYPES,
-    RESOLUTIONS,
-    ASPECT_RATIOS,
     calculateGenerationCost,
-    type GenerationType,
-    type Resolution,
-    type AspectRatio,
-} from "@dzrender/api/constants/generations";
-import { PRESET_OPTIONS, type PresetCategory } from "@dzrender/api/constants/presets";
-import type { ParentNodeData, PresetState, ImageInput, PresetInput } from "./types";
+    getPresetOptions,
+    type GenerationTypeId,
+    type ResolutionId,
+    type AspectRatioId,
+    type PresetCategoryId,
+    type PresetsInput,
+} from "@dzrender/config/client";
+import type { ParentNodeData, PresetState, ImageInput } from "./types";
 
 interface UseBranchingFormProps {
     parentNode: ParentNodeData;
@@ -17,17 +16,17 @@ interface UseBranchingFormProps {
 
 export function useBranchingForm({ parentNode }: UseBranchingFormProps) {
     // Initialize type: if parent is source_image, default to facade_render
-    const initialType = parentNode.type === GENERATION_TYPES.SOURCE_IMAGE
-        ? GENERATION_TYPES.FACADE_RENDER
+    const initialType: GenerationTypeId = parentNode.type === "source_image"
+        ? "facade_render"
         : parentNode.type;
 
     // Form state
-    const [type, setType] = useState<GenerationType>(initialType);
-    const [resolution, setResolution] = useState<Resolution>(
-        (parentNode.resolution as Resolution) || RESOLUTIONS["2K"]
+    const [type, setType] = useState<GenerationTypeId>(initialType);
+    const [resolution, setResolution] = useState<ResolutionId>(
+        parentNode.resolution || "2K"
     );
-    const [aspectRatio, setAspectRatio] = useState<AspectRatio>(
-        parentNode.aspectRatio || ASPECT_RATIOS.LANDSCAPE
+    const [aspectRatio, setAspectRatio] = useState<AspectRatioId>(
+        parentNode.aspectRatio || "landscape"
     );
     const [presets, setPresets] = useState<PresetState>({});
     const [prompt, setPrompt] = useState("");
@@ -39,17 +38,18 @@ export function useBranchingForm({ parentNode }: UseBranchingFormProps) {
     }, [resolution, prompt.length]);
 
     // Preset handlers
-    const togglePreset = useCallback((category: PresetCategory, enabled: boolean) => {
+    const togglePreset = useCallback((category: PresetCategoryId, enabled: boolean) => {
+        const options = getPresetOptions(category);
         setPresets(prev => ({
             ...prev,
             [category]: {
                 enabled,
-                value: prev[category]?.value || PRESET_OPTIONS[category][0]?.value || ""
+                value: prev[category]?.value || options[0]?.id || ""
             }
         }));
     }, []);
 
-    const setPresetValue = useCallback((category: PresetCategory, value: string) => {
+    const setPresetValue = useCallback((category: PresetCategoryId, value: string) => {
         setPresets(prev => ({
             ...prev,
             [category]: { enabled: prev[category]?.enabled || false, value }
@@ -69,20 +69,20 @@ export function useBranchingForm({ parentNode }: UseBranchingFormProps) {
             images.push({ imageUrl: additionalImageUrl, role: "additional" });
         }
 
-        // Build active presets
-        const activePresets: PresetInput[] = Object.entries(presets)
-            .filter(([_, preset]) => preset?.enabled && preset?.value)
-            .map(([category, preset]) => ({
-                category: category as PresetCategory,
-                value: preset!.value,
-            }));
+        // Build active presets as Record<PresetCategoryId, string>
+        const activePresets: PresetsInput = {};
+        for (const [category, preset] of Object.entries(presets)) {
+            if (preset?.enabled && preset?.value) {
+                activePresets[category as PresetCategoryId] = preset.value;
+            }
+        }
 
         return {
             type,
             resolution,
             aspectRatio,
             images,
-            presets: activePresets.length > 0 ? activePresets : undefined,
+            presets: Object.keys(activePresets).length > 0 ? activePresets : undefined,
             prompt: prompt || undefined,
         };
     }, [type, resolution, aspectRatio, presets, prompt, parentNode.imageUrl, additionalImageUrl]);

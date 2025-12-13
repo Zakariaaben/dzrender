@@ -1,44 +1,46 @@
-import { z } from "zod";
-import { protectedProcedure, router } from "../index";
-import { chargilyClient } from "../services/chargily-client";
-import { getPackById, packIdSchema, type CheckoutMetadata } from "../constants/packs";
+import { TRPCError } from "@trpc/server"
+import { tryCatch } from "@dzrender/common"
+import { packIdSchema, type CheckoutMetadata } from "@dzrender/schemas"
+import { getPackById } from "@dzrender/config"
+import { protectedProcedure, router } from "../index"
+import { chargilyClient } from "../services/chargily-client"
 
 export const checkoutRouter = router({
     createCheckout: protectedProcedure
-        .input(
-            z.object({
-                packId: packIdSchema,
-            })
-        )
+        .input(packIdSchema.transform((packId) => ({ packId })))
         .mutation(async ({ input, ctx }) => {
-            const userId = ctx.session.user.id;
-            const pack = getPackById(input.packId);
+            const userId = ctx.session.user.id
+            const pack = getPackById(input.packId)
 
-            // Type-safe metadata
             const metadata: CheckoutMetadata = {
                 userId,
                 packId: input.packId,
                 credits: pack.credits,
-            };
+            }
 
-            // Create Chargily checkout
-            const checkout = await chargilyClient.createCheckout({
-                amount: pack.price,
-                currency: "dzd",
-                success_url: `${process.env.APP_URL}/payment/success`,
-                failure_url: `${process.env.APP_URL}/payment/failure`,
-                description: `Pack ${pack.name} - ${pack.credits} crédits`,
-                locale: "fr",
-                metadata, // Type-safe metadata
-            });
+            const [error, checkout] = await tryCatch(
+                chargilyClient.createCheckout({
+                    amount: pack.price,
+                    currency: "dzd",
+                    success_url: `${process.env.APP_URL}/payment/success`,
+                    failure_url: `${process.env.APP_URL}/payment/failure`,
+                    description: `Pack ${pack.name} - ${pack.credits} crédits`,
+                    locale: "fr",
+                    metadata,
+                })
+            )
 
-            if (!checkout.checkout_url) {
-                throw new Error("Failed to create checkout");
+            if (error || !checkout?.checkout_url) {
+                throw new TRPCError({
+                    code: "INTERNAL_SERVER_ERROR",
+                    message: "Failed to create checkout",
+                    cause: error,
+                })
             }
 
             return {
                 checkoutUrl: checkout.checkout_url,
                 checkoutId: checkout.id,
-            };
+            }
         }),
-});
+})

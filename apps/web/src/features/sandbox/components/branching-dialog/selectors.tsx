@@ -7,37 +7,33 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import {
-    GENERATION_TYPES,
-    GENERATION_TYPE_LABELS,
-    RESOLUTIONS,
-    RESOLUTION_LABELS,
-    ASPECT_RATIOS,
-    type GenerationType,
-    type Resolution,
-    type AspectRatio,
-} from "@dzrender/api/constants/generations";
-
-// Filter out SOURCE_IMAGE from selectable types
-const SELECTABLE_TYPES = Object.entries(GENERATION_TYPE_LABELS)
-    .filter(([key]) => key !== GENERATION_TYPES.SOURCE_IMAGE) as [GenerationType, string][];
+    getEnabledGenerationTypes,
+    getEnabledResolutions,
+    getEnabledAspectRatios,
+    type GenerationTypeId,
+    type ResolutionId,
+    type AspectRatioId,
+} from "@dzrender/config/client";
 
 interface TypeSelectorProps {
-    value: GenerationType;
-    onChange: (value: GenerationType) => void;
+    value: GenerationTypeId;
+    onChange: (value: GenerationTypeId) => void;
 }
 
 export function TypeSelector({ value, onChange }: TypeSelectorProps) {
+    const types = getEnabledGenerationTypes();
+
     return (
         <div className="space-y-2 w-full">
             <Label>Type de génération</Label>
-            <Select value={value} onValueChange={(v) => onChange(v as GenerationType)}>
+            <Select value={value} onValueChange={(v) => onChange(v as GenerationTypeId)}>
                 <SelectTrigger>
                     <SelectValue placeholder="Sélectionner un type" />
                 </SelectTrigger>
                 <SelectContent>
-                    {SELECTABLE_TYPES.map(([id, label]) => (
-                        <SelectItem key={id} value={id}>
-                            {label}
+                    {types.map((t) => (
+                        <SelectItem key={t.id} value={t.id}>
+                            {t.label}
                         </SelectItem>
                     ))}
                 </SelectContent>
@@ -47,25 +43,27 @@ export function TypeSelector({ value, onChange }: TypeSelectorProps) {
 }
 
 interface ResolutionSelectorProps {
-    value: Resolution;
-    onChange: (value: Resolution) => void;
+    value: ResolutionId;
+    onChange: (value: ResolutionId) => void;
 }
 
 export function ResolutionSelector({ value, onChange }: ResolutionSelectorProps) {
+    const resolutions = getEnabledResolutions();
+
     return (
         <div className="space-y-2 w-full">
             <Label>Résolution</Label>
-            <Select value={value} onValueChange={(v) => onChange(v as Resolution)}>
+            <Select value={value} onValueChange={(v) => onChange(v as ResolutionId)}>
                 <SelectTrigger>
                     <SelectValue placeholder="Sélectionner une résolution" />
                 </SelectTrigger>
                 <SelectContent>
-                    {Object.entries(RESOLUTION_LABELS).map(([id, label]) => (
-                        <SelectItem key={id} value={id}>
+                    {resolutions.map((r) => (
+                        <SelectItem key={r.id} value={r.id}>
                             <span className="flex items-center gap-2">
-                                {label}
-                                {id === RESOLUTIONS["4K"] && (
-                                    <span className="text-xs opacity-70">+1 crédit</span>
+                                {r.label}
+                                {r.costMultiplier > 0 && (
+                                    <span className="text-xs opacity-70">+{r.costMultiplier} crédit</span>
                                 )}
                             </span>
                         </SelectItem>
@@ -76,30 +74,25 @@ export function ResolutionSelector({ value, onChange }: ResolutionSelectorProps)
     );
 }
 
-const ASPECT_RATIO_OPTIONS: { id: AspectRatio; label: string }[] = [
-    { id: ASPECT_RATIOS.LANDSCAPE, label: "Paysage (16:9)" },
-    { id: ASPECT_RATIOS.STANDARD, label: "Standard (4:3)" },
-    { id: ASPECT_RATIOS.SQUARE, label: "Carré (1:1)" },
-    { id: ASPECT_RATIOS.PORTRAIT, label: "Portrait (9:16)" },
-];
-
 interface AspectRatioSelectorProps {
-    value: AspectRatio;
-    onChange: (value: AspectRatio) => void;
+    value: AspectRatioId;
+    onChange: (value: AspectRatioId) => void;
 }
 
 export function AspectRatioSelector({ value, onChange }: AspectRatioSelectorProps) {
+    const aspectRatios = getEnabledAspectRatios();
+
     return (
         <div className="space-y-2 w-full">
             <Label>Format</Label>
-            <Select value={value} onValueChange={(v) => onChange(v as AspectRatio)}>
+            <Select value={value} onValueChange={(v) => onChange(v as AspectRatioId)}>
                 <SelectTrigger>
                     <SelectValue placeholder="Sélectionner un format" />
                 </SelectTrigger>
                 <SelectContent>
-                    {ASPECT_RATIO_OPTIONS.map(({ id, label }) => (
-                        <SelectItem key={id} value={id}>
-                            {label}
+                    {aspectRatios.map((ar) => (
+                        <SelectItem key={ar.id} value={ar.id}>
+                            {ar.label} ({ar.ratio})
                         </SelectItem>
                     ))}
                 </SelectContent>
