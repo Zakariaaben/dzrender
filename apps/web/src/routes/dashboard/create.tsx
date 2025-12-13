@@ -1,17 +1,28 @@
 import * as React from "react"
 import { createFileRoute } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
-import { Button, Card, Surface } from "@heroui/react"
-import { Wand2, Loader2, Sparkles } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Wand2, Loader2, Sparkles, FolderOpen } from "lucide-react"
 import { toast } from "sonner"
-import { GenerationTypeSelector } from "@/components/generation/generation-type-selector"
-import { AspectRatioSelector } from "@/components/generation/aspect-ratio-selector"
-import { ResolutionSelector } from "@/components/generation/resolution-selector"
-import { ImageUploader } from "@/components/generation/image-uploader"
-import { PromptInput } from "@/components/generation/prompt-input"
-import { PreviewPanel } from "@/components/generation/preview-panel"
+import {
+  GenerationTypeSelector,
+  AspectRatioSelector,
+  ResolutionSelector,
+  ImageUploader,
+  PromptInput,
+  PreviewPanel
+} from "@/features/generation"
 import { useTRPC } from "@/utils/trpc"
-import { useMutation } from "@tanstack/react-query"
+import { useMutation, useQuery } from "@tanstack/react-query"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Label } from "@/components/ui/label"
 import {
   GENERATION_TYPES,
   RESOLUTIONS,
@@ -33,6 +44,7 @@ function RouteComponent() {
   const [isGenerating, setIsGenerating] = React.useState(false)
   const trpc = useTRPC()
   const createGenerationMutation = useMutation(trpc.generations.create.mutationOptions())
+  const { data: projects } = useQuery(trpc.projects.getAll.queryOptions())
 
   const form = useForm({
     defaultValues: {
@@ -41,6 +53,7 @@ function RouteComponent() {
       aspectRatio: ASPECT_RATIOS.LANDSCAPE as AspectRatio,
       prompt: '',
       sourceImageUrl: '' as string,
+      projectId: '' as string, // Empty string means no project
     },
     onSubmit: async ({ value }) => {
       setIsGenerating(true)
@@ -60,6 +73,7 @@ function RouteComponent() {
             }
           ],
           prompt: value.prompt || undefined,
+          projectId: value.projectId || undefined, // Only send if a project is selected
           // presets: [], // TODO: Add presets support
         })
 
@@ -129,20 +143,19 @@ function RouteComponent() {
   return (
     <div className="flex h-[calc(100vh-4rem)] w-full bg-background overflow-hidden">
       {/* Left Panel - Form */}
-      <Surface
-        variant="secondary"
-        className="w-full lg:w-[500px] xl:w-[600px] flex flex-col border-r border-border p-6 overflow-y-auto scrollbar-hide"
+      <div
+        className="w-full lg:w-[500px] xl:w-[600px] flex flex-col border-r border-border p-6 overflow-y-auto scrollbar-hide bg-muted/30"
       >
-        <Card variant="transparent" className="mb-8">
-          <Card.Header>
-            <Card.Title className="flex items-center gap-2">
+        <Card className="mb-8 border-0 bg-transparent shadow-none">
+          <CardHeader className="p-0">
+            <CardTitle className="flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-primary" />
               Nouvelle Génération
-            </Card.Title>
-            <Card.Description>
+            </CardTitle>
+            <CardDescription>
               Configurez votre projet et laissez l'IA faire le reste.
-            </Card.Description>
-          </Card.Header>
+            </CardDescription>
+          </CardHeader>
         </Card>
 
         <form
@@ -216,6 +229,39 @@ function RouteComponent() {
             )}
           </form.Field>
 
+          {/* Project Selection (Optional) */}
+          <form.Field name="projectId">
+            {(field) => (
+              <div className="space-y-2">
+                <Label className="flex items-center gap-2 text-sm font-medium">
+                  <FolderOpen className="h-4 w-4" />
+                  Projet (optionnel)
+                </Label>
+                <Select
+                  value={field.state.value || 'none'}
+                  onValueChange={(value) => field.handleChange(value === 'none' ? '' : value)}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Sélectionner un projet" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">
+                      <span className="text-muted-foreground">Sans projet</span>
+                    </SelectItem>
+                    {projects?.map((project) => (
+                      <SelectItem key={project.id} value={project.id}>
+                        {project.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">
+                  Assignez cette génération à un projet pour pouvoir itérer dessus.
+                </p>
+              </div>
+            )}
+          </form.Field>
+
           <div className="mt-auto pt-6">
             <form.Subscribe
               selector={(state) => ({ canSubmit: state.canSubmit, resolution: state.values.resolution, prompt: state.values.prompt })}
@@ -226,8 +272,7 @@ function RouteComponent() {
                     type="submit"
                     size="lg"
                     className="w-full"
-                    isDisabled={!canSubmit || isGenerating}
-                    isPending={isGenerating}
+                    disabled={!canSubmit || isGenerating}
                   >
                     {isGenerating ? (
                       <>
@@ -250,7 +295,7 @@ function RouteComponent() {
             />
           </div>
         </form>
-      </Surface>
+      </div>
 
       {/* Right Panel - Preview & Result */}
       <form.Subscribe

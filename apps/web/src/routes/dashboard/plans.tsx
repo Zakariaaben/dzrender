@@ -5,6 +5,7 @@ import { PACKS, type Pack } from "@dzrender/api/constants/packs";
 import { useTRPC } from "@/utils/trpc";
 import { toast } from "sonner";
 import { useMutation } from '@tanstack/react-query';
+import { ChargilyLogo } from '@/components/chargily-logo';
 
 
 export const Route = createFileRoute('/dashboard/plans')({
@@ -50,7 +51,7 @@ function PlansPage() {
             </div>
 
             <div className="mt-12 flex items-center justify-center gap-3 text-muted-foreground">
-                <img src="/chargily.jpg" alt="Chargily" className="h-8 w-auto" />
+                <ChargilyLogo />
                 <span className="text-sm">Paiements Sécurisés par Chargily</span>
             </div>
         </div>

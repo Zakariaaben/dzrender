@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { ReactFlowProvider } from '@xyflow/react'
-import { Sandbox } from '@/components/sandbox/sandbox'
+import { Sandbox } from '@/features/sandbox'
 import { useTRPC } from '@/utils/trpc'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useQuery } from '@tanstack/react-query'

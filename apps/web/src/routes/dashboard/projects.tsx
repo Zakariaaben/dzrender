@@ -1,7 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useTRPC } from '@/utils/trpc'
-import { CreateProjectDialog } from '@/components/projects/create-project-dialog'
-import { ProjectCard } from '@/components/projects/project-card'
+import { CreateProjectDialog, ProjectCard } from '@/features/projects'
 import { Skeleton } from '@/components/ui/skeleton'
 import { FolderPlus } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'

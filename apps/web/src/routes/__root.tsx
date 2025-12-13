@@ -14,6 +14,7 @@ import type { QueryClient } from "@tanstack/react-query";
 
 import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import type { AppRouter } from "@dzrender/api/routers/index";
+import { getUser } from "@/functions/get-user";
 export interface RouterAppContext {
 	trpc: TRPCOptionsProxy<AppRouter>;
 	queryClient: QueryClient;
@@ -40,8 +41,18 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 			},
 		],
 	}),
+	async beforeLoad(ctx) {
+		const session = await ctx.context.queryClient.ensureQueryData({
+			queryKey: ['getUser'],
+			queryFn: getUser,
+		})
+		return {
+			session
+		}
+	},
 
 	component: RootDocument,
+
 });
 
 function RootDocument() {

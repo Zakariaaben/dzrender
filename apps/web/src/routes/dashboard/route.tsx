@@ -1,4 +1,4 @@
-import { AppSidebar } from "@/components/app-sidebar";
+import { AppSidebar } from "@/features/layout";
 import {
 	SidebarInset,
 	SidebarProvider,
@@ -11,10 +11,7 @@ import { Separator } from "@/components/ui/separator";
 
 export const Route = createFileRoute("/dashboard")({
 	component: RouteComponent,
-	beforeLoad: async () => {
-		const session = await getUser();
-		return { session };
-	},
+
 	loader: async ({ context }) => {
 		if (!context.session) {
 			throw redirect({
@@ -35,7 +32,7 @@ function RouteComponent() {
 					<div className="flex items-center gap-2 px-4">
 						<SidebarTrigger className="-ml-1" />
 						<Separator orientation="vertical" className="mr-2 h-4" />
-						
+
 					</div>
 				</header>
 				<div className="flex flex-1 flex-col gap-4 p-4 pt-0">

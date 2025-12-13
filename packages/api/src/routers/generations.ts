@@ -1,4 +1,4 @@
-import { db, eq, schema } from "@dzrender/db";
+import { db, eq, schema, desc, and, isNull } from "@dzrender/db";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { protectedProcedure, router } from "..";
@@ -9,6 +9,142 @@ import {
 } from "../constants/generations";
 
 export const generationsRouter = router({
+    // Get all generations for the current user
+    getAll: protectedProcedure
+        .input(
+            z.object({
+                projectId: z.string().optional(), // Filter by project (undefined = all, null = orphans only)
+                type: z.string().optional(),
+                status: z.string().optional(),
+            }).optional()
+        )
+        .query(async ({ ctx, input }) => {
+            const userId = ctx.session.user.id;
+
+            const generations = await db.query.generation.findMany({
+                where: and(
+                    eq(schema.generation.userId, userId),
+                    input?.projectId ? eq(schema.generation.projectId, input.projectId) : undefined,
+                    input?.type ? eq(schema.generation.type, input.type as any) : undefined,
+                    input?.status ? eq(schema.generation.status, input.status as any) : undefined
+                ),
+                with: {
+                    images: true,
+                    prompt: true,
+                    presets: true,
+                    project: {
+                        columns: {
+                            id: true,
+                            name: true,
+                        },
+                    },
+                },
+                orderBy: [desc(schema.generation.createdAt)],
+            });
+
+            return generations;
+        }),
+
+    // Get a single generation by ID
+    getById: protectedProcedure
+        .input(z.object({ id: z.string() }))
+        .query(async ({ ctx, input }) => {
+            const userId = ctx.session.user.id;
+
+            const generation = await db.query.generation.findFirst({
+                where: and(
+                    eq(schema.generation.id, input.id),
+                    eq(schema.generation.userId, userId)
+                ),
+                with: {
+                    images: true,
+                    prompt: true,
+                    presets: true,
+                    project: {
+                        columns: {
+                            id: true,
+                            name: true,
+                        },
+                    },
+                    parent: {
+                        with: {
+                            images: true,
+                        },
+                    },
+                    children: {
+                        with: {
+                            images: true,
+                        },
+                    },
+                },
+            });
+
+            if (!generation) {
+                throw new TRPCError({
+                    code: "NOT_FOUND",
+                    message: "Génération non trouvée",
+                });
+            }
+
+            return generation;
+        }),
+
+    // Assign a generation to a project (or remove from project)
+    assignToProject: protectedProcedure
+        .input(
+            z.object({
+                generationId: z.string(),
+                projectId: z.string().nullable(), // null to remove from project
+            })
+        )
+        .mutation(async ({ ctx, input }) => {
+            const userId = ctx.session.user.id;
+
+            // Verify the generation belongs to the user
+            const generation = await db.query.generation.findFirst({
+                where: and(
+                    eq(schema.generation.id, input.generationId),
+                    eq(schema.generation.userId, userId)
+                ),
+            });
+
+            if (!generation) {
+                throw new TRPCError({
+                    code: "NOT_FOUND",
+                    message: "Génération non trouvée",
+                });
+            }
+
+            // If assigning to a project, verify the project belongs to the user
+            if (input.projectId) {
+                const project = await db.query.project.findFirst({
+                    where: and(
+                        eq(schema.project.id, input.projectId),
+                        eq(schema.project.userId, userId)
+                    ),
+                });
+
+                if (!project) {
+                    throw new TRPCError({
+                        code: "NOT_FOUND",
+                        message: "Projet non trouvé",
+                    });
+                }
+            }
+
+            // Update the generation
+            const [updated] = await db
+                .update(schema.generation)
+                .set({
+                    projectId: input.projectId,
+                    updatedAt: new Date(),
+                })
+                .where(eq(schema.generation.id, input.generationId))
+                .returning();
+
+            return updated;
+        }),
+
     createSource: protectedProcedure
         .input(
             z.object({
