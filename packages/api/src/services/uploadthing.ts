@@ -59,3 +59,31 @@ export async function deleteUploadThingFiles(urls: string[]): Promise<{
         failedUrls,
     }
 }
+
+/**
+ * Upload a file from a buffer/Uint8Array to UploadThing
+ * Used for uploading AI-generated images server-side
+ */
+export async function uploadFromBuffer(
+    data: Buffer | Uint8Array,
+    filename: string,
+    contentType: string = "image/png"
+): Promise<{ url: string } | null> {
+    const [error, result] = await tryCatch(
+        utapi.uploadFiles(
+            new File([data], filename, { type: contentType })
+        )
+    )
+
+    if (error) {
+        console.error("[UploadThing] Failed to upload file from buffer:", error)
+        return null
+    }
+
+    if (!result.data?.ufsUrl) {
+        console.error("[UploadThing] Upload succeeded but no URL returned")
+        return null
+    }
+
+    return { url: result.data.ufsUrl }
+}

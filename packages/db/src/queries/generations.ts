@@ -1,13 +1,13 @@
 import { eq, and, desc } from "drizzle-orm"
 import type { DbOrTx } from ".."
 import * as schema from "../schema"
-import type { GenerationPresets } from "../schema/generations"
 import type {
     GetAllGenerationsInput,
     GetGenerationInput,
-    ImageRole,
+    InsertGenerationInput,
+    InsertGenerationImageInput,
+    UpdateGenerationStatusInput,
 } from "@dzrender/schemas"
-import type { AspectRatioId, GenerationTypeId, ResolutionId } from "@dzrender/config"
 
 export const getAllGenerationsQuery = async (
     db: DbOrTx,
@@ -84,18 +84,7 @@ export const getGenerationWithChildrenQuery = async (
 
 export const insertGenerationQuery = async (
     db: DbOrTx,
-    input: {
-        userId: string
-        projectId?: string
-        parentId?: string
-        type: GenerationTypeId
-        resolution: ResolutionId
-        aspectRatio?: AspectRatioId
-        presets?: GenerationPresets
-        prompt?: string
-        cost: number
-        status?: "pending" | "completed" | "failed"
-    }
+    input: InsertGenerationInput
 ) => {
     const [result] = await db
         .insert(schema.generation)
@@ -117,12 +106,7 @@ export const insertGenerationQuery = async (
 
 export const insertGenerationImageQuery = async (
     db: DbOrTx,
-    input: {
-        generationId: string
-        imageUrl: string
-        role: ImageRole
-        description?: string
-    }
+    input: InsertGenerationImageInput
 ) => {
     const [result] = await db
         .insert(schema.generationImage)
@@ -138,4 +122,42 @@ export const insertGenerationImageQuery = async (
 
 export const deleteGenerationQuery = async (db: DbOrTx, generationId: string) => {
     await db.delete(schema.generation).where(eq(schema.generation.id, generationId))
+}
+
+// ============================================================================
+// Queries for AI Generation Processing
+// ============================================================================
+
+/**
+ * Get generation with all data needed for AI processing
+ * This query fetches the generation along with source/additional images
+ */
+export const getGenerationForProcessingQuery = async (
+    db: DbOrTx,
+    generationId: string
+) => {
+    return db.query.generation.findFirst({
+        where: eq(schema.generation.id, generationId),
+        with: {
+            images: true,
+        },
+    })
+}
+
+/**
+ * Update generation status after AI processing
+ */
+export const updateGenerationStatusQuery = async (
+    db: DbOrTx,
+    input: UpdateGenerationStatusInput
+) => {
+    const [result] = await db
+        .update(schema.generation)
+        .set({
+            status: input.status,
+            updatedAt: new Date(),
+        })
+        .where(eq(schema.generation.id, input.id))
+        .returning()
+    return result
 }

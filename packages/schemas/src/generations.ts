@@ -98,3 +98,44 @@ export const deleteGenerationInputSchema = z.object({
     id: z.string(),
 })
 export type DeleteGenerationInput = z.infer<typeof deleteGenerationInputSchema>
+
+// ============================================================================
+// DB Query Input Schemas (used internally by queries)
+// ============================================================================
+
+/**
+ * Input for inserting a new generation record
+ */
+export const insertGenerationInputSchema = z.object({
+    userId: z.string(),
+    projectId: z.string().optional(),
+    parentId: z.string().optional(),
+    type: generationTypeSchema,
+    resolution: resolutionSchema,
+    aspectRatio: aspectRatioSchema.optional(),
+    presets: presetsInputSchema.optional(),
+    prompt: z.string().optional(),
+    cost: z.number().int().min(0),
+    status: generationStatusSchema.optional(),
+})
+export type InsertGenerationInput = z.infer<typeof insertGenerationInputSchema>
+
+/**
+ * Input for inserting a generation image record
+ */
+export const insertGenerationImageInputSchema = z.object({
+    generationId: z.string(),
+    imageUrl: z.string().url(),
+    role: imageRoleSchema,
+    description: z.string().optional(),
+})
+export type InsertGenerationImageInput = z.infer<typeof insertGenerationImageInputSchema>
+
+/**
+ * Input for updating generation status after AI processing
+ */
+export const updateGenerationStatusInputSchema = z.object({
+    id: z.string(),
+    status: generationStatusSchema,
+})
+export type UpdateGenerationStatusInput = z.infer<typeof updateGenerationStatusInputSchema>

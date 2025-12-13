@@ -13,6 +13,10 @@ export {
     getGenerationInputSchema,
     getAllGenerationsInputSchema,
     deleteGenerationInputSchema,
+    // DB query input schemas
+    insertGenerationInputSchema,
+    insertGenerationImageInputSchema,
+    updateGenerationStatusInputSchema,
     // Types (re-exported from config)
     type GenerationTypeId,
     type ResolutionId,
@@ -29,6 +33,10 @@ export {
     type GetGenerationInput,
     type GetAllGenerationsInput,
     type DeleteGenerationInput,
+    // DB query input types
+    type InsertGenerationInput,
+    type InsertGenerationImageInput,
+    type UpdateGenerationStatusInput,
     // System constants (kept in schemas, won't change)
     GENERATION_STATUSES,
     IMAGE_ROLES,
