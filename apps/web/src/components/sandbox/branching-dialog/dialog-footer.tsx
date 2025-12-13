@@ -26,7 +26,7 @@ export function DialogFooter({ cost, userCredits, isSubmitting, onSubmit }: Dial
                 <Button variant="danger-soft">
                     Annuler
                 </Button>
-               
+
                 <Button
                     onPress={onSubmit}
                     isDisabled={!hasEnoughCredits || isSubmitting}

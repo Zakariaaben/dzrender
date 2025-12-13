@@ -20,7 +20,7 @@ type TabId = "style" | "source" | "additional" | "prompt";
 interface TabConfig {
     id: TabId;
     icon: LucideIcon;
-    label:string;
+    label: string;
     heading: string;
     subheading: string;
 }
@@ -102,8 +102,8 @@ export function BranchingDialog({ parentNode, projectId }: Omit<BranchingDialogP
             onPresetValueChange={form.setPresetValue}
         />
     ), [form.type, form.resolution, form.aspectRatio, form.presets,
-         form.setType, form.setResolution, form.setAspectRatio,
-          form.togglePreset, form.setPresetValue]);
+    form.setType, form.setResolution, form.setAspectRatio,
+    form.togglePreset, form.setPresetValue]);
 
     const sourceTabContent = useMemo(() => (
         <SourceTabContent
@@ -144,7 +144,7 @@ export function BranchingDialog({ parentNode, projectId }: Omit<BranchingDialogP
                     Créer une variante
                 </Button>
             </Modal.Trigger>
-        <Modal.Container variant="blur">
+            <Modal.Container variant="blur">
                 <Modal.Dialog className="w-fit h-[70vh] flex flex-col">
                     <Tabs defaultSelectedKey="style" className="flex flex-col flex-1 min-h-0">
                         {/* Header avec tabs - fixé en haut */}
