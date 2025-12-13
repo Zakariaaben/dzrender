@@ -4,7 +4,7 @@ import { ChevronRight, Play } from 'lucide-react';
 import { ComparisonSlider } from './comparison-slider';
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { useNavigate } from "@tanstack/react-router";
+import { ClientOnly, useNavigate } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
 
 interface ElegantShapeProps {
@@ -88,12 +88,92 @@ const fadeUpVariants = {
     }),
 };
 
-export const Hero: FC = () => {
+function HeroFallback() {
+    return (
+        <section className="relative min-h-screen pt-40 pb-24 px-6 flex flex-col items-center overflow-hidden bg-background">
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-foreground/3 blur-[120px] rounded-full pointer-events-none" />
+            <div className="absolute bottom-0 left-0 w-full h-[200px] bg-linear-to-t from-background to-transparent pointer-events-none z-10" />
+
+            <div className="relative z-10 max-w-6xl mx-auto text-center flex flex-col items-center">
+                <Badge variant="outline" className="mb-10">
+                    <span className="w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_8px_var(--primary)] mr-2" />
+                    DzRender 1.0 est en ligne
+                </Badge>
+
+                <h1 className="text-5xl md:text-8xl font-bold tracking-tight text-foreground mb-8 leading-[1.1]">
+                    <span className="bg-clip-text text-transparent bg-linear-to-b from-foreground via-foreground to-foreground/50">
+                        Concevez a la
+                    </span>
+                    <br />
+                    <span className="bg-clip-text text-transparent bg-linear-to-r from-primary via-primary/90 to-primary">
+                        vitesse de la pensee.
+                    </span>
+                </h1>
+
+                <p className="text-lg text-muted-foreground max-w-xl mb-12 leading-relaxed font-light">
+                    Le copilote IA qui transforme de simples croquis en rendus architecturaux photorealistes. Concu pour la vitesse, la precision et le flux creatif.
+                </p>
+
+                <div className="flex flex-col sm:flex-row gap-4 w-full justify-center mb-24">
+                    <Button size="lg" className="gap-2 group">
+                        Commencer a creer
+                        <ChevronRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
+                    </Button>
+                    <Button variant="outline" size="lg" className="gap-2">
+                        <Play size={14} fill="currentColor" />
+                        Voir la demo
+                    </Button>
+                </div>
+
+                <div className="w-full max-w-5xl relative mt-12">
+                    <div className="absolute -inset-1 bg-linear-to-r from-primary/20 via-primary/10 to-primary/20 rounded-lg blur-xl opacity-50" />
+                    <div className="relative bg-card rounded-lg border shadow-2xl overflow-hidden">
+                        <div className="h-10 bg-muted border-b flex items-center px-4 gap-2">
+                            <div className="flex gap-1.5">
+                                <div className="w-3 h-3 rounded-full bg-muted-foreground/20" />
+                                <div className="w-3 h-3 rounded-full bg-muted-foreground/20" />
+                                <div className="w-3 h-3 rounded-full bg-muted-foreground/20" />
+                            </div>
+                            <div className="mx-auto text-[10px] font-mono text-muted-foreground tracking-widest uppercase">
+                                Projet-Sans-Titre-01.dwg
+                            </div>
+                        </div>
+                        <div className="h-12 bg-card border-b flex items-center px-4 justify-between">
+                            <div className="flex gap-4 text-muted-foreground">
+                                <div className="w-4 h-4 rounded-sm border" />
+                                <div className="w-4 h-4 rounded-sm border" />
+                                <div className="w-4 h-4 rounded-sm border" />
+                            </div>
+                            <div className="flex gap-2">
+                                <Badge>Generer</Badge>
+                            </div>
+                        </div>
+                        <ComparisonSlider
+                            beforeImage="https://images.unsplash.com/photo-1509664158680-07c5032b513a?q=80&w=2000&auto=format&fit=crop"
+                            afterImage="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2000&auto=format&fit=crop"
+                        />
+                        <div className="h-8 bg-muted border-t flex items-center px-4 justify-between text-[10px] font-mono text-muted-foreground">
+                            <div className="flex gap-4">
+                                <span>PRET</span>
+                                <span>GEMINI-FLASH-2.5</span>
+                                <span>24ms</span>
+                            </div>
+                            <div>
+                                <span>100%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    );
+}
+
+function HeroContent() {
     const navigate = useNavigate();
 
     return (
         <section className="relative min-h-screen pt-40 pb-24 px-6 flex flex-col items-center overflow-hidden bg-background">
-
             {/* Geometric Shapes Background */}
             <div className="absolute inset-0 overflow-hidden pointer-events-none">
                 <ElegantShape
@@ -147,7 +227,6 @@ export const Hero: FC = () => {
             <div className="absolute bottom-0 left-0 w-full h-[200px] bg-linear-to-t from-background to-transparent pointer-events-none z-10" />
 
             <div className="relative z-10 max-w-6xl mx-auto text-center flex flex-col items-center">
-
                 {/* Badge */}
                 <motion.div
                     custom={0}
@@ -270,8 +349,15 @@ export const Hero: FC = () => {
                         </div>
                     </div>
                 </motion.div>
-
             </div>
         </section>
+    );
+}
+
+export const Hero: FC = () => {
+    return (
+        <ClientOnly fallback={<HeroFallback />}>
+            <HeroContent />
+        </ClientOnly>
     );
 };

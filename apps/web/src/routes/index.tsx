@@ -9,7 +9,6 @@ function LandingPage() {
 	return (
 		<div className="min-h-screen bg-background text-foreground font-sans selection:bg-primary/30">
 			<Navbar />
-
 			<Hero />
 			<Features />
 			<DemoGenerator />
