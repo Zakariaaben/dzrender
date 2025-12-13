@@ -5,17 +5,9 @@ import {
 	SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { getUser } from "@/functions/get-user";
-import { useTRPC } from "@/utils/trpc";
 import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 import { Separator } from "@/components/ui/separator";
-import {
-	Breadcrumb,
-	BreadcrumbItem,
-	BreadcrumbLink,
-	BreadcrumbList,
-	BreadcrumbPage,
-	BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
+
 
 export const Route = createFileRoute("/dashboard")({
 	component: RouteComponent,
@@ -33,9 +25,7 @@ export const Route = createFileRoute("/dashboard")({
 });
 
 function RouteComponent() {
-	const { session } = Route.useRouteContext();
 
-	const trpc = useTRPC();
 
 	return (
 		<SidebarProvider>

@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Button } from "@/components/ui/button"
+import { Button } from "@heroui/react"
 import { Box, Layers, Wand2, Image as ImageIcon } from "lucide-react"
 import { type AspectRatio } from "./aspect-ratio-selector"
 
@@ -96,7 +96,7 @@ export function PreviewPanel({
                 <Button variant="secondary" size="sm" className="bg-black/50 backdrop-blur-md border border-white/10 text-white hover:bg-black/70">
                     Télécharger
                 </Button>
-                <Button size="sm" onClick={onReset}>
+                <Button size="sm" onPress={onReset}>
                     Nouveau
                 </Button>
             </div>

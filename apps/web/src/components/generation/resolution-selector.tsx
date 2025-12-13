@@ -2,7 +2,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { Label } from "@/components/ui/label"
 import { Monitor, Tv, Sparkles } from "lucide-react"
-import { RESOLUTIONS, RESOLUTION_LABELS, RESOLUTION_PRICES, type Resolution } from "@dzrender/api/constants/generations"
+import { RESOLUTIONS, RESOLUTION_LABELS, RESOLUTION_4K_COST, type Resolution } from "@dzrender/api/constants/generations"
 
 interface ResolutionOption {
     id: Resolution
@@ -18,14 +18,14 @@ const RESOLUTION_OPTIONS: ResolutionOption[] = [
         label: RESOLUTION_LABELS[RESOLUTIONS["2K"]],
         description: 'Qualité standard, incluse',
         icon: Monitor,
-        additionalCost: RESOLUTION_PRICES[RESOLUTIONS["2K"]]
+        additionalCost: 0
     },
     {
         id: RESOLUTIONS["4K"],
         label: RESOLUTION_LABELS[RESOLUTIONS["4K"]],
         description: '+1 crédit',
         icon: Tv,
-        additionalCost: RESOLUTION_PRICES[RESOLUTIONS["4K"]]
+        additionalCost: RESOLUTION_4K_COST
     },
 ]
 

@@ -11,6 +11,24 @@ export const projectsRouter = router({
         });
     }),
 
+    getById: protectedProcedure
+        .input(z.object({ id: z.string() }))
+        .query(async ({ ctx, input }) => {
+            const userId = ctx.session.user.id;
+            const project = await db.query.project.findFirst({
+                where: and(eq(schema.project.id, input.id), eq(schema.project.userId, userId)),
+                with: {
+                    generations: {
+                        with: {
+                            images: true,
+                            prompt: true,
+                        },
+                    },
+                },
+            });
+            return project;
+        }),
+
     create: protectedProcedure
         .input(
             z.object({

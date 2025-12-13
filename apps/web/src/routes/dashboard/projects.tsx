@@ -5,6 +5,7 @@ import { ProjectCard } from '@/components/projects/project-card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { FolderPlus } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/dashboard/projects')({
   component: ProjectsPage,
@@ -59,7 +60,9 @@ function ProjectsPage() {
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {projects.map((project) => (
+            <Link to = "/dashboard/project/$projectId" params={{ projectId: project.id }} key={project.id}>
             <ProjectCard key={project.id} project={project} />
+            </Link>
           ))}
         </div>
       )}

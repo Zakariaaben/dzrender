@@ -1,19 +1,81 @@
 import { db, eq, schema } from "@dzrender/db";
 import { TRPCError } from "@trpc/server";
+import { z } from "zod";
 import { protectedProcedure, router } from "..";
 import {
     createGenerationSchema,
     calculateGenerationCost,
+    GENERATION_TYPES,
 } from "../constants/generations";
 
 export const generationsRouter = router({
-    create: protectedProcedure
-        .input(createGenerationSchema)
-        .mutation(async ({ ctx, input  }) => {
+    createSource: protectedProcedure
+        .input(
+            z.object({
+                projectId: z.string(),
+                imageUrl: z.string().url(),
+                name: z.string().optional(),
+            })
+        )
+        .mutation(async ({ ctx, input }) => {
             const userId = ctx.session.user.id;
 
-            // Calculate the cost
-            const cost = calculateGenerationCost(input.type, input.resolution);
+            // Create generation record
+            const [generation] = await db
+                .insert(schema.generation)
+                .values({
+                    userId,
+                    projectId: input.projectId,
+                    type: GENERATION_TYPES.SOURCE_IMAGE,
+                    resolution: "2K",
+                    aspectRatio: "1:1",
+                    cost: 0, // Source images are free
+                    status: "completed",
+                })
+                .returning();
+
+            if (!generation) {
+                throw new TRPCError({
+                    code: "INTERNAL_SERVER_ERROR",
+                    message: "Failed to create source generation",
+                });
+            }    
+
+            // Create source image record
+            await db.insert(schema.generationImage).values({
+                generationId: generation.id,
+                imageUrl: input.imageUrl,
+                role: "source",
+                description: input.name || "Image Source",
+            });
+
+            // Create result image record (same as source for source_image type)
+            await db.insert(schema.generationImage).values({
+                generationId: generation.id,
+                imageUrl: input.imageUrl,
+                role: "result",
+            });
+
+            // Create empty prompt record
+            await db.insert(schema.generationPrompt).values({
+                generationId: generation.id,
+                content: input.name || "Image Source",
+                charCount: (input.name || "Image Source").length,
+            });
+
+            return generation;
+        }),
+
+    create: protectedProcedure
+        .input(createGenerationSchema)
+        .mutation(async ({ ctx, input }) => {
+            const userId = ctx.session.user.id;
+
+            // Calculate prompt length for cost
+            const promptLength = input.prompt?.length ?? 0;
+
+            // Calculate the cost with new pricing model
+            const cost = calculateGenerationCost(input.resolution, promptLength);
 
             // Fetch user's current credits
             const user = await db.query.user.findFirst({
@@ -41,7 +103,7 @@ export const generationsRouter = router({
             }
 
             // Create the generation record and deduct credits in a transaction
-            const [generation] = await db.transaction(async (tx) => {
+            const result = await db.transaction(async (tx) => {
                 // Deduct credits
                 await tx
                     .update(schema.user)
@@ -59,34 +121,63 @@ export const generationsRouter = router({
                 });
 
                 // Create generation record
-                const newGeneration = await tx
+                const [generation] = await tx
                     .insert(schema.generation)
                     .values({
                         userId,
                         projectId: input.projectId,
+                        parentId: input.parentId,
                         type: input.type,
                         resolution: input.resolution,
                         aspectRatio: input.aspectRatio,
-                        prompt: input.prompt,
-                        sourceImageUrl: input.sourceImageUrl,
+                        cost,
                         status: "pending",
-                        
                     })
                     .returning();
 
-                return newGeneration;
-            });
+                if (!generation) {
+                    throw new TRPCError({
+                        code: "INTERNAL_SERVER_ERROR",
+                        message: "Failed to create generation",
+                    });
+                }
 
-            if (!generation) {
-                throw new TRPCError({
-                    code: "INTERNAL_SERVER_ERROR",
-                    message: "Failed to create generation",
-                });
-            }
+                // Create image records
+                for (const image of input.images) {
+                    await tx.insert(schema.generationImage).values({
+                        generationId: generation.id,
+                        imageUrl: image.imageUrl,
+                        role: image.role,
+                        description: image.description,
+                    });
+                }
+
+                // Create preset records if any
+                if (input.presets && input.presets.length > 0) {
+                    for (const preset of input.presets) {
+                        await tx.insert(schema.generationPreset).values({
+                            generationId: generation.id,
+                            category: preset.category,
+                            value: preset.value,
+                        });
+                    }
+                }
+
+                // Create prompt record if provided
+                if (input.prompt) {
+                    await tx.insert(schema.generationPrompt).values({
+                        generationId: generation.id,
+                        content: input.prompt,
+                        charCount: promptLength,
+                    });
+                }
+
+                return generation;
+            });
 
             return {
                 success: true,
-                generationId: generation.id,
+                generationId: result.id,
                 cost,
                 remainingCredits: currentCredits - cost,
             };

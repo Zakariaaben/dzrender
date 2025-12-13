@@ -1,14 +1,13 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 import { Label } from "@/components/ui/label"
-import { CheckCircle2, Layers, Home, Box, Maximize, Sparkles } from "lucide-react"
+import { CheckCircle2, Layers, Home, Box, Maximize } from "lucide-react"
 import {
     GENERATION_TYPES,
     GENERATION_TYPE_LABELS,
     GENERATION_TYPE_DESCRIPTIONS,
     GENERATION_TYPE_ICONS,
-    GENERATION_BASE_PRICES,
-    type GenerationType
+    type GenerationType,
 } from "@dzrender/api/constants/generations"
 
 interface GenerationOption {
@@ -81,12 +80,8 @@ export function GenerationTypeSelector({ value, onChange }: GenerationTypeSelect
                             <option.icon size={18} />
                         </div>
                         <div className="flex-1">
-                            <div className="font-medium text-sm flex items-center gap-2">
+                            <div className="font-medium text-sm">
                                 {option.label}
-                                <span className="inline-flex items-center gap-1 text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">
-                                    <Sparkles size={10} />
-                                    {GENERATION_BASE_PRICES[option.id]}
-                                </span>
                             </div>
                             <div className="text-xs text-muted-foreground mt-1 line-clamp-2">
                                 {option.description}

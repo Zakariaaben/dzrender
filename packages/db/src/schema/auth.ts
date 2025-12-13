@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean, serial, integer } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, boolean,  integer } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { project } from "./projects";
 import { generation } from "./generations";

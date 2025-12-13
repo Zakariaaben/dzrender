@@ -1,7 +1,7 @@
 import * as React from "react"
 import { createFileRoute } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
-import { Button } from "@/components/ui/button"
+import { Button, Card, Surface } from "@heroui/react"
 import { Wand2, Loader2, Sparkles } from "lucide-react"
 import { toast } from "sonner"
 import { GenerationTypeSelector } from "@/components/generation/generation-type-selector"
@@ -47,14 +47,20 @@ function RouteComponent() {
       setGeneratedImage(null)
 
       try {
-        // Create generation via TRPC with the presigned URL
+        // Create generation via TRPC with normalized structure
         toast.info("Création de la génération...")
         const result = await createGenerationMutation.mutateAsync({
           type: value.type,
           resolution: value.resolution,
           aspectRatio: value.aspectRatio,
-          prompt: value.prompt,
-          sourceImageUrl: value.sourceImageUrl,
+          images: [
+            {
+              imageUrl: value.sourceImageUrl,
+              role: "source" as const,
+            }
+          ],
+          prompt: value.prompt || undefined,
+          // presets: [], // TODO: Add presets support
         })
 
         toast.success(`Génération créée ! ${result.cost} crédits utilisés. Solde: ${result.remainingCredits}`)
@@ -89,8 +95,8 @@ function RouteComponent() {
           ASPECT_RATIOS.PORTRAIT,
           ASPECT_RATIOS.STANDARD,
         ]),
-        prompt: z.string().max(300, "Le prompt est trop long"),
-        sourceImageUrl: z.url("L'image source doit être fournie."),
+        prompt: z.string(), // No max limit, cost scales with length
+        sourceImageUrl: z.string().url("L'image source doit être fournie."),
       }),
     }
 
@@ -123,16 +129,21 @@ function RouteComponent() {
   return (
     <div className="flex h-[calc(100vh-4rem)] w-full bg-background overflow-hidden">
       {/* Left Panel - Form */}
-      <div className="w-full lg:w-[500px] xl:w-[600px] flex flex-col border-r border-border bg-card/30 backdrop-blur-sm p-6 overflow-y-auto scrollbar-hide">
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-primary" />
-            Nouvelle Génération
-          </h1>
-          <p className="text-muted-foreground text-sm mt-1">
-            Configurez votre projet et laissez l'IA faire le reste.
-          </p>
-        </div>
+      <Surface
+        variant="secondary"
+        className="w-full lg:w-[500px] xl:w-[600px] flex flex-col border-r border-border p-6 overflow-y-auto scrollbar-hide"
+      >
+        <Card variant="transparent" className="mb-8">
+          <Card.Header>
+            <Card.Title className="flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-primary" />
+              Nouvelle Génération
+            </Card.Title>
+            <Card.Description>
+              Configurez votre projet et laissez l'IA faire le reste.
+            </Card.Description>
+          </Card.Header>
+        </Card>
 
         <form
           onSubmit={(e) => {
@@ -207,14 +218,16 @@ function RouteComponent() {
 
           <div className="mt-auto pt-6">
             <form.Subscribe
-              selector={(state) => ({ canSubmit: state.canSubmit, type: state.values.type, resolution: state.values.resolution })}
-              children={({ canSubmit, type, resolution }) => {
-                const cost = calculateGenerationCost(type, resolution)
+              selector={(state) => ({ canSubmit: state.canSubmit, resolution: state.values.resolution, prompt: state.values.prompt })}
+              children={({ canSubmit, resolution, prompt }) => {
+                const cost = calculateGenerationCost(resolution, prompt.length)
                 return (
                   <Button
                     type="submit"
-                    className="w-full h-12 text-base shadow-lg shadow-primary/20"
-                    disabled={!canSubmit || isGenerating}
+                    size="lg"
+                    className="w-full"
+                    isDisabled={!canSubmit || isGenerating}
+                    isPending={isGenerating}
                   >
                     {isGenerating ? (
                       <>
@@ -237,7 +250,7 @@ function RouteComponent() {
             />
           </div>
         </form>
-      </div>
+      </Surface>
 
       {/* Right Panel - Preview & Result */}
       <form.Subscribe

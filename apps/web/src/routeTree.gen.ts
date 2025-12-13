@@ -17,6 +17,7 @@ import { Route as DashboardProjectsRouteImport } from './routes/dashboard/projec
 import { Route as DashboardPlansRouteImport } from './routes/dashboard/plans'
 import { Route as DashboardGenerationsRouteImport } from './routes/dashboard/generations'
 import { Route as DashboardCreateRouteImport } from './routes/dashboard/create'
+import { Route as DashboardProjectProjectIdRouteImport } from './routes/dashboard/project/$projectId'
 import { Route as ApiUploadthingSplatRouteImport } from './routes/api/uploadthing/$'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api/trpc/$'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -62,6 +63,12 @@ const DashboardCreateRoute = DashboardCreateRouteImport.update({
   path: '/create',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
+const DashboardProjectProjectIdRoute =
+  DashboardProjectProjectIdRouteImport.update({
+    id: '/project/$projectId',
+    path: '/project/$projectId',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any)
 const ApiUploadthingSplatRoute = ApiUploadthingSplatRouteImport.update({
   id: '/api/uploadthing/$',
   path: '/api/uploadthing/$',
@@ -95,6 +102,7 @@ export interface FileRoutesByFullPath {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/api/uploadthing/$': typeof ApiUploadthingSplatRoute
+  '/dashboard/project/$projectId': typeof DashboardProjectProjectIdRoute
   '/api/webhook/chargily/$': typeof ApiWebhookChargilySplatRoute
 }
 export interface FileRoutesByTo {
@@ -109,6 +117,7 @@ export interface FileRoutesByTo {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/api/uploadthing/$': typeof ApiUploadthingSplatRoute
+  '/dashboard/project/$projectId': typeof DashboardProjectProjectIdRoute
   '/api/webhook/chargily/$': typeof ApiWebhookChargilySplatRoute
 }
 export interface FileRoutesById {
@@ -124,6 +133,7 @@ export interface FileRoutesById {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/api/uploadthing/$': typeof ApiUploadthingSplatRoute
+  '/dashboard/project/$projectId': typeof DashboardProjectProjectIdRoute
   '/api/webhook/chargily/$': typeof ApiWebhookChargilySplatRoute
 }
 export interface FileRouteTypes {
@@ -140,6 +150,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/trpc/$'
     | '/api/uploadthing/$'
+    | '/dashboard/project/$projectId'
     | '/api/webhook/chargily/$'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -154,6 +165,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/trpc/$'
     | '/api/uploadthing/$'
+    | '/dashboard/project/$projectId'
     | '/api/webhook/chargily/$'
   id:
     | '__root__'
@@ -168,6 +180,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/trpc/$'
     | '/api/uploadthing/$'
+    | '/dashboard/project/$projectId'
     | '/api/webhook/chargily/$'
   fileRoutesById: FileRoutesById
 }
@@ -239,6 +252,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardCreateRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
+    '/dashboard/project/$projectId': {
+      id: '/dashboard/project/$projectId'
+      path: '/project/$projectId'
+      fullPath: '/dashboard/project/$projectId'
+      preLoaderRoute: typeof DashboardProjectProjectIdRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
     '/api/uploadthing/$': {
       id: '/api/uploadthing/$'
       path: '/api/uploadthing/$'
@@ -276,6 +296,7 @@ interface DashboardRouteRouteChildren {
   DashboardPlansRoute: typeof DashboardPlansRoute
   DashboardProjectsRoute: typeof DashboardProjectsRoute
   DashboardSettingsRoute: typeof DashboardSettingsRoute
+  DashboardProjectProjectIdRoute: typeof DashboardProjectProjectIdRoute
 }
 
 const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
@@ -284,6 +305,7 @@ const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardPlansRoute: DashboardPlansRoute,
   DashboardProjectsRoute: DashboardProjectsRoute,
   DashboardSettingsRoute: DashboardSettingsRoute,
+  DashboardProjectProjectIdRoute: DashboardProjectProjectIdRoute,
 }
 
 const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
