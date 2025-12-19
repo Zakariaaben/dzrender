@@ -34,6 +34,7 @@ export interface AIGenerationConfig {
 
 const DEFAULT_CONFIG: AIGenerationConfig = {
   model: google("gemini-3-pro-image-preview"),
+  // model: google("gemini-2.5-pro-image-preview"),
   buildImageContextPrompt: (count) =>
     `\n\nYou are provided with ${count} images. The first image is the main source image to transform. Additional images are reference images for style or context.`,
   noImageGeneratedError:

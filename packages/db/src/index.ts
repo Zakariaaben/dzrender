@@ -6,7 +6,7 @@ import * as schema from "./schema/index";
 
 export { schema }
 
-export { eq, sql, and, or, not, inArray, desc, asc, isNull } from "drizzle-orm";
+export { eq, sql, and, or, not, inArray, desc, asc, isNull, lt, gt, lte, gte } from "drizzle-orm";
 
 export const db = drizzle(process.env.DATABASE_URL || "", {
     schema: schema,

@@ -35,15 +35,34 @@ function generateResultFilename(generationId: string, mediaType: string): string
     return `generation-${generationId}-${timestamp}.${extension}`
 }
 
+function log(generationId: string, message: string, data?: Record<string, unknown>) {
+    const timestamp = new Date().toISOString()
+    const prefix = `[Generation:${generationId}]`
+    if (data) {
+        console.log(`${timestamp} ${prefix} ${message}`, JSON.stringify(data))
+    } else {
+        console.log(`${timestamp} ${prefix} ${message}`)
+    }
+}
+
+function logError(generationId: string, message: string, error?: unknown) {
+    const timestamp = new Date().toISOString()
+    const prefix = `[Generation:${generationId}]`
+    const errorMsg = error instanceof Error ? error.message : String(error)
+    console.error(`${timestamp} ${prefix} ERROR: ${message}`, errorMsg)
+}
+
 async function refundCredits(
     userId: string,
     generationId: string,
     cost: number
 ): Promise<void> {
     if (cost <= 0 || cost > 1000) {
-        console.error(`[GenerationProcessor] Invalid refund amount: ${cost}`);
-        return;
+        logError(generationId, `Invalid refund amount: ${cost}`)
+        return
     }
+
+    log(generationId, "Initiating refund", { userId, cost })
 
     const [error] = await tryCatch(
         db.transaction(async (tx) => {
@@ -63,14 +82,20 @@ async function refundCredits(
     )
 
     if (error) {
-        console.error(`[GenerationProcessor] Refund failed for generation ${generationId}`);
+        logError(generationId, "Refund failed", error)
+    } else {
+        log(generationId, "Refund completed", { cost })
     }
 }
 
 export async function processGeneration(generationId: string): Promise<ProcessingResult> {
+    const startTime = Date.now()
+    log(generationId, "Starting processing")
+
     const claimed = await claimGenerationForProcessingQuery(db, generationId)
 
     if (!claimed) {
+        log(generationId, "Failed to claim - already processing or not found")
         return {
             success: false,
             generationId,
@@ -78,15 +103,25 @@ export async function processGeneration(generationId: string): Promise<Processin
         }
     }
 
+    log(generationId, "Claimed for processing")
+
     const generation = await getGenerationForProcessingQuery(db, generationId)
 
     if (!generation) {
+        logError(generationId, "Generation not found after claiming")
         return {
             success: false,
             generationId,
             error: "Generation not found",
         }
     }
+
+    log(generationId, "Loaded generation data", {
+        type: generation.type,
+        userId: generation.userId,
+        cost: generation.cost,
+        imageCount: generation.images.length,
+    })
 
     const sourceImages = generation.images
         .filter((img) => img.role === "source" || img.role === "additional")
@@ -96,6 +131,7 @@ export async function processGeneration(generationId: string): Promise<Processin
         }))
 
     if (sourceImages.length === 0) {
+        logError(generationId, "No source images provided")
         await updateGenerationStatusQuery(db, { id: generationId, status: "failed" })
         await refundCredits(generation.userId, generationId, generation.cost)
         return {
@@ -105,10 +141,17 @@ export async function processGeneration(generationId: string): Promise<Processin
         }
     }
 
+    log(generationId, "Source images ready", { count: sourceImages.length })
+
     let lastError: Error | null = null
 
     for (let attempt = 1; attempt <= PROCESSOR_CONFIG.maxRetries + 1; attempt++) {
+        log(generationId, `Attempt ${attempt}/${PROCESSOR_CONFIG.maxRetries + 1}`)
+
         const [error, result] = await tryCatch(async () => {
+            log(generationId, "Calling AI generation service")
+            const aiStartTime = Date.now()
+
             const aiResult = await generateArchitecturalRender({
                 sourceImages,
                 generationType: generation.type as GenerationTypeId,
@@ -118,7 +161,17 @@ export async function processGeneration(generationId: string): Promise<Processin
                 resolution: (generation.resolution ?? "2K") as ResolutionId,
             })
 
+            const aiDuration = Date.now() - aiStartTime
+            log(generationId, "AI generation completed", {
+                durationMs: aiDuration,
+                mediaType: aiResult.mediaType,
+                sizeBytes: aiResult.imageData.length,
+            })
+
             const filename = generateResultFilename(generationId, aiResult.mediaType)
+            log(generationId, "Uploading to storage", { filename })
+
+            const uploadStartTime = Date.now()
             const uploadResult = await uploadFromBuffer(
                 aiResult.imageData,
                 filename,
@@ -129,18 +182,33 @@ export async function processGeneration(generationId: string): Promise<Processin
                 throw new Error("Failed to upload generated image to storage")
             }
 
-            await insertGenerationImageQuery(db, {
-                generationId,
-                imageUrl: uploadResult.url,
-                role: "result",
+            const uploadDuration = Date.now() - uploadStartTime
+            log(generationId, "Upload completed", {
+                durationMs: uploadDuration,
+                url: uploadResult.url,
             })
 
-            await updateGenerationStatusQuery(db, { id: generationId, status: "completed" })
+            log(generationId, "Saving result to database")
+            await db.transaction(async (tx) => {
+                await insertGenerationImageQuery(tx, {
+                    generationId,
+                    imageUrl: uploadResult.url,
+                    role: "result",
+                })
 
+                await updateGenerationStatusQuery(tx, { id: generationId, status: "completed" })
+            })
+
+            log(generationId, "Database updated successfully")
             return uploadResult.url
         })
 
         if (result) {
+            const totalDuration = Date.now() - startTime
+            log(generationId, "Processing completed successfully", {
+                totalDurationMs: totalDuration,
+                resultUrl: result,
+            })
             return {
                 success: true,
                 generationId,
@@ -149,11 +217,17 @@ export async function processGeneration(generationId: string): Promise<Processin
         }
 
         lastError = error instanceof Error ? error : new Error(String(error))
+        logError(generationId, `Attempt ${attempt} failed`, lastError)
 
         if (attempt <= PROCESSOR_CONFIG.maxRetries) {
+            log(generationId, `Waiting ${PROCESSOR_CONFIG.retryDelayMs}ms before retry`)
             await sleep(PROCESSOR_CONFIG.retryDelayMs)
         }
     }
+
+    const totalDuration = Date.now() - startTime
+    logError(generationId, "All attempts exhausted", lastError)
+    log(generationId, "Marking as failed and refunding", { totalDurationMs: totalDuration })
 
     await updateGenerationStatusQuery(db, { id: generationId, status: "failed" })
     await refundCredits(generation.userId, generationId, generation.cost)
@@ -163,13 +237,4 @@ export async function processGeneration(generationId: string): Promise<Processin
         generationId,
         error: lastError?.message ?? "Unknown error during generation",
     }
-}
-
-export function processGenerationInBackground(generationId: string): void {
-    setImmediate(async () => {
-        const [error] = await tryCatch(processGeneration(generationId))
-        if (error) {
-            console.error(`[GenerationProcessor] Unhandled error for ${generationId}`);
-        }
-    })
 }

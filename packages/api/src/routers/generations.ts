@@ -20,7 +20,16 @@ import { calculateGenerationCost } from "@dzrender/config"
 import { TRPCError } from "@trpc/server"
 import { protectedProcedure, router } from ".."
 import { deleteUploadThingFiles } from "../services/uploadthing"
-import { processGenerationInBackground } from "../services/generation-processor"
+import { processGeneration } from "../services/generation-processor"
+
+function log(message: string, data?: Record<string, unknown>) {
+    const timestamp = new Date().toISOString()
+    if (data) {
+        console.log(`${timestamp} [Generations] ${message}`, JSON.stringify(data))
+    } else {
+        console.log(`${timestamp} [Generations] ${message}`)
+    }
+}
 
 export const generationsRouter = router({
     getAll: protectedProcedure
@@ -76,7 +85,6 @@ export const generationsRouter = router({
                 })
             }
 
-            // For source images, the same image is both source and result
             await insertGenerationImageQuery(db, {
                 generationId: generation.id,
                 imageUrl: input.imageUrl,
@@ -99,6 +107,13 @@ export const generationsRouter = router({
             const userId = ctx.session.user.id
             const promptLength = input.prompt?.length ?? 0
             const cost = calculateGenerationCost(input.resolution, promptLength)
+
+            log("Creating generation", {
+                userId,
+                type: input.type,
+                cost,
+                imageCount: input.images.length,
+            })
 
             const result = await db.transaction(async (tx) => {
                 const deductResult = await deductCreditsAtomicQuery(tx, {
@@ -152,20 +167,28 @@ export const generationsRouter = router({
                 return { generation, remainingCredits: deductResult.newCredits }
             })
 
-            processGenerationInBackground(result.generation.id)
+            log("Generation created, starting processing", {
+                generationId: result.generation.id,
+            })
+
+            const processingResult = await processGeneration(result.generation.id)
+
+            log("Processing complete", {
+                generationId: result.generation.id,
+                success: processingResult.success,
+                resultUrl: processingResult.resultImageUrl,
+            })
 
             return {
-                success: true,
+                success: processingResult.success,
                 generationId: result.generation.id,
                 cost,
                 remainingCredits: result.remainingCredits,
+                resultImageUrl: processingResult.resultImageUrl,
+                error: processingResult.error,
             }
         }),
 
-    /**
-     * Get generation status for polling
-     * Returns minimal data needed to track progress
-     */
     getStatus: protectedProcedure
         .input(getGenerationInputSchema)
         .query(async ({ ctx, input }) => {
@@ -181,7 +204,6 @@ export const generationsRouter = router({
                 })
             }
 
-            // Get result image URL if completed
             const resultImage = generation.images.find((img) => img.role === "result")
 
             return {
