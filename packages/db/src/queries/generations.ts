@@ -146,7 +146,10 @@ export const claimGenerationForProcessingQuery = async (
 ): Promise<boolean> => {
     const result = await db
         .update(schema.generation)
-        .set({ updatedAt: new Date() })
+        .set({ 
+            status: "processing",
+            updatedAt: new Date() 
+        })
         .where(
             and(
                 eq(schema.generation.id, generationId),

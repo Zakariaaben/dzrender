@@ -40,7 +40,7 @@ export type AspectRatio = z.infer<typeof aspectRatioSchema>
 // Generation Statuses - System enum (keep here, won't change based on config)
 // ============================================================================
 
-export const GENERATION_STATUSES = ["pending", "completed", "failed"] as const
+export const GENERATION_STATUSES = ["pending", "processing", "completed", "failed"] as const
 export const generationStatusSchema = z.enum(GENERATION_STATUSES)
 export type GenerationStatus = z.infer<typeof generationStatusSchema>
 

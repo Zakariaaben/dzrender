@@ -20,6 +20,7 @@
         "@dagrejs/dagre": "^2.0.0",
         "@dzrender/api": "workspace:*",
         "@dzrender/auth": "workspace:*",
+        "@dzrender/common": "workspace:*",
         "@dzrender/db": "workspace:*",
         "@dzrender/schemas": "workspace:*",
         "@fontsource-variable/jetbrains-mono": "^5.2.8",

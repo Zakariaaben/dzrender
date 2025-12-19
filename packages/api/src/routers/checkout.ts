@@ -31,10 +31,10 @@ export const checkoutRouter = router({
             )
 
             if (error || !checkout?.checkout_url) {
+                console.error("Checkout creation failed:", error)
                 throw new TRPCError({
                     code: "INTERNAL_SERVER_ERROR",
                     message: "Failed to create checkout",
-                    cause: error,
                 })
             }
 

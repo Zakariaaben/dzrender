@@ -1,17 +1,11 @@
-/**
- * @dzrender/config - Server exports
- * 
- * This module exports ALL configuration data including sensitive information
- * like system prompts. Only import this on the server side.
- * 
- * For client-side code, import from "@dzrender/config/client" instead.
- */
-
 // Re-export all schemas
 export * from "./schemas"
 
 // Re-export all data with full config (including systemPrompts)
 export * from "./data"
+
+// Re-export environment validation
+export * from "./env"
 
 // ============================================================================
 // Business Logic Helpers

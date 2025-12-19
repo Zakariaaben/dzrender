@@ -4,6 +4,7 @@ import { google } from "@ai-sdk/google"
 import { generateArchitecturalRender, type AIGenerationConfig } from "./ai-generation"
 import { uploadFromBuffer } from "./uploadthing"
 import type { AspectRatioId, GenerationTypeId, ResolutionId } from "@dzrender/config"
+import { tryCatch } from "@dzrender/common"
 
 const DEFAULT_URL = "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800"
 
@@ -88,8 +89,8 @@ async function testGeneration(imageSource: string) {
         console.log(`   Custom Prompt: ${customPrompt}`)
     }
 
-    try {
-        const result = await generateArchitecturalRender(
+    const [error, result] = await tryCatch(
+        generateArchitecturalRender(
             {
                 sourceImages: [{ imageUrl, role: "source" }],
                 generationType,
@@ -100,22 +101,24 @@ async function testGeneration(imageSource: string) {
             },
             TEST_CONFIG
         )
+    )
 
-        console.log("\n✅ Generation successful!")
-        console.log(`   Media Type: ${result.mediaType}`)
-        console.log(`   Size: ${(result.imageData.length / 1024).toFixed(2)} KB`)
-
-        const ext = result.mediaType.split("/")[1] || "png"
-        const outputPath = `./test-output-${Date.now()}.${ext}`
-        writeFileSync(outputPath, result.imageData)
-        console.log(`   💾 Saved to: ${outputPath}`)
-
-        console.log("\n🎉 Test completed successfully!")
-    } catch (error) {
+    if (error || !result) {
         console.error("\n❌ Generation failed!")
         console.error(error)
         process.exit(1)
     }
+
+    console.log("\n✅ Generation successful!")
+    console.log(`   Media Type: ${result.mediaType}`)
+    console.log(`   Size: ${(result.imageData.length / 1024).toFixed(2)} KB`)
+
+    const ext = result.mediaType.split("/")[1] || "png"
+    const outputPath = `./test-output-${Date.now()}.${ext}`
+    writeFileSync(outputPath, result.imageData)
+    console.log(`   💾 Saved to: ${outputPath}`)
+
+    console.log("\n🎉 Test completed successfully!")
 }
 
 const imageSource = process.argv[2] || DEFAULT_URL

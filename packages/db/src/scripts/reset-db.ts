@@ -16,6 +16,7 @@
 
 import { sql } from "drizzle-orm";
 import { db } from "../index";
+import { tryCatch } from "@dzrender/common";
 
 // ============================================================================
 // Utility Functions
@@ -90,40 +91,48 @@ async function dropAllTables(isDryRun = false): Promise<void> {
     } else {
         // Drop tables in public schema
         for (const table of publicTables) {
-            try {
-                await db.execute(sql.raw(`DROP TABLE IF EXISTS "public"."${table}" CASCADE;`));
-                logSuccess(`Dropped table: public."${table}"`);
-            } catch (error) {
+            const [error] = await tryCatch(
+                db.execute(sql.raw(`DROP TABLE IF EXISTS "public"."${table}" CASCADE;`))
+            );
+            if (error) {
                 logError(`Error dropping table ${table}: ${error}`);
+            } else {
+                logSuccess(`Dropped table: public."${table}"`);
             }
         }
 
         // Drop tables in drizzle schema
         for (const table of drizzleTables) {
-            try {
-                await db.execute(sql.raw(`DROP TABLE IF EXISTS "drizzle"."${table}" CASCADE;`));
-                logSuccess(`Dropped table: drizzle."${table}"`);
-            } catch (error) {
+            const [error] = await tryCatch(
+                db.execute(sql.raw(`DROP TABLE IF EXISTS "drizzle"."${table}" CASCADE;`))
+            );
+            if (error) {
                 logError(`Error dropping drizzle table ${table}: ${error}`);
+            } else {
+                logSuccess(`Dropped table: drizzle."${table}"`);
             }
         }
 
         // Drop custom types (ENUMs, etc.)
         for (const typeName of customTypes) {
-            try {
-                await db.execute(sql.raw(`DROP TYPE IF EXISTS "${typeName}" CASCADE;`));
-                logSuccess(`Dropped type: "${typeName}"`);
-            } catch (error) {
+            const [error] = await tryCatch(
+                db.execute(sql.raw(`DROP TYPE IF EXISTS "${typeName}" CASCADE;`))
+            );
+            if (error) {
                 logError(`Error dropping type ${typeName}: ${error}`);
+            } else {
+                logSuccess(`Dropped type: "${typeName}"`);
             }
         }
 
         // Drop the drizzle schema itself
-        try {
-            await db.execute(sql.raw(`DROP SCHEMA IF EXISTS "drizzle" CASCADE;`));
+        const [schemaError] = await tryCatch(
+            db.execute(sql.raw(`DROP SCHEMA IF EXISTS "drizzle" CASCADE;`))
+        );
+        if (schemaError) {
+            logError(`Error dropping drizzle schema: ${schemaError}`);
+        } else {
             logSuccess(`Dropped schema: drizzle`);
-        } catch (error) {
-            logError(`Error dropping drizzle schema: ${error}`);
         }
     }
 }
@@ -170,27 +179,27 @@ async function main(): Promise<void> {
         console.log();
     }
 
-    try {
-        await dropAllTables(isDryRun);
-        console.log();
-
-        console.log("=".repeat(60));
-        if (isDryRun) {
-            console.log("  Dry Run Complete!");
-            console.log("  Run without --dry to apply changes.");
-        } else {
-            console.log("  Database Reset Complete!");
-            console.log("  Run migrations to recreate tables: bun drizzle-kit push");
-        }
-        console.log("=".repeat(60));
-
-        process.exit(0);
-    } catch (error) {
+    const [error] = await tryCatch(dropAllTables(isDryRun));
+    
+    if (error) {
         console.log();
         logError("Database reset failed!");
         console.error(error);
         process.exit(1);
     }
+
+    console.log();
+    console.log("=".repeat(60));
+    if (isDryRun) {
+        console.log("  Dry Run Complete!");
+        console.log("  Run without --dry to apply changes.");
+    } else {
+        console.log("  Database Reset Complete!");
+        console.log("  Run migrations to recreate tables: bun drizzle-kit push");
+    }
+    console.log("=".repeat(60));
+
+    process.exit(0);
 }
 
 main();

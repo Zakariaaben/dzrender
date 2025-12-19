@@ -7,8 +7,7 @@ import {
     insertGenerationImageQuery,
     insertTransactionQuery,
     deleteGenerationQuery,
-    getUserCreditsQuery,
-    updateUserCreditsQuery,
+    deductCreditsAtomicQuery,
 } from "@dzrender/db/queries"
 import {
     getAllGenerationsInputSchema,
@@ -101,20 +100,18 @@ export const generationsRouter = router({
             const promptLength = input.prompt?.length ?? 0
             const cost = calculateGenerationCost(input.resolution, promptLength)
 
-            const currentCredits = await getUserCreditsQuery(db, userId)
-
-            if (currentCredits < cost) {
-                throw new TRPCError({
-                    code: "FORBIDDEN",
-                    message: `Crédits insuffisants. Vous avez ${currentCredits} crédits, mais cette génération coûte ${cost} crédits.`,
-                })
-            }
-
             const result = await db.transaction(async (tx) => {
-                await updateUserCreditsQuery(tx, {
+                const deductResult = await deductCreditsAtomicQuery(tx, {
                     userId,
-                    credits: currentCredits - cost,
+                    amount: cost,
                 })
+
+                if (!deductResult.success) {
+                    throw new TRPCError({
+                        code: "FORBIDDEN",
+                        message: `Crédits insuffisants. Cette génération coûte ${cost} crédits.`,
+                    })
+                }
 
                 await insertTransactionQuery(tx, {
                     userId,
@@ -152,18 +149,16 @@ export const generationsRouter = router({
                     })
                 }
 
-                return generation
+                return { generation, remainingCredits: deductResult.newCredits }
             })
 
-            // Launch AI processing in the background (fire-and-forget)
-            // The frontend will poll getStatus to check progress
-            processGenerationInBackground(result.id)
+            processGenerationInBackground(result.generation.id)
 
             return {
                 success: true,
-                generationId: result.id,
+                generationId: result.generation.id,
                 cost,
-                remainingCredits: currentCredits - cost,
+                remainingCredits: result.remainingCredits,
             }
         }),
 

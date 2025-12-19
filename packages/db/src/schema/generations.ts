@@ -9,7 +9,7 @@ import type { GenerationTypeId, ResolutionId, AspectRatioId, PresetCategoryId } 
 // ============================================================================
 
 // System enums - these are fixed and won't change based on config
-export const generationStatusEnum = pgEnum("generation_status", ["pending", "completed", "failed"]);
+export const generationStatusEnum = pgEnum("generation_status", ["pending", "processing", "completed", "failed"]);
 export const imageRoleEnum = pgEnum("image_role", ["source", "additional", "result"]);
 
 // ============================================================================

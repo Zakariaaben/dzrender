@@ -1,9 +1,9 @@
 import { ChargilyClient } from "@chargily/chargily-pay";
+import { getChargilyApiKey, getServerEnv } from "@dzrender/config";
 
-
-const mode = process.env.CHARGILY_MODE === "live" ? "live" : "test";
+const env = getServerEnv();
 
 export const chargilyClient = new ChargilyClient({
-    api_key: mode === "live" ? process.env.CHARGILY_API_KEY_LIVE || "" : process.env.CHARGILY_API_KEY_TEST || "",
-    mode: mode
+    api_key: getChargilyApiKey(),
+    mode: env.CHARGILY_MODE
 });

@@ -57,11 +57,7 @@ const items = [
         url: "/dashboard/generations", // Assuming this route might exist or will exist
         icon: ImageIcon,
     },
-    {
-        title: "Settings",
-        url: "/dashboard/settings",
-        icon: Settings,
-    },
+
 ] as const
 
 export function AppSidebar() {

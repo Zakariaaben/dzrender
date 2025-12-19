@@ -24,4 +24,6 @@ export {
     getUserCreditsQuery,
     getUserByIdQuery,
     updateUserCreditsQuery,
+    deductCreditsAtomicQuery,
+    addCreditsAtomicQuery,
 } from "./users"
