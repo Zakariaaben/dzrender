@@ -14,8 +14,23 @@ export {
     getEnabledPresetCategories,
     getPresetCategoryById,
     getPresetOptions,
+    getOptionPromptValue,
     buildPresetPrompt,
     type PresetCategoryId,
+    type StyleOptionId,
+    type LightingOptionId,
+    type SeasonOptionId,
+    type WeatherOptionId,
+    type MaterialOptionId,
+    type PresetOptionIdMap,
+    type PresetOptionId,
+    type PresetOptionIdsFor,
+    STYLE_OPTION_IDS,
+    LIGHTING_OPTION_IDS,
+    SEASON_OPTION_IDS,
+    WEATHER_OPTION_IDS,
+    MATERIAL_OPTION_IDS,
+    PRESET_OPTION_IDS_BY_CATEGORY,
 } from "./presets"
 
 // Packs

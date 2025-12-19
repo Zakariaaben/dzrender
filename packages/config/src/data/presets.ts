@@ -208,39 +208,75 @@ presetsConfigSchema.parse(PRESETS_CONFIG)
 
 export { PRESETS_CONFIG }
 
-// Derived types
 export type PresetCategoryId = keyof typeof PRESETS_CONFIG
 export const PRESET_CATEGORY_IDS = Object.keys(PRESETS_CONFIG) as PresetCategoryId[]
 
-// Helper to get enabled preset categories
+export type StyleOptionId = keyof typeof PRESETS_CONFIG.style.options
+export type LightingOptionId = keyof typeof PRESETS_CONFIG.lighting.options
+export type SeasonOptionId = keyof typeof PRESETS_CONFIG.season.options
+export type WeatherOptionId = keyof typeof PRESETS_CONFIG.weather.options
+export type MaterialOptionId = keyof typeof PRESETS_CONFIG.material.options
+
+export type PresetOptionIdMap = {
+    style: StyleOptionId
+    lighting: LightingOptionId
+    season: SeasonOptionId
+    weather: WeatherOptionId
+    material: MaterialOptionId
+}
+
+export type PresetOptionId = PresetOptionIdMap[PresetCategoryId]
+
+export type PresetOptionIdsFor<T extends PresetCategoryId> = PresetOptionIdMap[T]
+
+export const STYLE_OPTION_IDS = Object.keys(PRESETS_CONFIG.style.options) as StyleOptionId[]
+export const LIGHTING_OPTION_IDS = Object.keys(PRESETS_CONFIG.lighting.options) as LightingOptionId[]
+export const SEASON_OPTION_IDS = Object.keys(PRESETS_CONFIG.season.options) as SeasonOptionId[]
+export const WEATHER_OPTION_IDS = Object.keys(PRESETS_CONFIG.weather.options) as WeatherOptionId[]
+export const MATERIAL_OPTION_IDS = Object.keys(PRESETS_CONFIG.material.options) as MaterialOptionId[]
+
+export const PRESET_OPTION_IDS_BY_CATEGORY = {
+    style: STYLE_OPTION_IDS,
+    lighting: LIGHTING_OPTION_IDS,
+    season: SEASON_OPTION_IDS,
+    weather: WEATHER_OPTION_IDS,
+    material: MATERIAL_OPTION_IDS,
+} as const
+
 export const getEnabledPresetCategories = () => {
     return Object.values(PRESETS_CONFIG)
         .filter(p => p.enabled)
         .sort((a, b) => a.order - b.order)
 }
 
-// Helper to get a preset category by ID
 export const getPresetCategoryById = (id: PresetCategoryId) => {
     return PRESETS_CONFIG[id]
 }
 
-// Helper to get preset options for a category
 export const getPresetOptions = (categoryId: PresetCategoryId) => {
     const category = PRESETS_CONFIG[categoryId]
     return Object.values(category.options)
 }
 
-// Helper to build prompt from selected presets
+export const getOptionPromptValue = (
+    categoryId: PresetCategoryId,
+    optionId: PresetOptionId
+): string | null => {
+    const category = PRESETS_CONFIG[categoryId]
+    const options = category.options as Record<string, { promptValue: string }>
+    const option = options[optionId]
+    return option?.promptValue ?? null
+}
+
 export const buildPresetPrompt = (
-    presets: Array<{ category: PresetCategoryId; value: string }>
+    presets: Array<{ category: PresetCategoryId; optionId: PresetOptionId }>
 ): string => {
     return presets
-        .map(({ category, value }) => {
+        .map(({ category, optionId }) => {
             const categoryConfig = PRESETS_CONFIG[category]
-            const options = categoryConfig.options as Record<string, { id: string; label: string; promptValue: string }>
-            const optionConfig = options[value]
-            if (!optionConfig) return null
-            return categoryConfig.systemPrompt.replace("{value}", optionConfig.promptValue)
+            const promptValue = getOptionPromptValue(category, optionId)
+            if (!promptValue) return null
+            return categoryConfig.systemPrompt.replace("{value}", promptValue)
         })
         .filter(Boolean)
         .join("\n\n")

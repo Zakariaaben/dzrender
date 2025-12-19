@@ -1,103 +1,113 @@
-import { google } from "@ai-sdk/google"
+import { google, type GoogleGenerativeAIProviderOptions } from "@ai-sdk/google"
+import type { LanguageModel } from "ai"
 import { generateText } from "ai"
-import { ASPECT_RATIOS_CONFIG, type AspectRatioId, type GenerationTypeId } from "@dzrender/config"
+import {
+  ASPECT_RATIOS_CONFIG,
+  type AspectRatioId,
+  type GenerationTypeId,
+  type ResolutionId,
+} from "@dzrender/config"
 import type { PresetsInput } from "@dzrender/schemas"
 import { buildGenerationPrompt } from "./prompt-builder"
 
-/**
- * Map our aspect ratio IDs to Gemini-supported aspect ratios
- * Gemini supports: 1:1, 3:4, 4:3, 9:16, 16:9
- */
-function mapAspectRatioToGemini(aspectRatioId: AspectRatioId): string {
-    const config = ASPECT_RATIOS_CONFIG[aspectRatioId]
-    // Our ratios already match Gemini's supported ratios
-    return config.ratio
-}
-
-/**
- * Result of AI image generation
- */
 export interface GenerationResult {
-    imageData: Uint8Array
-    mediaType: string
+  imageData: Uint8Array
+  mediaType: string
 }
 
-/**
- * Input for AI image generation
- */
 export interface GenerationInput {
-    /** Source images (URLs) to transform */
-    sourceImages: Array<{ imageUrl: string; role: "source" | "additional" }>
-    /** Type of generation (facade_render, plan_2d_to_3d, etc.) */
-    generationType: GenerationTypeId
-    /** Selected presets (style, lighting, etc.) */
-    presets?: PresetsInput | null
-    /** User's custom prompt */
-    customPrompt?: string | null
-    /** Desired aspect ratio */
-    aspectRatio: AspectRatioId
+  sourceImages: Array<{ imageUrl: string; role: "source" | "additional" }>
+  generationType: GenerationTypeId
+  presets?: PresetsInput | null
+  customPrompt?: string | null
+  aspectRatio: AspectRatioId
+  resolution: ResolutionId
 }
 
-/**
- * Generate an architectural render using Google Gemini 2.5 Flash Image
- * 
- * This function:
- * 1. Builds a comprehensive prompt from generation type, presets, and custom prompt
- * 2. Sends the source images along with the prompt to Gemini
- * 3. Returns the generated image data
- * 
- * @throws Error if no image is generated or if the API call fails
- */
+export interface AIGenerationConfig {
+  model: LanguageModel
+  buildImageContextPrompt: (imageCount: number) => string
+  noImageGeneratedError: string
+  /** Timeout in milliseconds for AI API calls. Default: 120000 (2 minutes) */
+  timeoutMs: number
+}
+
+const DEFAULT_CONFIG: AIGenerationConfig = {
+  model: google("gemini-3-pro-image-preview"),
+  buildImageContextPrompt: (count) =>
+    `\n\nYou are provided with ${count} images. The first image is the main source image to transform. Additional images are reference images for style or context.`,
+  noImageGeneratedError:
+    "AI did not generate an image. Please try again with different parameters.",
+  timeoutMs: 120_000,
+}
+
+function mapAspectRatio(aspectRatioId: AspectRatioId) {
+  const config = ASPECT_RATIOS_CONFIG[aspectRatioId]
+  return config.ratio
+}
+
+
+function mapResolutionToImageSize(resolution: ResolutionId) {
+  return resolution
+}
+
 export async function generateArchitecturalRender(
-    input: GenerationInput
+  input: GenerationInput,
+  config: AIGenerationConfig = DEFAULT_CONFIG,
 ): Promise<GenerationResult> {
-    // Build the complete prompt
-    const prompt = buildGenerationPrompt({
-        generationType: input.generationType,
-        presets: input.presets,
-        customPrompt: input.customPrompt,
-    })
+  const basePrompt = buildGenerationPrompt({
+    generationType: input.generationType,
+    presets: input.presets,
+    customPrompt: input.customPrompt,
+  })
+  const aspectRatio = mapAspectRatio(input.aspectRatio)
+  const imageSize = mapResolutionToImageSize(input.resolution)
 
-    // Get aspect ratio for the output
-    const aspectRatio = mapAspectRatioToGemini(input.aspectRatio)
+  const imageContents = input.sourceImages.map((img) => ({
+    type: "image" as const,
+    image: new URL(img.imageUrl),
+  }))
 
-    // Prepare image content parts
-    const imageContents = input.sourceImages.map((img) => ({
-        type: "image" as const,
-        image: new URL(img.imageUrl),
-    }))
+  const imageContextPrompt =
+    input.sourceImages.length > 1
+      ? config.buildImageContextPrompt(input.sourceImages.length)
+      : ""
 
-    // Add context about the image role if there are additional images
-    const imageContextPrompt = input.sourceImages.length > 1
-        ? `\n\nYou are provided with ${input.sourceImages.length} images. The first image is the main source image to transform. Additional images are reference images for style or context.`
-        : ""
+  const fullPrompt = `${basePrompt}${imageContextPrompt}`
 
-    // Call Gemini 2.5 Flash Image
-    const result = await generateText({
-        model: google("gemini-2.5-flash-preview-05-20"),
-        messages: [
-            {
-                role: "user",
-                content: [
-                    {
-                        type: "text",
-                        text: `${prompt}${imageContextPrompt}\n\nGenerate an image with aspect ratio ${aspectRatio}.`,
-                    },
-                    ...imageContents,
-                ],
-            },
+  const result = await generateText({
+    model: config.model,
+    abortSignal: AbortSignal.timeout(config.timeoutMs),
+    providerOptions: {
+      google: {
+        imageConfig: {
+          aspectRatio: aspectRatio,
+          imageSize: imageSize,
+        },
+        responseModalities: ["IMAGE"],
+      } satisfies GoogleGenerativeAIProviderOptions
+    },
+    messages: [
+      {
+        role: "user",
+        content: [
+          { type: "text", text: fullPrompt },
+          ...imageContents,
         ],
-    })
+      },
+    ],
+  })
 
-    // Extract the generated image from result.files
-    const imageFile = result.files?.find((f) => f.mediaType.startsWith("image/"))
+  const imageFile = result.files?.find((f) => f.mediaType.startsWith("image/"))
 
-    if (!imageFile) {
-        throw new Error("AI did not generate an image. Please try again with different parameters.")
-    }
+  if (!imageFile) {
+    throw new Error(config.noImageGeneratedError)
+  }
 
-    return {
-        imageData: imageFile.uint8Array,
-        mediaType: imageFile.mediaType,
-    }
+  return {
+    imageData: imageFile.uint8Array,
+    mediaType: imageFile.mediaType,
+  }
 }
+
+export { DEFAULT_CONFIG as AI_GENERATION_DEFAULT_CONFIG }

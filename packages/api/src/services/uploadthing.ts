@@ -69,9 +69,12 @@ export async function uploadFromBuffer(
     filename: string,
     contentType: string = "image/png"
 ): Promise<{ url: string } | null> {
+    // Convert to ArrayBuffer then Blob for File constructor compatibility
+    const arrayBuffer = data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer
+    const blob = new Blob([arrayBuffer], { type: contentType })
     const [error, result] = await tryCatch(
         utapi.uploadFiles(
-            new File([data], filename, { type: contentType })
+            new File([blob], filename, { type: contentType })
         )
     )
 

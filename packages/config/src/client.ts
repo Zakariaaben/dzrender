@@ -170,9 +170,6 @@ export {
     type PresetOptionClientConfig,
 }
 
-// Presets input type for forms (matches @dzrender/schemas PresetsInput)
-export type PresetsInput = Partial<Record<PresetCategoryId, string>>
-
 // ============================================================================
 // Packs (all data is safe for client)
 // ============================================================================

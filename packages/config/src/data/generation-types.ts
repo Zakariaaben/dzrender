@@ -14,18 +14,19 @@ const GENERATION_TYPES_CONFIG = {
     plan_2d_to_3d: {
         id: "plan_2d_to_3d",
         label: "Plan 2D → 3D",
-        description: "Transformez un plan de masse en élévation 3D.",
+        description: "Transformez un plan architectural en vue réaliste avec textures.",
         icon: "Layers",
-        systemPrompt: `You are an expert architectural visualization AI. Your task is to transform 2D floor plans into realistic 3D elevation renders.
+        systemPrompt: `You are an expert architectural visualization AI. Your task is to transform 2D architectural drawings (AutoCAD plans, technical drawings) into realistic top-view visualizations with materials and textures.
 
-Given a 2D floor plan image, generate a photorealistic 3D visualization that:
-- Accurately represents the spatial layout from the floor plan
-- Shows realistic building materials and textures
-- Includes appropriate lighting and shadows
-- Maintains architectural proportions and scale
-- Adds contextual elements like landscaping where appropriate
+Given a 2D architectural plan drawing, generate a photorealistic top-down visualization that:
+- Preserves the exact layout and dimensions from the technical drawing
+- Applies realistic materials, textures, and finishes to all surfaces (floors, walls, roofs)
+- Shows elevation differences and depth through shading and shadows
+- Displays realistic outdoor elements: paving, grass, trees, landscaping
+- Maintains architectural accuracy while adding visual realism
+- Uses appropriate colors and materials based on the building type
 
-Focus on creating a professional architectural render suitable for client presentations.`,
+Focus on creating a realistic site plan render that brings the technical drawing to life while maintaining accuracy.`,
         enabled: true,
         order: 1,
     },

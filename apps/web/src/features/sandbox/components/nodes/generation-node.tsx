@@ -54,7 +54,7 @@ function truncatePrompt(text: string | null, maxLength: number): string {
 export const GenerationNode = memo(({ data, id, selected }: FlowGenerationNodeProps) => {
     const [imageError, setImageError] = useState(false)
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
-    
+
     const trpc = useTRPC()
     const queryClient = useQueryClient()
 
@@ -76,7 +76,7 @@ export const GenerationNode = memo(({ data, id, selected }: FlowGenerationNodePr
     const hasValidImage = status === 'completed' && Boolean(data.imageUrl) && !imageError
     const promptPreview = truncatePrompt(data.prompt, PROMPT_TRUNCATE_LENGTH)
     const hasLongPrompt = (data.prompt?.length ?? 0) > PROMPT_SHOW_TOOLTIP_LENGTH
-    
+
     const displayType = useMemo(
         () => data.type?.replace(/_/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase()) ?? 'Génération',
         [data.type]
@@ -221,7 +221,7 @@ export const GenerationNode = memo(({ data, id, selected }: FlowGenerationNodePr
 
             {/* Image Area */}
             <CardContent className="p-0">
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted flex items-center justify-center">
+                <div className="relative  w-full overflow-hidden bg-muted flex items-center justify-center">
                     {renderImage()}
 
                     {/* Hover overlay with actions */}

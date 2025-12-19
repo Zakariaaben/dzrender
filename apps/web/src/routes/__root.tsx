@@ -60,6 +60,9 @@ function RootDocument() {
 	return (
 		<html lang="en" suppressHydrationWarning>
 			<head>
+				<script src="//unpkg.com/react-grab/dist/index.global.js"></script>
+				<script src="//unpkg.com/@react-grab/opencode/dist/client.global.js"></script>
+
 				<HeadContent />
 			</head>
 			<body>

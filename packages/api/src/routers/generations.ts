@@ -21,6 +21,7 @@ import { calculateGenerationCost } from "@dzrender/config"
 import { TRPCError } from "@trpc/server"
 import { protectedProcedure, router } from ".."
 import { deleteUploadThingFiles } from "../services/uploadthing"
+import { processGenerationInBackground } from "../services/generation-processor"
 
 export const generationsRouter = router({
     getAll: protectedProcedure
@@ -154,11 +155,45 @@ export const generationsRouter = router({
                 return generation
             })
 
+            // Launch AI processing in the background (fire-and-forget)
+            // The frontend will poll getStatus to check progress
+            processGenerationInBackground(result.id)
+
             return {
                 success: true,
                 generationId: result.id,
                 cost,
                 remainingCredits: currentCredits - cost,
+            }
+        }),
+
+    /**
+     * Get generation status for polling
+     * Returns minimal data needed to track progress
+     */
+    getStatus: protectedProcedure
+        .input(getGenerationInputSchema)
+        .query(async ({ ctx, input }) => {
+            const generation = await getGenerationByIdQuery(db, {
+                ...input,
+                userId: ctx.session.user.id,
+            })
+
+            if (!generation) {
+                throw new TRPCError({
+                    code: "NOT_FOUND",
+                    message: "Génération non trouvée",
+                })
+            }
+
+            // Get result image URL if completed
+            const resultImage = generation.images.find((img) => img.role === "result")
+
+            return {
+                id: generation.id,
+                status: generation.status,
+                resultImageUrl: resultImage?.imageUrl ?? null,
+                updatedAt: generation.updatedAt,
             }
         }),
 

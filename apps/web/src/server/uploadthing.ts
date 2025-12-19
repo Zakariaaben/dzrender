@@ -19,11 +19,11 @@ const authenticateUser = async (req: Request) => {
 export const uploadRouter = {
   // Define as many FileRoutes as you like, each with a unique routeSlug
   uploadImage: f({
-    image: {
-      /**
-       * For full list of options and defaults, see the File Route API reference
-       * @see https://docs.uploadthing.com/file-routes#route-config
-       */
+    "image/png": {
+      maxFileSize: "2MB",
+      maxFileCount: 1,
+    },
+    "image/jpeg": {
       maxFileSize: "2MB",
       maxFileCount: 1,
     },

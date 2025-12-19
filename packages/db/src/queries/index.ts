@@ -11,6 +11,7 @@ export {
     getGenerationByIdQuery,
     getGenerationWithChildrenQuery,
     getGenerationForProcessingQuery,
+    claimGenerationForProcessingQuery,
     insertGenerationQuery,
     insertGenerationImageQuery,
     deleteGenerationQuery,

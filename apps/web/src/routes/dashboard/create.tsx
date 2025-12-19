@@ -15,6 +15,7 @@ import {
 } from "@/features/generation"
 import { useTRPC } from "@/utils/trpc"
 import { useMutation, useQuery } from "@tanstack/react-query"
+import { useGenerationStatus } from "@/hooks/use-generation-status"
 import { Label } from "@/components/ui/label"
 import {
   Popover,
@@ -40,11 +41,28 @@ export const Route = createFileRoute('/dashboard/create')({
 
 function RouteComponent() {
   const [generatedImage, setGeneratedImage] = React.useState<string | null>(null)
-  const [isGenerating, setIsGenerating] = React.useState(false)
 
   const trpc = useTRPC()
   const createGenerationMutation = useMutation(trpc.generations.create.mutationOptions())
   const { data: projects } = useQuery(trpc.projects.getAll.queryOptions())
+
+  // Polling hook for tracking generation status
+  const {
+    startPolling,
+    reset: resetPolling,
+    isPolling,
+  } = useGenerationStatus({
+    onComplete: (resultImageUrl) => {
+      setGeneratedImage(resultImageUrl)
+      toast.success("Génération terminée !")
+    },
+    onFailed: () => {
+      toast.error("La génération a échoué. Vos crédits ont été remboursés.")
+    },
+    onTimeout: () => {
+      toast.error("La génération a pris trop de temps. Veuillez vérifier vos générations.")
+    },
+  })
 
   const form = useForm({
     defaultValues: {
@@ -65,7 +83,6 @@ function RouteComponent() {
         return
       }
 
-      setIsGenerating(true)
       setGeneratedImage(null)
 
       try {
@@ -80,16 +97,14 @@ function RouteComponent() {
           presets: value.presets,
         })
 
-        toast.success(`Génération créée ! ${result.cost} crédits utilisés. Solde: ${result.remainingCredits}`)
+        toast.success(`Génération lancée ! ${result.cost} crédits utilisés. Solde: ${result.remainingCredits}`)
 
-        // TODO: Poll for generation status or redirect to generations list
-        setGeneratedImage("https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?q=80&w=2053&auto=format&fit=crop")
+        // Start polling for generation status
+        startPolling(result.generationId)
 
       } catch (error) {
         console.error("Generation error:", error)
         toast.error(error instanceof Error ? error.message : "Erreur lors de la génération")
-      } finally {
-        setIsGenerating(false)
       }
     },
     validators: {
@@ -113,7 +128,7 @@ function RouteComponent() {
 
   const handleReset = () => {
     setGeneratedImage(null)
-    setIsGenerating(false)
+    resetPolling()
   }
 
   return (
@@ -236,9 +251,9 @@ function RouteComponent() {
                     type="submit"
                     size="lg"
                     className="w-full"
-                    disabled={!canSubmit || isGenerating || !hasImage}
+                    disabled={!canSubmit || isPolling || !hasImage}
                   >
-                    {isGenerating ? (
+                    {isPolling ? (
                       <>
                         <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                         Génération en cours...
@@ -272,7 +287,7 @@ function RouteComponent() {
           <PreviewPanel
             previewImage={previewImage}
             generatedImage={generatedImage}
-            isGenerating={isGenerating}
+            isGenerating={isPolling}
             onReset={handleReset}
             aspectRatio={aspectRatio}
           />

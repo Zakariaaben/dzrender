@@ -128,10 +128,6 @@ export const deleteGenerationQuery = async (db: DbOrTx, generationId: string) =>
 // Queries for AI Generation Processing
 // ============================================================================
 
-/**
- * Get generation with all data needed for AI processing
- * This query fetches the generation along with source/additional images
- */
 export const getGenerationForProcessingQuery = async (
     db: DbOrTx,
     generationId: string
@@ -144,6 +140,27 @@ export const getGenerationForProcessingQuery = async (
     })
 }
 
+export const claimGenerationForProcessingQuery = async (
+    db: DbOrTx,
+    generationId: string
+): Promise<boolean> => {
+    const result = await db
+        .update(schema.generation)
+        .set({ updatedAt: new Date() })
+        .where(
+            and(
+                eq(schema.generation.id, generationId),
+                eq(schema.generation.status, "pending")
+            )
+        )
+        .returning({ id: schema.generation.id })
+
+    return result.length > 0
+}
+
+/**
+ * Update generation status after AI processing
+ */
 /**
  * Update generation status after AI processing
  */
