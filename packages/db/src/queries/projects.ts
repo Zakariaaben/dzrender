@@ -1,7 +1,9 @@
-import { eq, and, desc } from "drizzle-orm"
+import { eq, and, desc, lt, isNotNull, isNull } from "drizzle-orm"
 import type { DbOrTx } from ".."
 import * as schema from "../schema"
 import type { CreateProjectInput, UpdateProjectInput, GetProjectInput, DeleteProjectInput } from "@dzrender/schemas"
+
+const DEFAULT_PROJECT_EXPIRATION_DAYS = 14
 
 export const getProjectsByUserQuery = async (db: DbOrTx, userId: string) => {
     return db.query.project.findMany({
@@ -31,8 +33,12 @@ export const getProjectByIdQuery = async (
 
 export const createProjectQuery = async (
     db: DbOrTx,
-    input: CreateProjectInput & { userId: string }
+    input: CreateProjectInput & { userId: string; expiresAt?: Date | null }
 ) => {
+    const expiresAt = input.expiresAt !== undefined
+        ? input.expiresAt
+        : new Date(Date.now() + DEFAULT_PROJECT_EXPIRATION_DAYS * 24 * 60 * 60 * 1000)
+    
     const [result] = await db
         .insert(schema.project)
         .values({
@@ -40,6 +46,7 @@ export const createProjectQuery = async (
             name: input.name,
             description: input.description,
             globalPrompt: input.globalPrompt,
+            expiresAt,
         })
         .returning()
     return result
@@ -65,4 +72,40 @@ export const deleteProjectQuery = async (
     await db
         .delete(schema.project)
         .where(and(eq(schema.project.id, input.id), eq(schema.project.userId, input.userId)))
+}
+
+export const getExpiredProjectsWithImagesQuery = async (db: DbOrTx) => {
+    return db.query.project.findMany({
+        where: and(
+            isNotNull(schema.project.expiresAt),
+            lt(schema.project.expiresAt, new Date())
+        ),
+        with: {
+            generations: {
+                with: {
+                    images: true,
+                },
+            },
+        },
+    })
+}
+
+export const getExpiredOrphanGenerationsQuery = async (
+    db: DbOrTx,
+    expirationDays = DEFAULT_PROJECT_EXPIRATION_DAYS
+) => {
+    const expirationDate = new Date(Date.now() - expirationDays * 24 * 60 * 60 * 1000)
+    return db.query.generation.findMany({
+        where: and(
+            isNull(schema.generation.projectId),
+            lt(schema.generation.createdAt, expirationDate)
+        ),
+        with: {
+            images: true,
+        },
+    })
+}
+
+export const deleteProjectByIdQuery = async (db: DbOrTx, projectId: string) => {
+    await db.delete(schema.project).where(eq(schema.project.id, projectId))
 }

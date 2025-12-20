@@ -3,6 +3,8 @@ import { checkoutRouter } from "./checkout";
 import { creditsRouter } from "./credits";
 import { generationsRouter } from "./generations";
 import { projectsRouter } from "./projects";
+import { metricsRouter } from "./metrics";
+import { studentsRouter } from "./students";
 
 export const appRouter = router({
 	healthCheck: publicProcedure.query(() => {
@@ -18,6 +20,8 @@ export const appRouter = router({
 	credits: creditsRouter,
 	generations: generationsRouter,
 	projects: projectsRouter,
+	metrics: metricsRouter,
+	students: studentsRouter,
 });
 
 export const createCaller = t.createCallerFactory(appRouter)

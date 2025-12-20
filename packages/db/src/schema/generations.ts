@@ -29,7 +29,7 @@ export const generation = pgTable("generation", {
         .notNull()
         .references(() => user.id, { onDelete: "cascade" }),
     projectId: uuid("project_id")
-        .references(() => project.id, { onDelete: "set null" }),
+        .references(() => project.id, { onDelete: "cascade" }),
     parentId: uuid("parent_id").references((): PgColumn => generation.id, { onDelete: "set null" }),
 
     // Generation config

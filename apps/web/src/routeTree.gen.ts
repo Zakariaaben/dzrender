@@ -12,14 +12,19 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DashboardStudentRouteImport } from './routes/dashboard/student'
 import { Route as DashboardSettingsRouteImport } from './routes/dashboard/settings'
 import { Route as DashboardProjectsRouteImport } from './routes/dashboard/projects'
 import { Route as DashboardPlansRouteImport } from './routes/dashboard/plans'
 import { Route as DashboardGenerationsRouteImport } from './routes/dashboard/generations'
 import { Route as DashboardCreateRouteImport } from './routes/dashboard/create'
+import { Route as DashboardAdminRouteRouteImport } from './routes/dashboard/admin/route'
 import { Route as DashboardProjectProjectIdRouteImport } from './routes/dashboard/project/$projectId'
+import { Route as DashboardAdminStudentVerificationsRouteImport } from './routes/dashboard/admin/student-verifications'
+import { Route as DashboardAdminMetricsRouteImport } from './routes/dashboard/admin/metrics'
 import { Route as ApiUploadthingSplatRouteImport } from './routes/api/uploadthing/$'
 import { Route as ApiTrpcSplatRouteImport } from './routes/api/trpc/$'
+import { Route as ApiCronCleanupRouteImport } from './routes/api/cron/cleanup'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiWebhookChargilySplatRouteImport } from './routes/api/webhook/chargily/$'
 
@@ -37,6 +42,11 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardStudentRoute = DashboardStudentRouteImport.update({
+  id: '/student',
+  path: '/student',
+  getParentRoute: () => DashboardRouteRoute,
 } as any)
 const DashboardSettingsRoute = DashboardSettingsRouteImport.update({
   id: '/settings',
@@ -63,12 +73,28 @@ const DashboardCreateRoute = DashboardCreateRouteImport.update({
   path: '/create',
   getParentRoute: () => DashboardRouteRoute,
 } as any)
+const DashboardAdminRouteRoute = DashboardAdminRouteRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
 const DashboardProjectProjectIdRoute =
   DashboardProjectProjectIdRouteImport.update({
     id: '/project/$projectId',
     path: '/project/$projectId',
     getParentRoute: () => DashboardRouteRoute,
   } as any)
+const DashboardAdminStudentVerificationsRoute =
+  DashboardAdminStudentVerificationsRouteImport.update({
+    id: '/student-verifications',
+    path: '/student-verifications',
+    getParentRoute: () => DashboardAdminRouteRoute,
+  } as any)
+const DashboardAdminMetricsRoute = DashboardAdminMetricsRouteImport.update({
+  id: '/metrics',
+  path: '/metrics',
+  getParentRoute: () => DashboardAdminRouteRoute,
+} as any)
 const ApiUploadthingSplatRoute = ApiUploadthingSplatRouteImport.update({
   id: '/api/uploadthing/$',
   path: '/api/uploadthing/$',
@@ -77,6 +103,11 @@ const ApiUploadthingSplatRoute = ApiUploadthingSplatRouteImport.update({
 const ApiTrpcSplatRoute = ApiTrpcSplatRouteImport.update({
   id: '/api/trpc/$',
   path: '/api/trpc/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCronCleanupRoute = ApiCronCleanupRouteImport.update({
+  id: '/api/cron/cleanup',
+  path: '/api/cron/cleanup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
@@ -94,14 +125,19 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRouteRouteWithChildren
   '/login': typeof LoginRoute
+  '/dashboard/admin': typeof DashboardAdminRouteRouteWithChildren
   '/dashboard/create': typeof DashboardCreateRoute
   '/dashboard/generations': typeof DashboardGenerationsRoute
   '/dashboard/plans': typeof DashboardPlansRoute
   '/dashboard/projects': typeof DashboardProjectsRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
+  '/dashboard/student': typeof DashboardStudentRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/cron/cleanup': typeof ApiCronCleanupRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/api/uploadthing/$': typeof ApiUploadthingSplatRoute
+  '/dashboard/admin/metrics': typeof DashboardAdminMetricsRoute
+  '/dashboard/admin/student-verifications': typeof DashboardAdminStudentVerificationsRoute
   '/dashboard/project/$projectId': typeof DashboardProjectProjectIdRoute
   '/api/webhook/chargily/$': typeof ApiWebhookChargilySplatRoute
 }
@@ -109,14 +145,19 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRouteRouteWithChildren
   '/login': typeof LoginRoute
+  '/dashboard/admin': typeof DashboardAdminRouteRouteWithChildren
   '/dashboard/create': typeof DashboardCreateRoute
   '/dashboard/generations': typeof DashboardGenerationsRoute
   '/dashboard/plans': typeof DashboardPlansRoute
   '/dashboard/projects': typeof DashboardProjectsRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
+  '/dashboard/student': typeof DashboardStudentRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/cron/cleanup': typeof ApiCronCleanupRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/api/uploadthing/$': typeof ApiUploadthingSplatRoute
+  '/dashboard/admin/metrics': typeof DashboardAdminMetricsRoute
+  '/dashboard/admin/student-verifications': typeof DashboardAdminStudentVerificationsRoute
   '/dashboard/project/$projectId': typeof DashboardProjectProjectIdRoute
   '/api/webhook/chargily/$': typeof ApiWebhookChargilySplatRoute
 }
@@ -125,14 +166,19 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRouteRouteWithChildren
   '/login': typeof LoginRoute
+  '/dashboard/admin': typeof DashboardAdminRouteRouteWithChildren
   '/dashboard/create': typeof DashboardCreateRoute
   '/dashboard/generations': typeof DashboardGenerationsRoute
   '/dashboard/plans': typeof DashboardPlansRoute
   '/dashboard/projects': typeof DashboardProjectsRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
+  '/dashboard/student': typeof DashboardStudentRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/cron/cleanup': typeof ApiCronCleanupRoute
   '/api/trpc/$': typeof ApiTrpcSplatRoute
   '/api/uploadthing/$': typeof ApiUploadthingSplatRoute
+  '/dashboard/admin/metrics': typeof DashboardAdminMetricsRoute
+  '/dashboard/admin/student-verifications': typeof DashboardAdminStudentVerificationsRoute
   '/dashboard/project/$projectId': typeof DashboardProjectProjectIdRoute
   '/api/webhook/chargily/$': typeof ApiWebhookChargilySplatRoute
 }
@@ -142,14 +188,19 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/login'
+    | '/dashboard/admin'
     | '/dashboard/create'
     | '/dashboard/generations'
     | '/dashboard/plans'
     | '/dashboard/projects'
     | '/dashboard/settings'
+    | '/dashboard/student'
     | '/api/auth/$'
+    | '/api/cron/cleanup'
     | '/api/trpc/$'
     | '/api/uploadthing/$'
+    | '/dashboard/admin/metrics'
+    | '/dashboard/admin/student-verifications'
     | '/dashboard/project/$projectId'
     | '/api/webhook/chargily/$'
   fileRoutesByTo: FileRoutesByTo
@@ -157,14 +208,19 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/login'
+    | '/dashboard/admin'
     | '/dashboard/create'
     | '/dashboard/generations'
     | '/dashboard/plans'
     | '/dashboard/projects'
     | '/dashboard/settings'
+    | '/dashboard/student'
     | '/api/auth/$'
+    | '/api/cron/cleanup'
     | '/api/trpc/$'
     | '/api/uploadthing/$'
+    | '/dashboard/admin/metrics'
+    | '/dashboard/admin/student-verifications'
     | '/dashboard/project/$projectId'
     | '/api/webhook/chargily/$'
   id:
@@ -172,14 +228,19 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/login'
+    | '/dashboard/admin'
     | '/dashboard/create'
     | '/dashboard/generations'
     | '/dashboard/plans'
     | '/dashboard/projects'
     | '/dashboard/settings'
+    | '/dashboard/student'
     | '/api/auth/$'
+    | '/api/cron/cleanup'
     | '/api/trpc/$'
     | '/api/uploadthing/$'
+    | '/dashboard/admin/metrics'
+    | '/dashboard/admin/student-verifications'
     | '/dashboard/project/$projectId'
     | '/api/webhook/chargily/$'
   fileRoutesById: FileRoutesById
@@ -189,6 +250,7 @@ export interface RootRouteChildren {
   DashboardRouteRoute: typeof DashboardRouteRouteWithChildren
   LoginRoute: typeof LoginRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiCronCleanupRoute: typeof ApiCronCleanupRoute
   ApiTrpcSplatRoute: typeof ApiTrpcSplatRoute
   ApiUploadthingSplatRoute: typeof ApiUploadthingSplatRoute
   ApiWebhookChargilySplatRoute: typeof ApiWebhookChargilySplatRoute
@@ -216,6 +278,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/student': {
+      id: '/dashboard/student'
+      path: '/student'
+      fullPath: '/dashboard/student'
+      preLoaderRoute: typeof DashboardStudentRouteImport
+      parentRoute: typeof DashboardRouteRoute
     }
     '/dashboard/settings': {
       id: '/dashboard/settings'
@@ -252,12 +321,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardCreateRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
+    '/dashboard/admin': {
+      id: '/dashboard/admin'
+      path: '/admin'
+      fullPath: '/dashboard/admin'
+      preLoaderRoute: typeof DashboardAdminRouteRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
     '/dashboard/project/$projectId': {
       id: '/dashboard/project/$projectId'
       path: '/project/$projectId'
       fullPath: '/dashboard/project/$projectId'
       preLoaderRoute: typeof DashboardProjectProjectIdRouteImport
       parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/admin/student-verifications': {
+      id: '/dashboard/admin/student-verifications'
+      path: '/student-verifications'
+      fullPath: '/dashboard/admin/student-verifications'
+      preLoaderRoute: typeof DashboardAdminStudentVerificationsRouteImport
+      parentRoute: typeof DashboardAdminRouteRoute
+    }
+    '/dashboard/admin/metrics': {
+      id: '/dashboard/admin/metrics'
+      path: '/metrics'
+      fullPath: '/dashboard/admin/metrics'
+      preLoaderRoute: typeof DashboardAdminMetricsRouteImport
+      parentRoute: typeof DashboardAdminRouteRoute
     }
     '/api/uploadthing/$': {
       id: '/api/uploadthing/$'
@@ -271,6 +361,13 @@ declare module '@tanstack/react-router' {
       path: '/api/trpc/$'
       fullPath: '/api/trpc/$'
       preLoaderRoute: typeof ApiTrpcSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/cron/cleanup': {
+      id: '/api/cron/cleanup'
+      path: '/api/cron/cleanup'
+      fullPath: '/api/cron/cleanup'
+      preLoaderRoute: typeof ApiCronCleanupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/auth/$': {
@@ -290,21 +387,39 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface DashboardAdminRouteRouteChildren {
+  DashboardAdminMetricsRoute: typeof DashboardAdminMetricsRoute
+  DashboardAdminStudentVerificationsRoute: typeof DashboardAdminStudentVerificationsRoute
+}
+
+const DashboardAdminRouteRouteChildren: DashboardAdminRouteRouteChildren = {
+  DashboardAdminMetricsRoute: DashboardAdminMetricsRoute,
+  DashboardAdminStudentVerificationsRoute:
+    DashboardAdminStudentVerificationsRoute,
+}
+
+const DashboardAdminRouteRouteWithChildren =
+  DashboardAdminRouteRoute._addFileChildren(DashboardAdminRouteRouteChildren)
+
 interface DashboardRouteRouteChildren {
+  DashboardAdminRouteRoute: typeof DashboardAdminRouteRouteWithChildren
   DashboardCreateRoute: typeof DashboardCreateRoute
   DashboardGenerationsRoute: typeof DashboardGenerationsRoute
   DashboardPlansRoute: typeof DashboardPlansRoute
   DashboardProjectsRoute: typeof DashboardProjectsRoute
   DashboardSettingsRoute: typeof DashboardSettingsRoute
+  DashboardStudentRoute: typeof DashboardStudentRoute
   DashboardProjectProjectIdRoute: typeof DashboardProjectProjectIdRoute
 }
 
 const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
+  DashboardAdminRouteRoute: DashboardAdminRouteRouteWithChildren,
   DashboardCreateRoute: DashboardCreateRoute,
   DashboardGenerationsRoute: DashboardGenerationsRoute,
   DashboardPlansRoute: DashboardPlansRoute,
   DashboardProjectsRoute: DashboardProjectsRoute,
   DashboardSettingsRoute: DashboardSettingsRoute,
+  DashboardStudentRoute: DashboardStudentRoute,
   DashboardProjectProjectIdRoute: DashboardProjectProjectIdRoute,
 }
 
@@ -317,6 +432,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRouteRoute: DashboardRouteRouteWithChildren,
   LoginRoute: LoginRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiCronCleanupRoute: ApiCronCleanupRoute,
   ApiTrpcSplatRoute: ApiTrpcSplatRoute,
   ApiUploadthingSplatRoute: ApiUploadthingSplatRoute,
   ApiWebhookChargilySplatRoute: ApiWebhookChargilySplatRoute,

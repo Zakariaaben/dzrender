@@ -191,14 +191,14 @@ export const SourceNode = memo(({ data, id, selected }: SourceNodeProps) => {
                                         Voir
                                     </Button>
                                 </DialogTrigger>
-                                <DialogContent className="max-w-[95vw] max-h-[95vh] p-0 overflow-hidden bg-background border">
+                                <DialogContent className="!w-auto !max-w-[95vw] max-h-[95vh] p-0 overflow-hidden bg-background border">
                                     <DialogTitle className="sr-only">Image source</DialogTitle>
-                                    <div className="relative w-full h-full flex flex-col">
+                                    <div className="relative flex flex-col">
                                         {data.imageUrl && (
                                             <img
                                                 src={data.imageUrl}
                                                 alt={imageAlt}
-                                                className="w-full h-auto object-contain"
+                                                className="max-h-[calc(95vh-80px)] w-auto object-contain"
                                             />
                                         )}
                                         <div className="flex items-center justify-between p-4 border-t bg-background">

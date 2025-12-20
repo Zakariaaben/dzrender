@@ -15,10 +15,13 @@ import {
 import '@xyflow/react/dist/style.css'
 import { stratify, tree } from 'd3-hierarchy'
 import { Button } from '@/components/ui/button'
-import { Upload, Layout } from 'lucide-react'
+import { Upload, Layout, Download } from 'lucide-react'
+import { toast } from 'sonner'
+import { useZipExport } from '@/hooks/use-zip-export'
 import { SourceNode } from './nodes/source-node'
 import { GenerationNode } from './nodes/generation-node'
 import { AddSourceDialog } from './add-source-dialog'
+import { ExpirationWarning } from '@/features/projects'
 import type { SourceNodeData, GenerationNodeData } from './nodes/types'
 
 // Constants
@@ -62,6 +65,7 @@ interface Project {
     id: string
     name: string
     generations?: Generation[]
+    expiresAt?: Date | string | null
 }
 
 interface SandboxProps {
@@ -147,6 +151,7 @@ function buildNodesFromGenerations(generations: Generation[], projectId: string)
         const resultImage = gen.images?.find((img) => img.role === 'result')
         const sourceImage = gen.images?.find((img) => img.role === 'source')
         const imageUrl = resultImage?.imageUrl || sourceImage?.imageUrl || null
+        const sourceImageUrl = sourceImage?.imageUrl || null
         const promptContent = gen.prompt || null
 
         const isSource = gen.type === 'source_image'
@@ -164,6 +169,7 @@ function buildNodesFromGenerations(generations: Generation[], projectId: string)
                     status: gen.status as 'pending' | 'completed' | 'failed' | null,
                     resolution: gen.resolution,
                     aspectRatio: gen.aspectRatio,
+                    sourceImageUrl,
                 }),
             },
             position: { x: 0, y: 0 },
@@ -187,6 +193,31 @@ export function Sandbox({ project }: SandboxProps) {
     const [edges, setEdges, onEdgesChange] = useEdgesState<SandboxEdge>([])
     const [isAddSourceOpen, setIsAddSourceOpen] = useState(false)
     const { fitView } = useReactFlow()
+
+    const { exportToZip, isExporting, progress } = useZipExport({
+        zipFilename: `${project.name.replace(/[^a-zA-Z0-9]/g, '_')}.zip`,
+        onSuccess: () => toast.success('Images exportées avec succès'),
+        onError: (error) => toast.error(error.message),
+    })
+
+    const handleExportImages = useCallback(() => {
+        const images = (project.generations ?? [])
+            .flatMap((gen, genIndex) =>
+                (gen.images ?? [])
+                    .filter((img) => img.role === 'result' && img.imageUrl)
+                    .map((img, imgIndex) => ({
+                        url: img.imageUrl,
+                        filename: `${genIndex + 1}_${gen.type || 'image'}_${imgIndex + 1}.png`,
+                    })),
+            )
+
+        if (images.length === 0) {
+            toast.error('Aucune image à exporter')
+            return
+        }
+
+        exportToZip(images)
+    }, [project.generations, exportToZip])
 
     const onLayout = useCallback(() => {
         const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(
@@ -247,8 +278,18 @@ export function Sandbox({ project }: SandboxProps) {
                         <Layout className="h-4 w-4" />
                         Réorganiser
                     </Button>
-                    <div className="bg-background/80 backdrop-blur px-3 py-2 rounded-md border text-sm font-medium">
+                    <Button
+                        onClick={handleExportImages}
+                        variant="outline"
+                        className="gap-2 shadow-lg bg-background/50 backdrop-blur"
+                        disabled={isExporting || !project.generations?.length}
+                    >
+                        <Download className="h-4 w-4" />
+                        {isExporting ? `Export... ${progress}%` : 'Exporter tout'}
+                    </Button>
+                    <div className="bg-background/80 backdrop-blur px-3 py-2 rounded-md border text-sm font-medium flex items-center gap-3">
                         {project.name}
+                        <ExpirationWarning expiresAt={project.expiresAt ?? null} />
                     </div>
                 </Panel>
             </ReactFlow>

@@ -35,3 +35,8 @@ export {
     type AspectRatioConfig,
     type AspectRatiosConfig,
 } from "./aspect-ratios"
+
+export {
+    studentDiscountConfigSchema,
+    type StudentDiscountConfig,
+} from "./student-discount"

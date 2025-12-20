@@ -8,6 +8,7 @@ import {
     addCreditsAtomicQuery,
     insertGenerationMetricsQuery,
     calculateCostCents,
+    upsertDailyMetricsQuery,
 } from "@dzrender/db/queries"
 import type { GenerationTypeId, AspectRatioId, ResolutionId, AIModelId } from "@dzrender/config"
 import { getPricingSnapshotCents, getDefaultModelId } from "@dzrender/config"
@@ -208,6 +209,20 @@ export async function processGeneration(generationId: string): Promise<Processin
                 attemptNumber: attempt,
             })
 
+            await upsertDailyMetricsQuery(db, {
+                date: new Date().toISOString().split('T')[0]!,
+                modelId: aiResult.usage.modelId,
+                generationCount: 1,
+                successCount: 1,
+                failedCount: 0,
+                totalInputTokens: aiResult.usage.inputTokens,
+                totalOutputTokens: aiResult.usage.outputTokens,
+                totalCostCents: costCents,
+                totalProcessingTimeMs: aiDuration,
+                totalImageSizeBytes: imageSizeBytes,
+                totalCreditsSpent: generation.cost,
+            })
+
             log(generationId, "Metrics recorded", {
                 attempt,
                 costCents,
@@ -278,6 +293,20 @@ export async function processGeneration(generationId: string): Promise<Processin
 
     await updateGenerationStatusQuery(db, { id: generationId, status: "failed" })
     await refundCredits(generation.userId, generationId, generation.cost)
+
+    await upsertDailyMetricsQuery(db, {
+        date: new Date().toISOString().split('T')[0]!,
+        modelId: generation.modelId ?? getDefaultModelId(),
+        generationCount: 1,
+        successCount: 0,
+        failedCount: 1,
+        totalInputTokens: 0,
+        totalOutputTokens: 0,
+        totalCostCents: 0,
+        totalProcessingTimeMs: totalDuration,
+        totalImageSizeBytes: 0,
+        totalCreditsSpent: 0,
+    })
 
     return {
         success: false,

@@ -94,3 +94,13 @@ export {
     type ResolutionCapabilities,
     type CreditPricing,
 } from "./model-config"
+
+// Student Discount
+export {
+    STUDENT_DISCOUNT_CONFIG,
+    getStudentDiscountConfig,
+    isStudentDiscountEnabled,
+    getStudentDiscountPercent,
+    getStudentValidityDays,
+    calculateStudentPrice,
+} from "./student-discount"

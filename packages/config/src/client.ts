@@ -234,3 +234,16 @@ export function calculateGenerationCost(resolution: ResolutionId, promptLength: 
     const promptCost = calculatePromptCost(promptLength)
     return BASE_GENERATION_COST + resolutionCost + promptCost
 }
+
+// ============================================================================
+// Student Discount (all data is safe for client)
+// ============================================================================
+
+export {
+    STUDENT_DISCOUNT_CONFIG,
+    getStudentDiscountConfig,
+    isStudentDiscountEnabled,
+    getStudentDiscountPercent,
+    getStudentValidityDays,
+    calculateStudentPrice,
+} from "./data/student-discount"

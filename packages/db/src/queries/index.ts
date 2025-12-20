@@ -4,6 +4,9 @@ export {
     createProjectQuery,
     updateProjectQuery,
     deleteProjectQuery,
+    getExpiredProjectsWithImagesQuery,
+    getExpiredOrphanGenerationsQuery,
+    deleteProjectByIdQuery,
 } from "./projects"
 
 export {
@@ -30,3 +33,21 @@ export {
     deductCreditsAtomicQuery,
     addCreditsAtomicQuery,
 } from "./users"
+
+export {
+    upsertDailyMetricsQuery,
+    getDailyMetricsQuery,
+    getMetricsSummaryQuery,
+    getMetricsTableQuery,
+    getMetricsByModelQuery,
+} from "./metrics"
+
+export {
+    getLatestStudentVerificationByUserQuery,
+    getStudentVerificationByIdQuery,
+    getPendingStudentVerificationsQuery,
+    getAllStudentVerificationsQuery,
+    insertStudentVerificationQuery,
+    approveStudentVerificationQuery,
+    rejectStudentVerificationQuery,
+} from "./students"

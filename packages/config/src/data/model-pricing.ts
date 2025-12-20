@@ -40,7 +40,7 @@ export const MODEL_PRICING: Record<AIModelId, ModelPricing> = {
         notes: "No free tier. 4K uses ~2000 tokens/image",
     },
     [AI_MODEL_IDS.GEMINI_2_5_FLASH_IMAGE_PREVIEW]: {
-        inputPer1M: 0.50,
+        inputPer1M: 0.30,
         outputPer1M: 30.00,
         notes: "Free tier available with rate limits",
     },

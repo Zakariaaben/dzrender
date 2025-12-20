@@ -1,13 +1,28 @@
-import type { FC } from 'react';
+import { type FC } from 'react';
 import { Check } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { getEnabledPacks, getPackSavings, type PackId } from "@dzrender/config/client";
+import { getEnabledPacks, getPackSavings, getStudentDiscountConfig, isStudentDiscountEnabled, type PackId } from "@dzrender/config/client";
 import { ChargilyLogo } from '@/components/chargily-logo';
+import { cn } from "@/lib/utils";
+import { authClient } from "@/lib/auth-client";
+import { useNavigate } from "@tanstack/react-router";
 
 export const Pricing: FC = () => {
     const packsArray = getEnabledPacks();
+    const studentConfig = getStudentDiscountConfig();
+    const isStudentEnabled = isStudentDiscountEnabled();
+    const { data: session } = authClient.useSession();
+    const navigate = useNavigate();
+
+    const handleStudentClick = () => {
+        if (session) {
+            navigate({ to: "/dashboard/student" });
+        } else {
+            navigate({ to: "/login", search: { redirect: "/dashboard/student" } });
+        }
+    };
 
     return (
         <section id="pricing" className="py-32 px-6 bg-background border-t">
@@ -26,13 +41,23 @@ export const Pricing: FC = () => {
                         const savings = getPackSavings(pack.id as PackId);
                         const description = pack.id === 'professionnel' ? 'Pour les créateurs exigeants.' : 'Pour commencer à explorer.';
                         return (
-                            <Card key={pack.id} className="relative">
+                            <Card key={pack.id} className="relative overflow-hidden">
+                                {isStudentEnabled && (
+                                    <div className="absolute top-0 left-0">
+                                        <Badge
+                                            className="rounded-tl-lg rounded-br-lg rounded-tr-none rounded-bl-none px-3 py-1 font-medium bg-blue-600 hover:bg-blue-700 text-white border-none"
+                                        >
+                                            {studentConfig.badgeText}
+                                        </Badge>
+                                    </div>
+                                )}
+
                                 {pack.tag && (
                                     <Badge className="absolute top-4 right-4">
                                         {pack.tag}
                                     </Badge>
                                 )}
-                                <CardHeader>
+                                <CardHeader className={cn(isStudentEnabled && "pt-12")}>
                                     <CardTitle>
                                         {pack.name}
                                     </CardTitle>
@@ -77,6 +102,17 @@ export const Pricing: FC = () => {
                         );
                     })}
                 </div>
+
+                {isStudentEnabled && (
+                    <div className="mt-8 text-center">
+                        <button
+                            onClick={handleStudentClick}
+                            className="text-sm text-muted-foreground hover:text-primary transition-colors underline underline-offset-4 decoration-muted-foreground/30 hover:decoration-primary/50"
+                        >
+                            {studentConfig.linkText}
+                        </button>
+                    </div>
+                )}
 
                 <div className="mt-12 flex items-center justify-center gap-3 text-muted-foreground">
                     <ChargilyLogo />

@@ -16,4 +16,5 @@ export interface GenerationNodeData extends BaseNodeData {
     status: SandboxGenerationStatus | null;
     resolution: string | null;
     aspectRatio: string | null;
+    sourceImageUrl: string | null;
 }

@@ -1,0 +1,156 @@
+import { UploadButton } from "@/utils/uploadthing"
+import { cn } from "@/lib/utils"
+import { Label } from "@/components/ui/label"
+import { Loader2, Upload, X, FileText } from "lucide-react"
+import { Button } from "@/components/ui/button"
+
+interface DocumentUploaderProps {
+    label: string
+    previewUrl: string | null
+    onPreviewChange: (preview: string | null) => void
+    onUploadStart?: () => void
+    onUploadSuccess: (url: string) => void
+    onUploadError: (message: string) => void
+    error?: string
+}
+
+export function DocumentUploader({
+    label,
+    previewUrl,
+    onPreviewChange,
+    onUploadStart,
+    onUploadSuccess,
+    onUploadError,
+    error,
+}: DocumentUploaderProps) {
+    const handleClearFile = () => {
+        onPreviewChange(null)
+    }
+
+    const isPdf = previewUrl?.toLowerCase().endsWith('.pdf')
+
+    return (
+        <div className="space-y-3">
+            <Label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                {label}
+            </Label>
+            <div className="relative">
+                <UploadButton
+                    endpoint="studentDocument"
+                    config={{ mode: "auto" }}
+                    onUploadBegin={() => {
+                        onUploadStart?.()
+                    }}
+                    onClientUploadComplete={(res) => {
+                        const fileData = res?.[0]
+                        if (!fileData?.url) {
+                            onPreviewChange(null)
+                            onUploadError("Échec de l'upload du document")
+                            return
+                        }
+
+                        onUploadSuccess(fileData.url)
+                        onPreviewChange(fileData.url)
+                    }}
+                    onUploadError={(err) => {
+                        onPreviewChange(null)
+                        onUploadError(err.message ?? "Échec de l'upload du document")
+                    }}
+                    onUploadAborted={() => {
+                        onPreviewChange(null)
+                        onUploadError("Upload interrompu")
+                    }}
+                    appearance={{
+                        container: "w-full",
+                        button: "w-full h-full !p-0 !border-0 !bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0",
+                        allowedContent: "hidden",
+                    }}
+                    content={{
+                        button: ({ ready, isUploading, uploadProgress }) => {
+                            if (!ready) return <div className="h-24 w-full animate-pulse rounded-lg bg-muted" />
+
+                            return (
+                                <div className={cn(
+                                    "group relative flex flex-col items-center justify-center w-full min-h-24 rounded-lg border-2 border-dashed transition-all duration-300 ease-in-out",
+                                    previewUrl
+                                        ? "border-border bg-background/50"
+                                        : "border-muted-foreground/20 hover:border-primary/50 hover:bg-muted/30 cursor-pointer",
+                                    isUploading && "opacity-90 cursor-wait",
+                                    error && "border-destructive/50 bg-destructive/5"
+                                )}>
+                                    {previewUrl ? (
+                                        <div className="relative w-full h-full flex items-center justify-center p-4">
+                                            <div className="flex items-center gap-3 w-full max-w-sm p-3 bg-background rounded-lg border shadow-sm">
+                                                <div className="h-10 w-10 shrink-0 rounded-lg bg-primary/10 flex items-center justify-center">
+                                                    {isPdf ? (
+                                                        <FileText className="h-5 w-5 text-primary" />
+                                                    ) : (
+                                                        <img 
+                                                            src={previewUrl} 
+                                                            alt="Preview" 
+                                                            className="h-full w-full object-cover rounded-lg"
+                                                        />
+                                                    )}
+                                                </div>
+                                                <div className="flex-1 min-w-0">
+                                                    <p className="text-sm font-medium truncate">Document téléchargé</p>
+                                                    <p className="text-xs text-muted-foreground truncate">Prêt à être envoyé</p>
+                                                </div>
+                                                
+                                                {!isUploading && (
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="h-8 w-8 text-muted-foreground hover:text-destructive transition-colors"
+                                                        onClick={(e) => {
+                                                            e.preventDefault()
+                                                            e.stopPropagation()
+                                                            handleClearFile()
+                                                        }}
+                                                    >
+                                                        <X className="h-4 w-4" />
+                                                    </Button>
+                                                )}
+                                            </div>
+
+                                            {isUploading && (
+                                                <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-background/80 backdrop-blur-sm rounded-lg">
+                                                    <Loader2 className="h-8 w-8 animate-spin text-primary mb-2" />
+                                                    <span className="text-xs font-medium text-muted-foreground">
+                                                        {Math.round(uploadProgress)}%
+                                                    </span>
+                                                </div>
+                                            )}
+                                        </div>
+                                    ) : (
+                                        <div className="flex flex-col items-center gap-2 p-4 text-center">
+                                            <div className="relative flex h-10 w-10 items-center justify-center rounded-full bg-muted transition-colors group-hover:bg-background shadow-sm ring-1 ring-border">
+                                                {isUploading ? (
+                                                    <Loader2 className="h-5 w-5 text-primary animate-spin" />
+                                                ) : (
+                                                    <Upload className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
+                                                )}
+                                            </div>
+                                            <div className="space-y-0.5">
+                                                <p className="text-sm font-medium text-foreground/80 group-hover:text-foreground transition-colors">
+                                                    {isUploading ? "Téléversement..." : "Cliquez pour sélectionner"}
+                                                </p>
+                                                <p className="text-xs text-muted-foreground/80">
+                                                    JPG, PNG, PDF (Max 4MB)
+                                                </p>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            )
+                        },
+                    }}
+                />
+                {error && (
+                    <p className="text-destructive text-xs mt-1.5">{error}</p>
+                )}
+            </div>
+        </div>
+    )
+}

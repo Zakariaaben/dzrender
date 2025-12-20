@@ -1,5 +1,4 @@
 import {
-    Settings,
     User2,
     ChevronUp,
     LayoutDashboard,
@@ -7,7 +6,9 @@ import {
     Image as ImageIcon,
     LogOut,
     Hexagon,
-    Sparkles
+    Sparkles,
+    BarChart3,
+    GraduationCap
 } from "lucide-react"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { authClient } from "@/lib/auth-client"
@@ -60,11 +61,28 @@ const items = [
 
 ] as const
 
+const adminItems = [
+    {
+        title: "Metrics",
+        url: "/dashboard/admin/metrics",
+        icon: BarChart3,
+    },
+    {
+        title: "Étudiants",
+        url: "/dashboard/admin/student-verifications",
+        icon: GraduationCap,
+    },
+] as const
+
 export function AppSidebar() {
     const trpc = useTRPC()
     const session = Route.useRouteContext().session
+    const isAdmin = session?.user?.role === "admin"
     const { data: creditsData, isLoading: isCreditsLoading } = useQuery(trpc.credits.getRemaining.queryOptions())
+    const { data: studentStatus } = useQuery(trpc.students.getMyVerificationStatus.queryOptions())
     const navigate = useNavigate()
+
+    const isStudent = studentStatus?.isStudent && studentStatus?.studentExpiresAt && new Date(studentStatus.studentExpiresAt) > new Date()
 
     return (
         <Sidebar collapsible="icon">
@@ -104,6 +122,26 @@ export function AppSidebar() {
                     </SidebarGroupContent>
                 </SidebarGroup>
 
+                {isAdmin && (
+                    <SidebarGroup>
+                        <SidebarGroupLabel>Admin</SidebarGroupLabel>
+                        <SidebarGroupContent>
+                            <SidebarMenu>
+                                {adminItems.map((item) => (
+                                    <SidebarMenuItem key={item.title}>
+                                        <SidebarMenuButton asChild tooltip={item.title} className="h-auto py-3 font-semibold">
+                                            <Link to={item.url} activeProps={{ className: "bg-sidebar-accent text-sidebar-accent-foreground" }}>
+                                                <item.icon />
+                                                <span>{item.title}</span>
+                                            </Link>
+                                        </SidebarMenuButton>
+                                    </SidebarMenuItem>
+                                ))}
+                            </SidebarMenu>
+                        </SidebarGroupContent>
+                    </SidebarGroup>
+                )}
+
                 <SidebarSeparator />
 
 
@@ -114,7 +152,15 @@ export function AppSidebar() {
                         <div className="flex flex-col gap-3 rounded-lg border bg-card p-4 shadow-sm">
                             <div className="flex items-center justify-between">
                                 <div className="flex flex-col gap-1">
-                                    <span className="text-xs font-medium text-muted-foreground">Solde actuel</span>
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-xs font-medium text-muted-foreground">Solde actuel</span>
+                                        {isStudent && (
+                                            <div className="flex items-center gap-1 rounded-full bg-blue-500/10 px-1.5 py-0.5 text-[10px] font-medium text-blue-500">
+                                                <GraduationCap className="h-3 w-3" />
+                                                Étudiant
+                                            </div>
+                                        )}
+                                    </div>
                                     {isCreditsLoading ? (
                                         <Skeleton className="h-6 w-16" />
                                     ) : (

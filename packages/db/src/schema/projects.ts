@@ -11,6 +11,7 @@ export const project = pgTable("project", {
     name: text("name").notNull(),
     description: text("description"),
     globalPrompt: text("global_prompt"),
+    expiresAt: timestamp("expires_at"), // null = never expires (for premium users)
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

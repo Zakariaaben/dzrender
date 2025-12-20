@@ -8,6 +8,7 @@ import {
 } from "@dzrender/db/queries"
 import { createProjectInputSchema, updateProjectInputSchema, getProjectInputSchema, deleteProjectInputSchema } from "@dzrender/schemas"
 import { protectedProcedure, router } from ".."
+import { deleteUploadThingFiles } from "../services/uploadthing"
 
 export const projectsRouter = router({
     getAll: protectedProcedure.query(async ({ ctx }) => {
@@ -35,6 +36,19 @@ export const projectsRouter = router({
     delete: protectedProcedure
         .input(deleteProjectInputSchema)
         .mutation(async ({ ctx, input }) => {
+            const project = await getProjectByIdQuery(db, { ...input, userId: ctx.session.user.id })
+            
+            if (project) {
+                const imageUrls = project.generations
+                    .flatMap(gen => gen.images)
+                    .map(img => img.imageUrl)
+                    .filter((url): url is string => Boolean(url))
+                
+                if (imageUrls.length > 0) {
+                    await deleteUploadThingFiles(imageUrls)
+                }
+            }
+            
             await deleteProjectQuery(db, { ...input, userId: ctx.session.user.id })
             return { success: true }
         }),

@@ -18,6 +18,8 @@ const serverEnvSchema = z.object({
     
     GOOGLE_GENERATIVE_AI_API_KEY: z.string().optional(),
     UPLOADTHING_TOKEN: z.string().optional(),
+    
+    CRON_SECRET: z.string().optional(),
 }).refine(
     (data) => {
         if (data.CHARGILY_MODE === "live") {

@@ -1,6 +1,7 @@
 import { memo, useMemo, useState } from 'react'
 import { Handle, Position, type Node, type NodeProps } from '@xyflow/react'
-import { Wand2, Loader2, AlertCircle, ImageOff, Expand, GitBranch, Download, Trash2 } from 'lucide-react'
+import { Wand2, Loader2, AlertCircle, ImageOff, Expand, GitBranch, Download, Trash2, ArrowLeftRight } from 'lucide-react'
+import { BeforeAfter } from '@/components/ui/before-after'
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -54,6 +55,7 @@ function truncatePrompt(text: string | null, maxLength: number): string {
 export const GenerationNode = memo(({ data, id, selected }: FlowGenerationNodeProps) => {
     const [imageError, setImageError] = useState(false)
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+    const [compareMode, setCompareMode] = useState(false)
 
     const trpc = useTRPC()
     const queryClient = useQueryClient()
@@ -201,7 +203,7 @@ export const GenerationNode = memo(({ data, id, selected }: FlowGenerationNodePr
             <Handle
                 type="target"
                 position={Position.Top}
-                className="!bg-primary !w-2.5 !h-2.5 !border-2 !border-background"
+                className="bg-primary! w-2.5! h-2.5! border-2! border-background!"
             />
 
             {/* Header */}
@@ -235,10 +237,18 @@ export const GenerationNode = memo(({ data, id, selected }: FlowGenerationNodePr
                                         Voir
                                     </Button>
                                 </DialogTrigger>
-                                <DialogContent className="!w-auto !max-w-[95vw] max-h-[95vh] p-0 overflow-hidden bg-background border">
+                                <DialogContent className="w-auto! max-w-[95vw]! max-h-[95vh] p-0 overflow-hidden bg-background border">
                                     <DialogTitle className="sr-only">{displayType}</DialogTitle>
                                     <div className="relative flex flex-col">
-                                        {data.imageUrl && (
+                                        {compareMode && data.sourceImageUrl && data.imageUrl ? (
+                                            <BeforeAfter
+                                                beforeImage={data.sourceImageUrl}
+                                                afterImage={data.imageUrl}
+                                                beforeLabel="Source"
+                                                afterLabel="Résultat"
+                                                className="max-h-[calc(95vh-80px)]"
+                                            />
+                                        ) : data.imageUrl && (
                                             <img
                                                 src={data.imageUrl}
                                                 alt={displayType}
@@ -251,6 +261,17 @@ export const GenerationNode = memo(({ data, id, selected }: FlowGenerationNodePr
                                                 <Badge variant="secondary">{data.aspectRatio}</Badge>
                                             </div>
                                             <div className="flex gap-2">
+                                                {data.sourceImageUrl && (
+                                                    <Button
+                                                        size="sm"
+                                                        variant={compareMode ? "default" : "secondary"}
+                                                        onClick={() => setCompareMode(!compareMode)}
+                                                        className="gap-1.5"
+                                                    >
+                                                        <ArrowLeftRight className="h-3.5 w-3.5" />
+                                                        {compareMode ? 'Image seule' : 'Comparer'}
+                                                    </Button>
+                                                )}
                                                 <Button size="sm" variant="secondary" onClick={handleDownload} className="gap-1.5">
                                                     <Download className="h-3.5 w-3.5" />
                                                     Télécharger
@@ -285,6 +306,46 @@ export const GenerationNode = memo(({ data, id, selected }: FlowGenerationNodePr
                             />
                         </div>
                     )}
+
+                    {status === 'failed' && (
+                        <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                            <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+                                <AlertDialogTrigger asChild>
+                                    <Button size="sm" variant="destructive" className="h-8 gap-1.5">
+                                        <Trash2 className="h-3.5 w-3.5" />
+                                        Supprimer
+                                    </Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                        <AlertDialogTitle>Supprimer la génération ?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            Cette action est irréversible. La génération échouée sera définitivement supprimée.
+                                        </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                        <AlertDialogCancel disabled={deleteGeneration.isPending}>
+                                            Annuler
+                                        </AlertDialogCancel>
+                                        <AlertDialogAction
+                                            onClick={handleDelete}
+                                            disabled={deleteGeneration.isPending}
+                                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                        >
+                                            {deleteGeneration.isPending ? (
+                                                <>
+                                                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                                                    Suppression...
+                                                </>
+                                            ) : (
+                                                'Supprimer'
+                                            )}
+                                        </AlertDialogAction>
+                                    </AlertDialogFooter>
+                                </AlertDialogContent>
+                            </AlertDialog>
+                        </div>
+                    )}
                 </div>
             </CardContent>
 
@@ -317,7 +378,7 @@ export const GenerationNode = memo(({ data, id, selected }: FlowGenerationNodePr
             <Handle
                 type="source"
                 position={Position.Bottom}
-                className="!bg-primary !w-2.5 !h-2.5 !border-2 !border-background"
+                className="bg-primary! w-2.5! h-2.5! border-2! border-background!"
             />
         </Card>
     )

@@ -44,6 +44,33 @@ export const uploadRouter = {
     .onUploadComplete(async ({ metadata }) => {
       return { uploadedBy: metadata.userId };
     }),
+
+  studentDocument: f({
+    "image/png": {
+      maxFileSize: "2MB",
+      maxFileCount: 1,
+    },
+    "image/jpeg": {
+      maxFileSize: "2MB",
+      maxFileCount: 1,
+    },
+    "application/pdf": {
+      maxFileSize: "2MB",
+      maxFileCount: 1,
+    },
+  })
+    .middleware(async ({ req }) => {
+      const user = await authenticateUser(req);
+
+      if (!user) {
+        throw new UploadThingError("Unauthorized");
+      }
+
+      return { userId: user.id };
+    })
+    .onUploadComplete(async ({ metadata }) => {
+      return { uploadedBy: metadata.userId };
+    }),
 } satisfies FileRouter;
 
 export type UploadRouter = typeof uploadRouter;

@@ -29,6 +29,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { inferRouterOutputs } from "@trpc/server";
 import type { AppRouter } from "@dzrender/api/routers/index";
+import { ExpirationWarning } from "./expiration-warning";
 
 
 
@@ -109,6 +110,9 @@ export function ProjectCard({ project }: ProjectCardProps) {
                     <p className="line-clamp-2 text-sm text-muted-foreground">
                         {project.description || "Aucune description"}
                     </p>
+                    <div className="mt-3">
+                        <ExpirationWarning expiresAt={project.expiresAt} />
+                    </div>
                 </CardContent>
             </Card>
 

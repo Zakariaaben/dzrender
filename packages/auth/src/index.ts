@@ -1,9 +1,10 @@
 import { reactStartCookies } from 'better-auth/react-start';
-import { betterAuth, type BetterAuthOptions } from "better-auth";
+import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { admin } from "better-auth/plugins";
 import { db } from "@dzrender/db";
 import * as schema from "@dzrender/db/schema/auth";
+import { ac, admin as adminRole, user } from "./roles";
 
 function getRequiredEnv(name: string): string {
 	const value = process.env[name];
@@ -13,7 +14,7 @@ function getRequiredEnv(name: string): string {
 	return value;
 }
 
-export const auth = betterAuth<BetterAuthOptions>({
+export const auth = betterAuth({
 	database: drizzleAdapter(db, {
 		provider: "pg",
 		schema: schema,
@@ -29,8 +30,25 @@ export const auth = betterAuth<BetterAuthOptions>({
 			clientSecret: getRequiredEnv("GOOGLE_CLIENT_SECRET"),
 		}
 	},
+	user: {
+		additionalFields: {
+			role: {
+				type: ["user", "admin"],
+				defaultValue: "user"
+			}
+		}
+	},
 	plugins: [
 		reactStartCookies(),
-		admin()
+		admin({
+			ac: ac,
+
+			roles: {
+				adminRole,
+				user
+			}
+		})
 	]
 });
+
+
