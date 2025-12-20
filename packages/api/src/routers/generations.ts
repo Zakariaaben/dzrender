@@ -178,25 +178,34 @@ export const generationsRouter = router({
                 return { generation, remainingCredits: deductResult.newCredits }
             })
 
-            log("Generation created, starting processing", {
+            log("Generation created, starting async processing", {
                 generationId: result.generation.id,
             })
 
-            const processingResult = await processGeneration(result.generation.id)
+            const processingPromise = processGeneration(result.generation.id)
+                .then((processingResult) => {
+                    log("Async processing complete", {
+                        generationId: result.generation.id,
+                        success: processingResult.success,
+                        resultUrl: processingResult.resultImageUrl,
+                    })
+                })
+                .catch((error) => {
+                    log("Async processing failed", {
+                        generationId: result.generation.id,
+                        error: error instanceof Error ? error.message : String(error),
+                    })
+                })
 
-            log("Processing complete", {
-                generationId: result.generation.id,
-                success: processingResult.success,
-                resultUrl: processingResult.resultImageUrl,
-            })
+            if (ctx.waitUntil) {
+                ctx.waitUntil(processingPromise)
+            }
 
             return {
-                success: processingResult.success,
+                success: true,
                 generationId: result.generation.id,
                 cost,
                 remainingCredits: result.remainingCredits,
-                resultImageUrl: processingResult.resultImageUrl,
-                error: processingResult.error,
             }
         }),
 

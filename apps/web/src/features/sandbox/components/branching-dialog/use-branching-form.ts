@@ -1,12 +1,13 @@
 import { useState, useMemo, useCallback } from "react";
 import {
-    calculateGenerationCost,
+    calculateGenerationCredits,
+    getDefaultModelId,
     getPresetOptions,
     type GenerationTypeId,
     type ResolutionId,
     type AspectRatioId,
     type PresetCategoryId,
-    type PresetsInput,
+    type AIModelId,
 } from "@dzrender/config/client";
 import type { ParentNodeData, PresetState, ImageInput } from "./types";
 
@@ -22,6 +23,7 @@ export function useBranchingForm({ parentNode }: UseBranchingFormProps) {
 
     // Form state
     const [type, setType] = useState<GenerationTypeId>(initialType);
+    const [modelId, setModelId] = useState<AIModelId>(getDefaultModelId());
     const [resolution, setResolution] = useState<ResolutionId>(
         parentNode.resolution || "2K"
     );
@@ -34,8 +36,8 @@ export function useBranchingForm({ parentNode }: UseBranchingFormProps) {
 
     // Calculate cost
     const cost = useMemo(() => {
-        return calculateGenerationCost(resolution, prompt.length);
-    }, [resolution, prompt.length]);
+        return calculateGenerationCredits(modelId, resolution, prompt.length);
+    }, [modelId, resolution, prompt.length]);
 
     // Preset handlers
     const togglePreset = useCallback((category: PresetCategoryId, enabled: boolean) => {
@@ -69,27 +71,29 @@ export function useBranchingForm({ parentNode }: UseBranchingFormProps) {
             images.push({ imageUrl: additionalImageUrl, role: "additional" });
         }
 
-        // Build active presets as Record<PresetCategoryId, string>
-        const activePresets: PresetsInput = {};
+        // Build active presets
+        const activePresets: Record<string, string> = {};
         for (const [category, preset] of Object.entries(presets)) {
             if (preset?.enabled && preset?.value) {
-                activePresets[category as PresetCategoryId] = preset.value;
+                activePresets[category] = preset.value;
             }
         }
 
         return {
             type,
+            modelId,
             resolution,
             aspectRatio,
             images,
             presets: Object.keys(activePresets).length > 0 ? activePresets : undefined,
             prompt: prompt || undefined,
         };
-    }, [type, resolution, aspectRatio, presets, prompt, parentNode.imageUrl, additionalImageUrl]);
+    }, [type, modelId, resolution, aspectRatio, presets, prompt, parentNode.imageUrl, additionalImageUrl]);
 
     return {
         // State
         type,
+        modelId,
         resolution,
         aspectRatio,
         presets,
@@ -99,6 +103,7 @@ export function useBranchingForm({ parentNode }: UseBranchingFormProps) {
 
         // Setters
         setType,
+        setModelId,
         setResolution,
         setAspectRatio,
         setPrompt,

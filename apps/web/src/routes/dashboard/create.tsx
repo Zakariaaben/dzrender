@@ -9,6 +9,7 @@ import {
   GenerationTypeSelector,
   AspectRatioSelector,
   ResolutionSelector,
+  ModelSelector,
   ImageUploader,
   PromptInput,
   PreviewPanel
@@ -31,7 +32,7 @@ import {
   CommandList,
 } from "@/components/ui/command"
 import { cn } from "@/lib/utils"
-import { calculateGenerationCost } from "@dzrender/config/client"
+import { calculateGenerationCredits, getDefaultModelId } from "@dzrender/config/client"
 import { createGenerationInputSchema } from "@dzrender/schemas"
 import { z } from "zod"
 
@@ -69,6 +70,7 @@ function RouteComponent() {
       type: "plan_2d_to_3d",
       resolution: "2K",
       aspectRatio: "landscape",
+      modelId: getDefaultModelId(),
       projectId: undefined,
       parentId: undefined,
       images: [],
@@ -91,6 +93,7 @@ function RouteComponent() {
           type: value.type,
           resolution: value.resolution,
           aspectRatio: value.aspectRatio,
+          modelId: value.modelId,
           images: value.images,
           prompt: value.prompt || undefined,
           projectId: value.projectId || undefined,
@@ -198,15 +201,40 @@ function RouteComponent() {
             }}
           </form.Field>
 
-          {/* Resolution */}
-          <form.Field name="resolution">
-            {(field) => (
-              <ResolutionSelector
-                value={field.state.value}
-                onChange={field.handleChange}
-              />
-            )}
-          </form.Field>
+          <form.Subscribe
+            selector={(state) => ({
+              modelId: state.values.modelId,
+              resolution: state.values.resolution,
+            })}
+          >
+            {({ modelId, resolution }) => {
+              const safeModelId = modelId ?? getDefaultModelId()
+              return (
+                <>
+                  <form.Field name="modelId">
+                    {(field) => (
+                      <ModelSelector
+                        value={field.state.value ?? getDefaultModelId()}
+                        onChange={field.handleChange}
+                        currentResolution={resolution}
+                        onResolutionChange={(res) => form.setFieldValue("resolution", res)}
+                      />
+                    )}
+                  </form.Field>
+
+                  <form.Field name="resolution">
+                    {(field) => (
+                      <ResolutionSelector
+                        value={field.state.value}
+                        onChange={field.handleChange}
+                        currentModelId={safeModelId}
+                      />
+                    )}
+                  </form.Field>
+                </>
+              )
+            }}
+          </form.Subscribe>
 
           {/* Aspect Ratio */}
           <form.Field name="aspectRatio">
@@ -240,12 +268,14 @@ function RouteComponent() {
               selector={(state) => ({
                 canSubmit: state.canSubmit,
                 resolution: state.values.resolution,
+                modelId: state.values.modelId,
                 prompt: state.values.prompt,
                 hasImage: state.values.images.length > 0 && !!state.values.images[0]?.imageUrl
               })}
             >
-              {({ canSubmit, resolution, prompt, hasImage }) => {
-                const cost = calculateGenerationCost(resolution, prompt?.length ?? 0)
+              {({ canSubmit, resolution, modelId, prompt, hasImage }) => {
+                const safeModelId = modelId ?? getDefaultModelId()
+                const cost = calculateGenerationCredits(safeModelId, resolution, prompt?.length ?? 0)
                 return (
                   <Button
                     type="submit"

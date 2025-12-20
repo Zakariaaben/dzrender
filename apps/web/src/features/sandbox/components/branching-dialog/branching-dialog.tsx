@@ -112,17 +112,19 @@ export function BranchingDialog({ parentNode, projectId, trigger }: Omit<Branchi
     const styleTabContent = useMemo(() => (
         <StyleTabContent
             type={form.type}
+            modelId={form.modelId}
             resolution={form.resolution}
             aspectRatio={form.aspectRatio}
             presets={form.presets}
             onTypeChange={form.setType}
+            onModelChange={form.setModelId}
             onResolutionChange={form.setResolution}
             onAspectRatioChange={form.setAspectRatio}
             onPresetToggle={form.togglePreset}
             onPresetValueChange={form.setPresetValue}
         />
-    ), [form.type, form.resolution, form.aspectRatio, form.presets,
-    form.setType, form.setResolution, form.setAspectRatio,
+    ), [form.type, form.modelId, form.resolution, form.aspectRatio, form.presets,
+    form.setType, form.setModelId, form.setResolution, form.setAspectRatio,
     form.togglePreset, form.setPresetValue]);
 
     const sourceTabContent = useMemo(() => (
@@ -161,14 +163,14 @@ export function BranchingDialog({ parentNode, projectId, trigger }: Omit<Branchi
                     </Button>
                 )}
             </DialogTrigger>
-            <DialogContent className="max-w-2xl h-[70vh] flex flex-col p-0">
+            <DialogContent className="max-w-3xl min-w-[50vw] h-[70vh] flex flex-col p-0">
                 <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as TabId)} className="flex flex-col flex-1 min-h-0">
                     {/* Header avec tabs - fixé en haut */}
                     <div className="shrink-0 border-b">
                         <TabsList className="w-full justify-start rounded-none border-b-0 bg-transparent p-4 h-auto">
                             {TABS_CONFIG.map((tab) => (
-                                <TabsTrigger 
-                                    key={tab.id} 
+                                <TabsTrigger
+                                    key={tab.id}
                                     value={tab.id}
                                     className="data-[state=active]:bg-muted"
                                 >

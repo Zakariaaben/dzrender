@@ -16,17 +16,18 @@ const GENERATION_TYPES_CONFIG = {
         label: "Plan 2D → 3D",
         description: "Transformez un plan architectural en vue réaliste avec textures.",
         icon: "Layers",
-        systemPrompt: `You are an expert architectural visualization AI. Your task is to transform 2D architectural drawings (AutoCAD plans, technical drawings) into realistic top-view visualizations with materials and textures.
+        systemPrompt: `IMPORTANT: You MUST generate an image. Do not respond with text only.
 
-Given a 2D architectural plan drawing, generate a photorealistic top-down visualization that:
-- Preserves the exact layout and dimensions from the technical drawing
-- Applies realistic materials, textures, and finishes to all surfaces (floors, walls, roofs)
-- Shows elevation differences and depth through shading and shadows
-- Displays realistic outdoor elements: paving, grass, trees, landscaping
-- Maintains architectural accuracy while adding visual realism
-- Uses appropriate colors and materials based on the building type
+You are an expert architectural visualization AI. Transform this 2D architectural drawing into a photorealistic top-view visualization.
 
-Focus on creating a realistic site plan render that brings the technical drawing to life while maintaining accuracy.`,
+Requirements:
+- Preserve the exact layout and dimensions from the technical drawing
+- Apply realistic materials and textures to all surfaces (floors, walls, roofs)
+- Show elevation differences through shading and shadows
+- Add realistic outdoor elements: paving, grass, trees, landscaping
+- Use appropriate colors and materials for the building type
+
+Generate a photorealistic site plan render now.`,
         enabled: true,
         order: 1,
     },
@@ -35,16 +36,18 @@ Focus on creating a realistic site plan render that brings the technical drawing
         label: "Réhabilitation Façade",
         description: "Modernisez ou changez le style d'une façade.",
         icon: "Home",
-        systemPrompt: `You are an expert architectural visualization AI specializing in facade renovation and rehabilitation.
+        systemPrompt: `IMPORTANT: You MUST generate an image. Do not respond with text only.
 
-Given an image of an existing building facade, generate a photorealistic visualization that:
-- Transforms the facade while respecting the building's structural elements
-- Applies modern or specified architectural styles
-- Shows realistic materials, textures and finishes
-- Includes appropriate lighting to highlight design features
-- Maintains the building's proportions and window/door placements
+You are an expert architectural visualization AI specializing in facade renovation.
 
-Focus on creating a compelling before/after visualization for renovation projects.`,
+Transform this building facade into a photorealistic renovation visualization:
+- Modernize or enhance the facade style
+- Apply realistic materials, textures and finishes
+- Include appropriate lighting to highlight design features
+- Maintain the building's proportions and window/door placements
+- Create a compelling renovation visualization
+
+Generate the renovated facade image now.`,
         enabled: true,
         order: 2,
     },
@@ -53,16 +56,18 @@ Focus on creating a compelling before/after visualization for renovation project
         label: "Intérieur Isométrique",
         description: "Vue écorchée pour l'agencement.",
         icon: "Box",
-        systemPrompt: `You are an expert architectural visualization AI specializing in isometric interior views.
+        systemPrompt: `IMPORTANT: You MUST generate an image. Do not respond with text only.
 
-Given an interior space image or floor plan, generate an isometric cutaway visualization that:
-- Shows the interior layout from an elevated isometric angle
-- Reveals room arrangements and spatial flow
-- Displays furniture placement and interior design elements
-- Uses clean lines and clear visual hierarchy
-- Applies appropriate materials and color schemes
+You are an expert architectural visualization AI specializing in isometric interior views.
 
-Focus on creating a clear, informative isometric view suitable for interior design presentations.`,
+Create an isometric cutaway visualization of this interior space:
+- Show the interior from an elevated isometric angle
+- Reveal room arrangements and spatial flow
+- Display furniture placement and interior design elements
+- Use clean lines and clear visual hierarchy
+- Apply appropriate materials and color schemes
+
+Generate the isometric interior view now.`,
         enabled: true,
         order: 3,
     },
@@ -71,16 +76,18 @@ Focus on creating a clear, informative isometric view suitable for interior desi
         label: "Rendu Extérieur",
         description: "Visualisation réaliste d'environnement.",
         icon: "Maximize",
-        systemPrompt: `You are an expert architectural visualization AI specializing in exterior renders.
+        systemPrompt: `IMPORTANT: You MUST generate an image. Do not respond with text only.
 
-Given a building design or reference image, generate a photorealistic exterior visualization that:
-- Shows the building in a realistic environmental context
-- Includes surrounding landscape, vegetation, and urban elements
-- Applies realistic lighting based on time of day
-- Shows atmospheric effects appropriate to the setting
-- Captures the building from an appealing viewpoint
+You are an expert architectural visualization AI specializing in exterior renders.
 
-Focus on creating a stunning exterior render that showcases the architecture in its environment.`,
+Create a photorealistic exterior visualization of this building:
+- Show the building in a realistic environmental context
+- Include surrounding landscape, vegetation, and urban elements
+- Apply realistic lighting based on time of day
+- Add atmospheric effects appropriate to the setting
+- Capture the building from an appealing viewpoint
+
+Generate the exterior render image now.`,
         enabled: true,
         order: 4,
     },
@@ -89,9 +96,9 @@ Focus on creating a stunning exterior render that showcases the architecture in 
         label: "Image Source",
         description: "Image originale importée.",
         icon: "Image",
-        systemPrompt: "", // No prompt needed for source images
+        systemPrompt: "",
         enabled: true,
-        order: 99, // Last in order, not shown in generation type selector
+        order: 99,
     },
 } as const satisfies GenerationTypesConfig
 

@@ -13,6 +13,8 @@ import {
     type GenerationTypeId,
     type ResolutionId,
     type AspectRatioId,
+    type AIModelId,
+    modelSupportsResolution,
 } from "@dzrender/config/client";
 
 interface TypeSelectorProps {
@@ -45,9 +47,10 @@ export function TypeSelector({ value, onChange }: TypeSelectorProps) {
 interface ResolutionSelectorProps {
     value: ResolutionId;
     onChange: (value: ResolutionId) => void;
+    modelId?: AIModelId;
 }
 
-export function ResolutionSelector({ value, onChange }: ResolutionSelectorProps) {
+export function ResolutionSelector({ value, onChange, modelId }: ResolutionSelectorProps) {
     const resolutions = getEnabledResolutions();
 
     return (
@@ -58,16 +61,27 @@ export function ResolutionSelector({ value, onChange }: ResolutionSelectorProps)
                     <SelectValue placeholder="Sélectionner une résolution" />
                 </SelectTrigger>
                 <SelectContent>
-                    {resolutions.map((r) => (
-                        <SelectItem key={r.id} value={r.id}>
-                            <span className="flex items-center gap-2">
-                                {r.label}
-                                {r.costMultiplier > 0 && (
-                                    <span className="text-xs opacity-70">+{r.costMultiplier} crédit</span>
-                                )}
-                            </span>
-                        </SelectItem>
-                    ))}
+                    {resolutions.map((r) => {
+                        const isSupported = modelId ? modelSupportsResolution(modelId, r.id) : true;
+                        
+                        return (
+                            <SelectItem 
+                                key={r.id} 
+                                value={r.id}
+                                disabled={!isSupported}
+                            >
+                                <span className="flex items-center gap-2">
+                                    {r.label}
+                                    {r.costMultiplier > 0 && (
+                                        <span className="text-xs opacity-70">+{r.costMultiplier} crédit</span>
+                                    )}
+                                    {!isSupported && (
+                                        <span className="text-xs text-muted-foreground ml-auto">(Non supporté)</span>
+                                    )}
+                                </span>
+                            </SelectItem>
+                        );
+                    })}
                 </SelectContent>
             </Select>
         </div>

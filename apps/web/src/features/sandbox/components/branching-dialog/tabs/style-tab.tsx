@@ -3,17 +3,21 @@ import type {
     ResolutionId,
     AspectRatioId,
     PresetCategoryId,
+    AIModelId,
 } from "@dzrender/config/client";
 import type { PresetState } from "../types";
 import { TypeSelector, ResolutionSelector, AspectRatioSelector } from "../selectors";
 import { PresetsSection } from "../presets-section";
+import { ModelSelector } from "@/features/generation";
 
 export interface StyleTabContentProps {
     type: GenerationTypeId;
+    modelId: AIModelId;
     resolution: ResolutionId;
     aspectRatio: AspectRatioId;
     presets: PresetState;
     onTypeChange: (value: GenerationTypeId) => void;
+    onModelChange: (value: AIModelId) => void;
     onResolutionChange: (value: ResolutionId) => void;
     onAspectRatioChange: (value: AspectRatioId) => void;
     onPresetToggle: (category: PresetCategoryId, enabled: boolean) => void;
@@ -22,10 +26,12 @@ export interface StyleTabContentProps {
 
 export function StyleTabContent({
     type,
+    modelId,
     resolution,
     aspectRatio,
     presets,
     onTypeChange,
+    onModelChange,
     onResolutionChange,
     onAspectRatioChange,
     onPresetToggle,
@@ -33,8 +39,14 @@ export function StyleTabContent({
 }: StyleTabContentProps) {
     return (
         <div className="space-y-6">
+            <ModelSelector
+                value={modelId}
+                onChange={onModelChange}
+                currentResolution={resolution}
+                onResolutionChange={onResolutionChange}
+            />
             <TypeSelector value={type} onChange={onTypeChange} />
-            <ResolutionSelector value={resolution} onChange={onResolutionChange} />
+            <ResolutionSelector value={resolution} onChange={onResolutionChange} modelId={modelId} />
             <AspectRatioSelector value={aspectRatio} onChange={onAspectRatioChange} />
             <PresetsSection
                 presets={presets}

@@ -40,16 +40,6 @@ import {
     type ResolutionId,
 } from "./data/resolutions"
 
-import {
-    ASPECT_RATIOS_CONFIG,
-    ASPECT_RATIO_IDS,
-    getEnabledAspectRatios,
-    getAspectRatioById,
-    getAspectRatioValue,
-    getAspectRatioIdByValue,
-    type AspectRatioId,
-} from "./data/aspect-ratios"
-
 // ============================================================================
 // Generation Types (without systemPrompt)
 // ============================================================================
@@ -208,7 +198,25 @@ export {
     getAspectRatioValue,
     getAspectRatioIdByValue,
     type AspectRatioId,
-}
+} from "./data/aspect-ratios"
+
+// ============================================================================
+// Models (all data is safe for client)
+// ============================================================================
+
+export {
+    MODEL_CONFIGS,
+    getAllModels,
+    getModelConfig,
+    getDefaultModel,
+    getDefaultModelId,
+    modelSupportsResolution,
+    getModelSupportedResolutions,
+    calculateGenerationCredits,
+    getCreditsBreakdown,
+    type ModelConfig,
+    type ModelId as AIModelId,
+} from "./data/model-config"
 
 // ============================================================================
 // Business Logic Helpers (safe for client)

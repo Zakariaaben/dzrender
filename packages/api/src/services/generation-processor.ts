@@ -17,7 +17,7 @@ import { generateArchitecturalRender } from "./ai-generation"
 import { uploadFromBuffer } from "./uploadthing"
 
 const PROCESSOR_CONFIG = {
-    maxRetries: 2,
+    maxRetries: 0,
     retryDelayMs: 2000,
 }
 

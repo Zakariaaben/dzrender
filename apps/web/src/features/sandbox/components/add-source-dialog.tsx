@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { UploadDropzone } from "@/utils/uploadthing";
+import { ImageUploader } from "@/features/generation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 interface AddSourceDialogProps {
@@ -24,6 +24,7 @@ interface AddSourceDialogProps {
 export function AddSourceDialog({ open, onOpenChange, projectId }: AddSourceDialogProps) {
     const [imageUrl, setImageUrl] = useState<string | null>(null);
     const [name, setName] = useState("");
+    const [isUploading, setIsUploading] = useState(false);
 
     const trpc = useTRPC();
     const queryClient = useQueryClient()
@@ -62,38 +63,20 @@ export function AddSourceDialog({ open, onOpenChange, projectId }: AddSourceDial
                 </DialogHeader>
 
                 <div className="grid gap-4 py-4">
-                    {!imageUrl ? (
-                        <div className="border-2 border-dashed rounded-lg p-4 hover:bg-muted/50 transition-colors">
-                            <UploadDropzone
-                                endpoint="uploadImage"
-                                onClientUploadComplete={(res) => {
-                                    if (res?.[0]) {
-                                        setImageUrl(res[0].url);
-                                        toast.success("Image téléchargée");
-                                    }
-                                }}
-                                onUploadError={(error: Error) => {
-                                    toast.error(`Erreur: ${error.message}`);
-                                }}
-                                appearance={{
-                                    button: "bg-primary text-primary-foreground hover:bg-primary/90",
-                                    container: "w-full h-48",
-                                }}
-                            />
-                        </div>
-                    ) : (
-                        <div className="relative rounded-lg overflow-hidden border aspect-video bg-muted">
-                            <img src={imageUrl} alt="Preview" className="w-full h-full object-contain" />
-                            <Button
-                                variant="destructive"
-                                size="sm"
-                                className="absolute top-2 right-2"
-                                onClick={() => setImageUrl(null)}
-                            >
-                                Changer
-                            </Button>
-                        </div>
-                    )}
+                    <ImageUploader
+                        previewUrl={imageUrl}
+                        onPreviewChange={() => {}}
+                        onUploadStart={() => setIsUploading(true)}
+                        onUploadSuccess={(url) => {
+                            setImageUrl(url);
+                            setIsUploading(false);
+                            toast.success("Image téléchargée");
+                        }}
+                        onUploadError={(error) => {
+                            setIsUploading(false);
+                            toast.error(`Erreur: ${error}`);
+                        }}
+                    />
 
                     <div className="grid gap-2">
                         <Label htmlFor="source-name">Nom (Optionnel)</Label>
@@ -107,7 +90,7 @@ export function AddSourceDialog({ open, onOpenChange, projectId }: AddSourceDial
                 </div>
 
                 <DialogFooter>
-                    <Button onClick={handleSubmit} disabled={!imageUrl || createSource.isPending}>
+                    <Button onClick={handleSubmit} disabled={!imageUrl || createSource.isPending || isUploading}>
                         {createSource.isPending ? "Ajout..." : "Ajouter au projet"}
                     </Button>
                 </DialogFooter>

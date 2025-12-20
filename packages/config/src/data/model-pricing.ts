@@ -29,8 +29,6 @@ export interface ModelPricing {
     inputPer1M: number
     /** USD per 1M output tokens (includes image tokens) */
     outputPer1M: number
-    /** Approximate tokens per generated image (for reference) */
-    tokensPerImage: number
     /** Additional notes about pricing */
     notes?: string
 }
@@ -39,13 +37,11 @@ export const MODEL_PRICING: Record<AIModelId, ModelPricing> = {
     [AI_MODEL_IDS.GEMINI_3_PRO_IMAGE_PREVIEW]: {
         inputPer1M: 2.00,
         outputPer1M: 120.00,
-        tokensPerImage: 1120,  // 1K/2K resolution
         notes: "No free tier. 4K uses ~2000 tokens/image",
     },
     [AI_MODEL_IDS.GEMINI_2_5_FLASH_IMAGE_PREVIEW]: {
         inputPer1M: 0.50,
         outputPer1M: 30.00,
-        tokensPerImage: 1290,  // 1024x1024
         notes: "Free tier available with rate limits",
     },
 } as const
@@ -84,7 +80,7 @@ export function getPricingSnapshotCents(modelId: AIModelId): {
 } | undefined {
     const pricing = MODEL_PRICING[modelId]
     if (!pricing) return undefined
-    
+
     return {
         priceInputPer1MCents: usdToCents(pricing.inputPer1M),
         priceOutputPer1MCents: usdToCents(pricing.outputPer1M),
@@ -107,10 +103,10 @@ export function calculateAICost(
         console.warn(`Unknown model ID: ${modelId}. Cannot calculate cost.`)
         return 0
     }
-    
+
     const inputCost = (inputTokens / 1_000_000) * pricing.inputPer1M
     const outputCost = (outputTokens / 1_000_000) * pricing.outputPer1M
-    
+
     return inputCost + outputCost
 }
 
@@ -126,6 +122,6 @@ export function calculateCostFromMetrics(metrics: {
 }): number {
     const inputCost = (metrics.inputTokens / 1_000_000) * centsToUsd(metrics.priceInputPer1M)
     const outputCost = (metrics.outputTokens / 1_000_000) * centsToUsd(metrics.priceOutputPer1M)
-    
+
     return inputCost + outputCost
 }

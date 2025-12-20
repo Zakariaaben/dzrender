@@ -1,6 +1,7 @@
 import { google, type GoogleGenerativeAIProviderOptions } from "@ai-sdk/google"
 import { generateText } from "ai"
 import {
+  AI_MODEL_IDS,
   ASPECT_RATIOS_CONFIG,
   type AIModelId,
   type AspectRatioId,
@@ -53,8 +54,33 @@ function mapAspectRatio(aspectRatioId: AspectRatioId) {
 }
 
 
-function mapResolutionToImageSize(resolution: ResolutionId) {
+type AspectRatioValue = "1:1" | "2:3" | "3:2" | "3:4" | "4:3" | "4:5" | "5:4" | "9:16" | "16:9" | "21:9"
+type ImageSizeValue = "1K" | "2K" | "4K"
+
+function mapResolutionToImageSize(resolution: ResolutionId): ImageSizeValue {
   return resolution
+}
+
+function buildGoogleProviderOptions(
+  modelId: AIModelId,
+  aspectRatio: string,
+  resolution: ResolutionId
+): GoogleGenerativeAIProviderOptions {
+  const supportsImageSize = modelId === AI_MODEL_IDS.GEMINI_3_PRO_IMAGE_PREVIEW
+  
+  const imageConfig = supportsImageSize
+    ? {
+        aspectRatio: aspectRatio as AspectRatioValue,
+        imageSize: mapResolutionToImageSize(resolution),
+      }
+    : {
+        aspectRatio: aspectRatio as AspectRatioValue,
+      }
+
+  return {
+    imageConfig,
+    responseModalities: ["IMAGE"],
+  }
 }
 
 export async function generateArchitecturalRender(
@@ -69,7 +95,7 @@ export async function generateArchitecturalRender(
     customPrompt: input.customPrompt,
   })
   const aspectRatio = mapAspectRatio(input.aspectRatio)
-  const imageSize = mapResolutionToImageSize(input.resolution)
+  const googleOptions = buildGoogleProviderOptions(input.modelId, aspectRatio, input.resolution)
 
   const imageContents = input.sourceImages.map((img) => ({
     type: "image" as const,
@@ -87,13 +113,7 @@ export async function generateArchitecturalRender(
     model,
     abortSignal: AbortSignal.timeout(config.timeoutMs),
     providerOptions: {
-      google: {
-        imageConfig: {
-          aspectRatio: aspectRatio,
-          imageSize: imageSize,
-        },
-        responseModalities: ["IMAGE"],
-      } satisfies GoogleGenerativeAIProviderOptions
+      google: googleOptions,
     },
     messages: [
       {

@@ -29,7 +29,8 @@ export const uploadRouter = {
       }
 
       const caller = createCaller({
-        session: await auth.api.getSession({ headers: req.headers })
+        session: await auth.api.getSession({ headers: req.headers }),
+        waitUntil: undefined,
       })
 
       const creditsData = await caller.credits.getRemaining();
