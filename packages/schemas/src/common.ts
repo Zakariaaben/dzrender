@@ -1,6 +1,4 @@
-import { z } from "zod"
 
-export const uuidSchema = z.uuid()
 
 export type ProjectId = string
 export type GenerationId = string

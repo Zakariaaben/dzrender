@@ -1,8 +1,8 @@
 import { google, type GoogleGenerativeAIProviderOptions } from "@ai-sdk/google"
-import type { LanguageModel } from "ai"
 import { generateText } from "ai"
 import {
   ASPECT_RATIOS_CONFIG,
+  type AIModelId,
   type AspectRatioId,
   type GenerationTypeId,
   type ResolutionId,
@@ -13,9 +13,16 @@ import { buildGenerationPrompt } from "./prompt-builder"
 export interface GenerationResult {
   imageData: Uint8Array
   mediaType: string
+  usage: {
+    modelId: AIModelId
+    inputTokens: number
+    outputTokens: number
+    totalTokens: number
+  }
 }
 
 export interface GenerationInput {
+  modelId: AIModelId
   sourceImages: Array<{ imageUrl: string; role: "source" | "additional" }>
   generationType: GenerationTypeId
   presets?: PresetsInput | null
@@ -25,18 +32,16 @@ export interface GenerationInput {
 }
 
 export interface AIGenerationConfig {
-  model: LanguageModel
   buildImageContextPrompt: (imageCount: number) => string
   noImageGeneratedError: string
-  /** Timeout in milliseconds for AI API calls. Default: 120000 (2 minutes) */
   timeoutMs: number
 }
 
 const DEFAULT_CONFIG: AIGenerationConfig = {
-  model: google("gemini-3-pro-image-preview"),
-  // model: google("gemini-2.5-pro-image-preview"),
   buildImageContextPrompt: (count) =>
-    `\n\nYou are provided with ${count} images. The first image is the main source image to transform. Additional images are reference images for style or context.`,
+    `\n\nYou are provided with ${count} images.
+   The first image is the main source image to transform. 
+   Additional images are reference images for style or context.`,
   noImageGeneratedError:
     "AI did not generate an image. Please try again with different parameters.",
   timeoutMs: 120_000,
@@ -56,6 +61,8 @@ export async function generateArchitecturalRender(
   input: GenerationInput,
   config: AIGenerationConfig = DEFAULT_CONFIG,
 ): Promise<GenerationResult> {
+  const model = google(input.modelId)
+  
   const basePrompt = buildGenerationPrompt({
     generationType: input.generationType,
     presets: input.presets,
@@ -77,7 +84,7 @@ export async function generateArchitecturalRender(
   const fullPrompt = `${basePrompt}${imageContextPrompt}`
 
   const result = await generateText({
-    model: config.model,
+    model,
     abortSignal: AbortSignal.timeout(config.timeoutMs),
     providerOptions: {
       google: {
@@ -97,7 +104,9 @@ export async function generateArchitecturalRender(
         ],
       },
     ],
+
   })
+
 
   const imageFile = result.files?.find((f) => f.mediaType.startsWith("image/"))
 
@@ -108,6 +117,12 @@ export async function generateArchitecturalRender(
   return {
     imageData: imageFile.uint8Array,
     mediaType: imageFile.mediaType,
+    usage: {
+      modelId: input.modelId,
+      inputTokens: result.totalUsage.inputTokens || 0,
+      outputTokens: result.totalUsage.outputTokens || 0,
+      totalTokens: result.totalUsage.totalTokens || 0,
+    },
   }
 }
 

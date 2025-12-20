@@ -1,6 +1,6 @@
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
-
+import { NuqsAdapter } from 'nuqs/adapters/tanstack-router';
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 
 import {
@@ -63,20 +63,22 @@ function RootDocument() {
 				<HeadContent />
 			</head>
 			<body>
-				<ThemeProvider
-					attribute="class"
-					defaultTheme="dark"
-					enableSystem
-					disableTransitionOnChange
-				>
-					<div className="grid h-svh grid-rows-[auto_1fr]">
-						<Outlet />
-					</div>
-					<Toaster richColors />
-				</ThemeProvider>
-				<TanStackRouterDevtools position="bottom-left" />
-				<ReactQueryDevtools position="bottom" buttonPosition="bottom-right" />
-				<Scripts />
+				<NuqsAdapter>
+					<ThemeProvider
+						attribute="class"
+						defaultTheme="dark"
+						enableSystem
+						disableTransitionOnChange
+					>
+						<div className="grid h-svh grid-rows-[auto_1fr]">
+							<Outlet />
+						</div>
+						<Toaster richColors />
+					</ThemeProvider>
+					<TanStackRouterDevtools position="bottom-left" />
+					<ReactQueryDevtools position="bottom" buttonPosition="bottom-right" />
+					<Scripts />
+				</NuqsAdapter>
 			</body>
 		</html>
 	);

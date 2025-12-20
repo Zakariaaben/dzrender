@@ -93,6 +93,7 @@ export const insertGenerationQuery = async (
             projectId: input.projectId,
             parentId: input.parentId,
             type: input.type,
+            modelId: input.modelId,
             resolution: input.resolution,
             aspectRatio: input.aspectRatio,
             presets: input.presets,
@@ -180,4 +181,78 @@ export const updateGenerationStatusQuery = async (
         .where(eq(schema.generation.id, input.id))
         .returning()
     return result
+}
+
+// ============================================================================
+// Generation Metrics Queries
+// ============================================================================
+
+export interface InsertGenerationMetricsInput {
+    generationId: string
+    modelId: string
+    inputTokens: number
+    outputTokens: number
+    totalTokens: number
+    priceInputPer1M: number      // In cents
+    priceOutputPer1M: number     // In cents
+    costCents: number            // Pre-calculated cost in cents
+    processingTimeMs: number
+    imageSizeBytes: number
+    attemptNumber: number
+}
+
+/**
+ * Calculate cost in cents from token usage and pricing
+ * Note: outputTokens already includes image tokens (~1290 per image)
+ */
+export function calculateCostCents(
+    inputTokens: number,
+    outputTokens: number,
+    priceInputPer1M: number,
+    priceOutputPer1M: number
+): number {
+    const inputCost = (inputTokens / 1_000_000) * priceInputPer1M
+    const outputCost = (outputTokens / 1_000_000) * priceOutputPer1M
+    return Math.round(inputCost + outputCost)
+}
+
+/**
+ * Insert generation metrics with price snapshot
+ * Prices and cost are stored in cents for precision
+ */
+export const insertGenerationMetricsQuery = async (
+    db: DbOrTx,
+    input: InsertGenerationMetricsInput
+) => {
+    const [result] = await db
+        .insert(schema.generationMetrics)
+        .values({
+            generationId: input.generationId,
+            modelId: input.modelId,
+            inputTokens: input.inputTokens,
+            outputTokens: input.outputTokens,
+            totalTokens: input.totalTokens,
+            priceInputPer1M: input.priceInputPer1M,
+            priceOutputPer1M: input.priceOutputPer1M,
+            costCents: input.costCents,
+            processingTimeMs: input.processingTimeMs,
+            imageSizeBytes: input.imageSizeBytes,
+            attemptNumber: input.attemptNumber,
+        })
+        .returning()
+    
+    return result
+}
+
+/**
+ * Get all metrics for a generation (including retries)
+ */
+export const getGenerationMetricsQuery = async (
+    db: DbOrTx,
+    generationId: string
+) => {
+    return db.query.generationMetrics.findMany({
+        where: eq(schema.generationMetrics.generationId, generationId),
+        orderBy: [desc(schema.generationMetrics.attemptNumber)],
+    })
 }

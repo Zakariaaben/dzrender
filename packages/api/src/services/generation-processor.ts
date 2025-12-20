@@ -6,8 +6,11 @@ import {
     insertGenerationImageQuery,
     insertTransactionQuery,
     addCreditsAtomicQuery,
+    insertGenerationMetricsQuery,
+    calculateCostCents,
 } from "@dzrender/db/queries"
-import type { GenerationTypeId, AspectRatioId, ResolutionId } from "@dzrender/config"
+import type { GenerationTypeId, AspectRatioId, ResolutionId, AIModelId } from "@dzrender/config"
+import { getPricingSnapshotCents, getDefaultModelId } from "@dzrender/config"
 import type { PresetsInput } from "@dzrender/schemas"
 import { tryCatch } from "@dzrender/common"
 import { generateArchitecturalRender } from "./ai-generation"
@@ -153,6 +156,7 @@ export async function processGeneration(generationId: string): Promise<Processin
             const aiStartTime = Date.now()
 
             const aiResult = await generateArchitecturalRender({
+                modelId: (generation.modelId ?? getDefaultModelId()) as AIModelId,
                 sourceImages,
                 generationType: generation.type as GenerationTypeId,
                 presets: generation.presets as PresetsInput | null,
@@ -162,10 +166,53 @@ export async function processGeneration(generationId: string): Promise<Processin
             })
 
             const aiDuration = Date.now() - aiStartTime
+            const imageSizeBytes = aiResult.imageData.length
+
             log(generationId, "AI generation completed", {
                 durationMs: aiDuration,
+                modelId: aiResult.usage.modelId,
                 mediaType: aiResult.mediaType,
-                sizeBytes: aiResult.imageData.length,
+                sizeBytes: imageSizeBytes,
+                inputTokens: aiResult.usage.inputTokens,
+                outputTokens: aiResult.usage.outputTokens,
+                totalTokens: aiResult.usage.totalTokens,
+            })
+
+            // Snapshot current pricing (in cents)
+            const pricingSnapshot = getPricingSnapshotCents(aiResult.usage.modelId)
+            if (!pricingSnapshot) {
+                logError(generationId, `Unknown model pricing: ${aiResult.usage.modelId}`)
+                throw new Error(`Unknown model pricing: ${aiResult.usage.modelId}`)
+            }
+
+            // Calculate cost in cents
+            const costCents = calculateCostCents(
+                aiResult.usage.inputTokens,
+                aiResult.usage.outputTokens,
+                pricingSnapshot.priceInputPer1MCents,
+                pricingSnapshot.priceOutputPer1MCents
+            )
+
+            // Record metrics for this attempt (even if upload fails later)
+            await insertGenerationMetricsQuery(db, {
+                generationId,
+                modelId: aiResult.usage.modelId,
+                inputTokens: aiResult.usage.inputTokens,
+                outputTokens: aiResult.usage.outputTokens,
+                totalTokens: aiResult.usage.totalTokens,
+                priceInputPer1M: pricingSnapshot.priceInputPer1MCents,
+                priceOutputPer1M: pricingSnapshot.priceOutputPer1MCents,
+                costCents,
+                processingTimeMs: aiDuration,
+                imageSizeBytes,
+                attemptNumber: attempt,
+            })
+
+            log(generationId, "Metrics recorded", {
+                attempt,
+                costCents,
+                costUsd: (costCents / 100).toFixed(4),
+                priceSnapshot: pricingSnapshot,
             })
 
             const filename = generateResultFilename(generationId, aiResult.mediaType)

@@ -3,9 +3,12 @@ import {
     GENERATION_TYPE_IDS,
     RESOLUTION_IDS,
     ASPECT_RATIO_IDS,
+    AI_MODEL_IDS,
+    getDefaultModelId,
     type GenerationTypeId,
     type ResolutionId,
     type AspectRatioId,
+    type AIModelId,
 } from "@dzrender/config"
 import { presetsInputSchema } from "./presets"
 
@@ -37,6 +40,16 @@ export const aspectRatioSchema = z.enum(ASPECT_RATIO_IDS as [AspectRatioId, ...A
 export type AspectRatio = z.infer<typeof aspectRatioSchema>
 
 // ============================================================================
+// AI Models - Re-export from config for convenience
+// ============================================================================
+
+export { type AIModelId } from "@dzrender/config"
+
+const AI_MODEL_ID_VALUES = Object.values(AI_MODEL_IDS) as [AIModelId, ...AIModelId[]]
+export const modelIdSchema = z.enum(AI_MODEL_ID_VALUES)
+export type ModelId = z.infer<typeof modelIdSchema>
+
+// ============================================================================
 // Generation Statuses - System enum (keep here, won't change based on config)
 // ============================================================================
 
@@ -65,6 +78,7 @@ export type GenerationImageInput = z.infer<typeof generationImageInputSchema>
 
 export const createGenerationInputSchema = z.object({
     type: generationTypeSchema,
+    modelId: modelIdSchema.default(getDefaultModelId()),
     resolution: resolutionSchema,
     aspectRatio: aspectRatioSchema,
     projectId: z.string().optional(),
@@ -111,6 +125,7 @@ export const insertGenerationInputSchema = z.object({
     projectId: z.string().optional(),
     parentId: z.string().optional(),
     type: generationTypeSchema,
+    modelId: modelIdSchema,
     resolution: resolutionSchema,
     aspectRatio: aspectRatioSchema.optional(),
     presets: presetsInputSchema.optional(),

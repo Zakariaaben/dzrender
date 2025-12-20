@@ -1,4 +1,4 @@
-export { uuidSchema, type ProjectId, type GenerationId, type UserId, type TransactionId, type GenerationImageId } from "./common"
+export { type ProjectId, type GenerationId, type UserId, type TransactionId, type GenerationImageId } from "./common"
 
 export {
     // Zod schemas for validation

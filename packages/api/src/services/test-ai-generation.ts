@@ -1,15 +1,16 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs"
 import { resolve } from "node:path"
-import { google } from "@ai-sdk/google"
 import { generateArchitecturalRender, type AIGenerationConfig } from "./ai-generation"
 import { uploadFromBuffer } from "./uploadthing"
-import type { AspectRatioId, GenerationTypeId, ResolutionId } from "@dzrender/config"
+import type { AspectRatioId, GenerationTypeId, ResolutionId, AIModelId } from "@dzrender/config"
+import { AI_MODEL_IDS } from "@dzrender/config"
 import { tryCatch } from "@dzrender/common"
 
 const DEFAULT_URL = "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800"
 
+const modelId = (process.env.GOOGLE_MODEL || AI_MODEL_IDS.GEMINI_3_PRO_IMAGE_PREVIEW) as AIModelId
+
 const TEST_CONFIG: AIGenerationConfig = {
-    model: google(process.env.GOOGLE_MODEL || "gemini-3-pro-image-preview"),
     buildImageContextPrompt: (count) =>
         `\n\nYou are provided with ${count} images. The first image is the main source image to transform. Additional images are reference images for style or context.`,
     noImageGeneratedError:
@@ -35,7 +36,7 @@ const TEST_CONFIG: AIGenerationConfig = {
 async function testGeneration(imageSource: string) {
     console.log("🚀 Testing AI Generation Service\n")
     console.log("Source:", imageSource)
-    console.log("Model:", process.env.GOOGLE_MODEL || "gemini-3-pro-image-preview")
+    console.log("Model:", modelId)
 
     let imageUrl: string
 
@@ -92,6 +93,7 @@ async function testGeneration(imageSource: string) {
     const [error, result] = await tryCatch(
         generateArchitecturalRender(
             {
+                modelId,
                 sourceImages: [{ imageUrl, role: "source" }],
                 generationType,
                 aspectRatio,
@@ -112,6 +114,11 @@ async function testGeneration(imageSource: string) {
     console.log("\n✅ Generation successful!")
     console.log(`   Media Type: ${result.mediaType}`)
     console.log(`   Size: ${(result.imageData.length / 1024).toFixed(2)} KB`)
+    console.log(`   Usage:`)
+    console.log(`     Model: ${result.usage.modelId}`)
+    console.log(`     Input Tokens: ${result.usage.inputTokens}`)
+    console.log(`     Output Tokens: ${result.usage.outputTokens}`)
+    console.log(`     Total Tokens: ${result.usage.totalTokens}`)
 
     const ext = result.mediaType.split("/")[1] || "png"
     const outputPath = `./test-output-${Date.now()}.${ext}`

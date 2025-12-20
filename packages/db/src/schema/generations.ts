@@ -2,7 +2,7 @@ import { pgTable, text, timestamp, pgEnum, integer, uuid, jsonb, type PgColumn }
 import { relations } from "drizzle-orm";
 import { user } from "./auth";
 import { project } from "./projects";
-import type { GenerationTypeId, ResolutionId, AspectRatioId, PresetCategoryId } from "@dzrender/config";
+import type { GenerationTypeId, ResolutionId, AspectRatioId, PresetCategoryId, AIModelId } from "@dzrender/config";
 
 // ============================================================================
 // Enums
@@ -34,12 +34,13 @@ export const generation = pgTable("generation", {
 
     // Generation config
     type: text("type").notNull().$type<GenerationTypeId>(),
+    modelId: text("model_id").notNull().$type<AIModelId>(),
     resolution: text("resolution").notNull().default("2K").$type<ResolutionId>(),
     aspectRatio: text("aspect_ratio").$type<AspectRatioId>(),
     presets: jsonb("presets").$type<GenerationPresets>(),
     prompt: text("prompt"), // User's custom prompt (optional)
 
-    // Cost tracking
+    // Cost tracking (in credits)
     cost: integer("cost").notNull().default(1),
     status: generationStatusEnum("status").default("pending").notNull(),
 
@@ -64,6 +65,47 @@ export const generationImage = pgTable("generation_image", {
 });
 
 // ============================================================================
+// Generation Metrics Table (AI usage tracking)
+// ============================================================================
+
+export const generationMetrics = pgTable("generation_metrics", {
+    id: uuid("id").primaryKey().defaultRandom(),
+    generationId: uuid("generation_id")
+        .notNull()
+        .references(() => generation.id, { onDelete: "cascade" }),
+    
+    // AI Model tracking
+    modelId: text("model_id").notNull(),
+    
+    // Token usage (output tokens include image tokens - ~1290 per image)
+    inputTokens: integer("input_tokens").notNull(),
+    outputTokens: integer("output_tokens").notNull(),
+    totalTokens: integer("total_tokens").notNull(),
+    
+    // Price snapshot (stored in cents for precision)
+    // These are captured at generation time so cost calculations remain accurate
+    // even if pricing changes in the future
+    priceInputPer1M: integer("price_input_per_1m").notNull(),   // cents per 1M tokens
+    priceOutputPer1M: integer("price_output_per_1m").notNull(), // cents per 1M tokens
+    
+    // Pre-calculated cost in cents (for fast queries)
+    // Formula: (inputTokens/1M * priceInputPer1M) + (outputTokens/1M * priceOutputPer1M)
+    costCents: integer("cost_cents").notNull(),
+    
+    // Performance tracking
+    processingTimeMs: integer("processing_time_ms").notNull(),
+    
+    // Storage tracking
+    imageSizeBytes: integer("image_size_bytes").notNull(),
+    
+    // Retry tracking
+    attemptNumber: integer("attempt_number").notNull().default(1),
+    
+    // Timestamp
+    recordedAt: timestamp("recorded_at").defaultNow().notNull(),
+});
+
+// ============================================================================
 // Relations
 // ============================================================================
 
@@ -85,11 +127,19 @@ export const generationRelations = relations(generation, ({ one, many }) => ({
         relationName: "generation_history",
     }),
     images: many(generationImage),
+    metrics: many(generationMetrics),
 }));
 
 export const generationImageRelations = relations(generationImage, ({ one }) => ({
     generation: one(generation, {
         fields: [generationImage.generationId],
+        references: [generation.id],
+    }),
+}));
+
+export const generationMetricsRelations = relations(generationMetrics, ({ one }) => ({
+    generation: one(generation, {
+        fields: [generationMetrics.generationId],
         references: [generation.id],
     }),
 }));

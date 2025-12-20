@@ -1,6 +1,7 @@
 import { reactStartCookies } from 'better-auth/react-start';
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { admin } from "better-auth/plugins";
 import { db } from "@dzrender/db";
 import * as schema from "@dzrender/db/schema/auth";
 
@@ -28,5 +29,8 @@ export const auth = betterAuth<BetterAuthOptions>({
 			clientSecret: getRequiredEnv("GOOGLE_CLIENT_SECRET"),
 		}
 	},
-	plugins: [reactStartCookies()]
+	plugins: [
+		reactStartCookies(),
+		admin()
+	]
 });

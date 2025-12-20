@@ -16,7 +16,7 @@ import {
     createSourceInputSchema,
     createGenerationInputSchema,
 } from "@dzrender/schemas"
-import { calculateGenerationCost } from "@dzrender/config"
+import { calculateGenerationCredits, modelSupportsResolution, getDefaultModelId } from "@dzrender/config"
 import { TRPCError } from "@trpc/server"
 import { protectedProcedure, router } from ".."
 import { deleteUploadThingFiles } from "../services/uploadthing"
@@ -71,6 +71,7 @@ export const generationsRouter = router({
                 userId,
                 projectId: input.projectId,
                 type: "source_image",
+                modelId: getDefaultModelId(),
                 resolution: "2K",
                 aspectRatio: "square",
                 prompt: input.name,
@@ -106,11 +107,20 @@ export const generationsRouter = router({
         .mutation(async ({ ctx, input }) => {
             const userId = ctx.session.user.id
             const promptLength = input.prompt?.length ?? 0
-            const cost = calculateGenerationCost(input.resolution, promptLength)
+
+            if (!modelSupportsResolution(input.modelId, input.resolution)) {
+                throw new TRPCError({
+                    code: "BAD_REQUEST",
+                    message: `Le modèle sélectionné ne supporte pas la résolution ${input.resolution}. Veuillez choisir une résolution différente.`,
+                })
+            }
+
+            const cost = calculateGenerationCredits(input.modelId, input.resolution, promptLength)
 
             log("Creating generation", {
                 userId,
                 type: input.type,
+                modelId: input.modelId,
                 cost,
                 imageCount: input.images.length,
             })
@@ -140,6 +150,7 @@ export const generationsRouter = router({
                     projectId: input.projectId,
                     parentId: input.parentId,
                     type: input.type,
+                    modelId: input.modelId,
                     resolution: input.resolution,
                     aspectRatio: input.aspectRatio,
                     presets: input.presets,
