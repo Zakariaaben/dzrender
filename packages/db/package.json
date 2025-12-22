@@ -21,17 +21,16 @@
   },
   "devDependencies": {
     "drizzle-kit": "^0.31.2",
-    "@types/pg": "^8.11.11",
     "@dzrender/config": "workspace:*"
   },
   "peerDependencies": {
     "typescript": "^5"
   },
   "dependencies": {
-    "drizzle-orm": "^0.44.2",
-    "pg": "^8.14.1",
+    "@dzrender/schemas": "workspace:*",
     "dotenv": "catalog:",
-    "zod": "catalog:",
-    "@dzrender/schemas": "workspace:*"
+    "drizzle-orm": "^0.44.2",
+    "postgres": "^3.4.7",
+    "zod": "catalog:"
   }
 }

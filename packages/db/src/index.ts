@@ -1,6 +1,7 @@
-import { drizzle } from "drizzle-orm/node-postgres";
+import { drizzle } from "drizzle-orm/postgres-js";
 import type { PgTransaction } from "drizzle-orm/pg-core";
 import type { ExtractTablesWithRelations } from "drizzle-orm";
+import postgres from "postgres";
 
 import * as schema from "./schema/index";
 
@@ -8,7 +9,9 @@ export { schema }
 
 export { eq, sql, and, or, not, inArray, desc, asc, isNull, lt, gt, lte, gte } from "drizzle-orm";
 
-export const db = drizzle(process.env.DATABASE_URL || "", {
+const client = postgres(process.env.DATABASE_URL || "");
+
+export const db = drizzle(client, {
     schema: schema,
 });
 
