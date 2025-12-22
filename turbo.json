@@ -1,6 +1,28 @@
 {
 	"$schema": "https://turbo.build/schema.json",
 	"ui": "tui",
+	"globalEnv": [
+		"DATABASE_URL",
+		"BETTER_AUTH_SECRET",
+		"BETTER_AUTH_URL",
+		"CORS_ORIGIN",
+		"GOOGLE_CLIENT_ID",
+		"GOOGLE_CLIENT_SECRET",
+		"CHARGILY_MODE",
+		"CHARGILY_API_KEY_LIVE",
+		"CHARGILY_API_KEY_TEST",
+		"APP_URL",
+		"GOOGLE_GENERATIVE_AI_API_KEY",
+		"UPLOADTHING_TOKEN"
+	],
+	"globalPassThroughEnv": [
+		"NODE_ENV",
+		"CI",
+		"VERCEL",
+		"VERCEL_ENV",
+		"VERCEL_URL",
+		"VERCEL_GIT_COMMIT_SHA"
+	],
 	"tasks": {
 		"build": {
 			"dependsOn": [
