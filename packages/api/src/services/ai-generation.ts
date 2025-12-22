@@ -67,15 +67,15 @@ function buildGoogleProviderOptions(
   resolution: ResolutionId
 ): GoogleGenerativeAIProviderOptions {
   const supportsImageSize = modelId === AI_MODEL_IDS.GEMINI_3_PRO_IMAGE_PREVIEW
-  
+
   const imageConfig = supportsImageSize
     ? {
-        aspectRatio: aspectRatio as AspectRatioValue,
-        imageSize: mapResolutionToImageSize(resolution),
-      }
+      aspectRatio: aspectRatio as AspectRatioValue,
+      imageSize: mapResolutionToImageSize(resolution),
+    }
     : {
-        aspectRatio: aspectRatio as AspectRatioValue,
-      }
+      aspectRatio: aspectRatio as AspectRatioValue,
+    }
 
   return {
     imageConfig,
@@ -88,7 +88,7 @@ export async function generateArchitecturalRender(
   config: AIGenerationConfig = DEFAULT_CONFIG,
 ): Promise<GenerationResult> {
   const model = google(input.modelId)
-  
+
   const basePrompt = buildGenerationPrompt({
     generationType: input.generationType,
     presets: input.presets,
@@ -120,8 +120,9 @@ export async function generateArchitecturalRender(
         role: "user",
         content: [
           { type: "text", text: fullPrompt },
+
           ...imageContents,
-        ],
+        ]
       },
     ],
 

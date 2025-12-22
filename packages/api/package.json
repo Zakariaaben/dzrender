@@ -19,18 +19,18 @@
     "typescript": "^5"
   },
   "dependencies": {
-    "@ai-sdk/google": "^2.0.40",
+    "@ai-sdk/google": "^3.0.0",
     "@ai-sdk/google-vertex": "^3.0.72",
+    "@chargily/chargily-pay": "catalog:",
     "@dzrender/auth": "workspace:*",
     "@dzrender/common": "workspace:*",
     "@dzrender/db": "workspace:*",
     "@dzrender/schemas": "workspace:*",
     "@trpc/client": "catalog:",
     "@trpc/server": "catalog:",
-    "@chargily/chargily-pay": "catalog:",
+    "ai": "^6.0.1",
     "dotenv": "catalog:",
     "uploadthing": "^7.7.4",
-    "zod": "catalog:",
-    "ai": "^5.0.98"
+    "zod": "catalog:"
   }
 }
