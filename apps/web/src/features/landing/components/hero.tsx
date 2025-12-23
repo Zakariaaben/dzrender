@@ -89,6 +89,14 @@ const fadeUpVariants = {
 };
 
 function HeroFallback() {
+    const scrollToSection = (e: React.MouseEvent<HTMLButtonElement>, sectionId: string) => {
+        e.preventDefault();
+        const element = document.getElementById(sectionId);
+        if (element) {
+            element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    };
+
     return (
         <section className="relative min-h-screen pt-40 pb-24 px-6 flex flex-col items-center overflow-hidden bg-background">
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-foreground/3 blur-[120px] rounded-full pointer-events-none" />
@@ -119,7 +127,12 @@ function HeroFallback() {
                         Commencer a creer
                         <ChevronRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
                     </Button>
-                    <Button variant="outline" size="lg" className="gap-2">
+                    <Button
+                        variant="outline"
+                        size="lg"
+                        className="gap-2"
+                        onClick={(e) => scrollToSection(e, 'demo-generator')}
+                    >
                         <Play size={14} fill="currentColor" />
                         Voir la demo
                     </Button>
@@ -171,6 +184,14 @@ function HeroFallback() {
 
 function HeroContent() {
     const navigate = useNavigate();
+
+    const scrollToSection = (e: React.MouseEvent<HTMLButtonElement>, sectionId: string) => {
+        e.preventDefault();
+        const element = document.getElementById(sectionId);
+        if (element) {
+            element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    };
 
     return (
         <section className="relative min-h-screen pt-40 pb-24 px-6 flex flex-col items-center overflow-hidden bg-background">
@@ -287,6 +308,7 @@ function HeroContent() {
                         variant="outline"
                         size="lg"
                         className="gap-2"
+                        onClick={(e) => scrollToSection(e, 'demo-generator')}
                     >
                         <Play size={14} fill="currentColor" />
                         Voir la demo

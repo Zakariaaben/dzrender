@@ -11,7 +11,9 @@ function LandingPage() {
 			<Navbar />
 			<Hero />
 			<Features />
-			<DemoGenerator />
+			<div id="demo-generator">
+				<DemoGenerator />
+			</div>
 			<Pricing />
 			<Footer />
 		</div>

@@ -1,5 +1,4 @@
 export { ComparisonSlider } from './components/comparison-slider'
-export { CTA } from './components/cta'
 export { DemoGenerator } from './components/demo-generator'
 export { Features } from './components/features'
 export { Footer } from './components/footer'

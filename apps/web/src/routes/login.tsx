@@ -2,6 +2,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import { Hexagon } from "lucide-react";
+import z from "zod";
 
 export const Route = createFileRoute("/login")({
 	component: LoginPage,
@@ -15,13 +16,19 @@ export const Route = createFileRoute("/login")({
 			throw redirect({ to: "/dashboard/projects" });
 		}
 	},
+
+	validateSearch: z.object({
+		redirect: z.string().optional()
+	}),
 });
 
 function LoginPage() {
+	const search = Route.useSearch();
+
 	const handleGoogleLogin = async () => {
 		await authClient.signIn.social({
 			provider: "google",
-			callbackURL: "/dashboard/create",
+			callbackURL: search.redirect || "/dashboard/create",
 		});
 	};
 

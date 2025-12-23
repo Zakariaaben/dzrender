@@ -79,7 +79,7 @@ export const Navbar: FC = () => {
                         <div className="hidden md:flex items-center gap-4">
                             <ModeToggle />
                             {session ? (
-                                <Link to="/dashboard">
+                                <Link to="/dashboard/create">
                                     <Button size="sm">
                                         Dashboard
                                     </Button>
@@ -113,7 +113,7 @@ export const Navbar: FC = () => {
                         <a href="#showcase" onClick={(e) => scrollToSection(e, 'showcase')} className="text-muted-foreground hover:text-foreground px-4 py-2">Galerie</a>
                         <a href="#pricing" onClick={(e) => scrollToSection(e, 'pricing')} className="text-muted-foreground hover:text-foreground px-4 py-2">Tarifs</a>
                         {session ? (
-                            <Link to="/dashboard">
+                            <Link to="/dashboard/create">
                                 <Button className="w-full">
                                     Dashboard
                                 </Button>

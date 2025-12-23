@@ -10,6 +10,7 @@
   "dependencies": {
     "@chargily/chargily-pay": "catalog:",
     "@dagrejs/dagre": "^2.0.0",
+    "@dnd-kit/modifiers": "^9.0.0",
     "@dzrender/api": "workspace:*",
     "@dzrender/auth": "workspace:*",
     "@dzrender/common": "workspace:*",

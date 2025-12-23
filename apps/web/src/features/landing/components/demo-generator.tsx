@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import type { FC } from 'react';
-import { Command, AlertCircle, Terminal } from 'lucide-react';
+import { Command, AlertCircle, Terminal, Download } from 'lucide-react';
 import { GenerationStatus } from '@/types';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
 
 export const DemoGenerator: FC = () => {
     const [prompt, setPrompt] = useState('');
@@ -32,6 +33,27 @@ export const DemoGenerator: FC = () => {
             console.error(error);
             setStatus(GenerationStatus.ERROR);
             setLogs(prev => [...prev, 'Erreur : La génération a échoué.']);
+        }
+    };
+
+    const handleDownload = async () => {
+        if (!resultImage) return;
+
+        try {
+            const response = await fetch(resultImage);
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `dzrender-demo-${Date.now()}.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            window.URL.revokeObjectURL(url);
+            toast.success("Image téléchargée avec succès !");
+        } catch (error) {
+            console.error('Download error:', error);
+            toast.error("Erreur lors du téléchargement de l'image");
         }
     };
 
@@ -90,7 +112,13 @@ export const DemoGenerator: FC = () => {
                                     <img src={resultImage} alt="Generated" className="w-full h-full object-cover" />
                                     <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-background/90 to-transparent flex justify-between items-end">
                                         <p className="text-foreground text-sm font-medium">{prompt}</p>
-                                        <Button variant="outline" size="sm">
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={handleDownload}
+                                            className="gap-2"
+                                        >
+                                            <Download size={14} />
                                             EXPORTER PNG
                                         </Button>
                                     </div>

@@ -40,7 +40,7 @@ import {
 } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { useTRPC } from '@/utils/trpc'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { downloadImage } from '@/lib/utils'
 import {
@@ -51,6 +51,7 @@ import {
 } from '@dzrender/config/client'
 import type { inferRouterOutputs } from '@trpc/server'
 import type { AppRouter } from '@dzrender/api/routers/index'
+import { Route } from '@/routes/__root'
 
 type Generation = inferRouterOutputs<AppRouter>['generations']['getAll'][number]
 
@@ -77,7 +78,7 @@ const STATUS_CONFIG: Record<string, { label: string; variant: 'default' | 'secon
 export function GenerationDetailModal({ generation, open, onOpenChange }: GenerationDetailModalProps) {
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
     const trpc = useTRPC()
-    const queryClient = useQueryClient()
+    const queryClient = Route.useRouteContext().queryClient;
 
     const deleteGeneration = useMutation({
         ...trpc.generations.delete.mutationOptions(),
@@ -104,7 +105,7 @@ export function GenerationDetailModal({ generation, open, onOpenChange }: Genera
     const typeConfig = getGenerationTypeById(generation.type as GenerationTypeId)
 
     // Parse presets from JSONB (now Record<PresetCategoryId, string>)
-    const presetsEntries = generation.presets 
+    const presetsEntries = generation.presets
         ? Object.entries(generation.presets as Record<string, string>)
         : []
 
