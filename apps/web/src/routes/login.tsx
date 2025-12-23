@@ -21,7 +21,7 @@ function LoginPage() {
 	const handleGoogleLogin = async () => {
 		await authClient.signIn.social({
 			provider: "google",
-			callbackURL: "/dashboard/projects",
+			callbackURL: "/dashboard/create",
 		});
 	};
 

@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/dialog";
 
 import { Sparkles, Loader2 } from "lucide-react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import {
     getEnabledGenerationTypes,
     getEnabledResolutions,
@@ -30,6 +30,8 @@ import {
     type GenerationTypeId,
     type ResolutionId,
 } from "@dzrender/config/client";
+import { Route } from "@/routes/__root"
+
 
 interface GenerationDialogProps {
     open: boolean;
@@ -54,7 +56,7 @@ export function GenerationDialog({
     const aspectRatios = getEnabledAspectRatios();
 
     const trpc = useTRPC();
-    const queryClient = useQueryClient();
+    const queryClient = Route.useRouteContext().queryClient;
     const createGeneration = useMutation({
         ...trpc.generations.create.mutationOptions(),
         onSuccess: () => {
@@ -92,7 +94,7 @@ export function GenerationDialog({
                 </DialogHeader>
 
                 <div className="grid gap-4 py-4">
-                
+
                     <div className="grid gap-2">
                         <Label>Type de génération</Label>
                         <Select

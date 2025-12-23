@@ -14,7 +14,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { Input } from '@/components/ui/input'
 import { Check, X, FileText, Loader2, Search, ExternalLink } from 'lucide-react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 
 export const Route = createFileRoute('/dashboard/admin/student-verifications')({
     component: StudentVerificationsPage,
@@ -25,7 +25,7 @@ type FilterStatus = VerificationStatus | 'all'
 
 function StudentVerificationsPage() {
     const trpc = useTRPC()
-    const queryClient = useQueryClient()
+    const queryClient = Route.useRouteContext().queryClient;
     const [filter, setFilter] = useState<FilterStatus>('all')
     const [search, setSearch] = useState('')
     const [rejectionReason, setRejectionReason] = useState('')
@@ -34,7 +34,7 @@ function StudentVerificationsPage() {
     const [isDialogOpen, setIsDialogOpen] = useState(false)
 
     const { data: verifications, isLoading } = useQuery(trpc.students.getAllVerifications.queryOptions())
-    
+
     const reviewMutation = useMutation({
         ...trpc.students.reviewVerification.mutationOptions(),
         onSuccess: () => {
@@ -75,7 +75,7 @@ function StudentVerificationsPage() {
     const filteredVerifications = verifications?.filter(v => {
         const matchesStatus = filter === 'all' || v.status === filter
         const searchLower = search.toLowerCase()
-        const matchesSearch = !search || 
+        const matchesSearch = !search ||
             v.user.name?.toLowerCase().includes(searchLower) ||
             v.user.email?.toLowerCase().includes(searchLower) ||
             v.university?.toLowerCase().includes(searchLower) ||
@@ -214,8 +214,8 @@ function StudentVerificationsPage() {
                                             <TableCell className="text-right">
                                                 {verification.status === 'pending' ? (
                                                     <div className="flex justify-end gap-2">
-                                                        <Button 
-                                                            variant="default" 
+                                                        <Button
+                                                            variant="default"
                                                             size="sm"
                                                             className="bg-green-600 hover:bg-green-700"
                                                             onClick={() => handleAction(verification.id, 'approve')}
@@ -223,8 +223,8 @@ function StudentVerificationsPage() {
                                                             <Check className="h-3 w-3 mr-1" />
                                                             Approuver
                                                         </Button>
-                                                        <Button 
-                                                            variant="destructive" 
+                                                        <Button
+                                                            variant="destructive"
                                                             size="sm"
                                                             onClick={() => handleAction(verification.id, 'reject')}
                                                         >
@@ -252,8 +252,8 @@ function StudentVerificationsPage() {
                             {selectedVerification?.action === 'approve' ? 'Approuver la demande' : 'Rejeter la demande'}
                         </DialogTitle>
                         <DialogDescription>
-                            {selectedVerification?.action === 'approve' 
-                                ? 'Êtes-vous sûr de vouloir approuver cette demande de vérification étudiant ?' 
+                            {selectedVerification?.action === 'approve'
+                                ? 'Êtes-vous sûr de vouloir approuver cette demande de vérification étudiant ?'
                                 : 'Veuillez indiquer la raison du rejet de cette demande.'}
                         </DialogDescription>
                     </DialogHeader>
@@ -262,16 +262,16 @@ function StudentVerificationsPage() {
                         <div className="py-2 space-y-4">
                             <div>
                                 <Label htmlFor="reason" className="mb-2 block">Raison du rejet</Label>
-                                <Textarea 
-                                    id="reason" 
-                                    placeholder="Ex: Documents illisibles, date expirée..." 
+                                <Textarea
+                                    id="reason"
+                                    placeholder="Ex: Documents illisibles, date expirée..."
                                     value={rejectionReason}
                                     onChange={(e) => setRejectionReason(e.target.value)}
                                 />
                             </div>
                             <div className="flex items-center space-x-2">
-                                <Checkbox 
-                                    id="canResubmit" 
+                                <Checkbox
+                                    id="canResubmit"
                                     checked={canResubmit}
                                     onCheckedChange={(checked) => setCanResubmit(checked === true)}
                                 />
@@ -286,8 +286,8 @@ function StudentVerificationsPage() {
                         <Button variant="outline" onClick={handleCloseDialog} disabled={reviewMutation.isPending}>
                             Annuler
                         </Button>
-                        <Button 
-                            variant={selectedVerification?.action === 'approve' ? 'default' : 'destructive'} 
+                        <Button
+                            variant={selectedVerification?.action === 'approve' ? 'default' : 'destructive'}
                             onClick={handleConfirm}
                             disabled={reviewMutation.isPending || (selectedVerification?.action === 'reject' && !rejectionReason.trim())}
                             className={selectedVerification?.action === 'approve' ? 'bg-green-600 hover:bg-green-700' : ''}

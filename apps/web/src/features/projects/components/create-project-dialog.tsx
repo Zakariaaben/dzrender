@@ -15,7 +15,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
+import { Route } from "@/routes/__root"
 
 interface CreateProjectDialogProps {
     onSuccess?: () => void;
@@ -28,7 +29,7 @@ export function CreateProjectDialog({ onSuccess }: CreateProjectDialogProps) {
     const [globalPrompt, setGlobalPrompt] = useState("");
 
     const trpc = useTRPC();
-    const queryClient = useQueryClient()
+    const queryClient = Route.useRouteContext().queryClient;
     const createProject = useMutation(
         {
             ...trpc.projects.create.mutationOptions(),

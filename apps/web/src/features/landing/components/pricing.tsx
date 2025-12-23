@@ -24,6 +24,14 @@ export const Pricing: FC = () => {
         }
     };
 
+    const handlePackClick = () => {
+        if (session) {
+            navigate({ to: "/dashboard/plans" });
+        } else {
+            navigate({ to: "/login", search: { redirect: "/dashboard/plans" } });
+        }
+    };
+
     return (
         <section id="pricing" className="py-32 px-6 bg-background border-t">
             <div className="max-w-5xl mx-auto">
@@ -94,6 +102,7 @@ export const Pricing: FC = () => {
                                     <Button
                                         className="w-full"
                                         variant={pack.highlighted ? "default" : "outline"}
+                                        onClick={handlePackClick}
                                     >
                                         Choisir {pack.name}
                                     </Button>

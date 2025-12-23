@@ -1,6 +1,7 @@
 import * as React from "react"
-import { useQueries, useQueryClient } from "@tanstack/react-query"
+import { useQueries } from "@tanstack/react-query"
 import { useTRPC } from "@/utils/trpc"
+import { Route } from "@/routes/__root"
 
 const POLLING_INTERVAL_MS = 2000
 const MAX_POLLING_DURATION_MS = 5 * 60 * 1000
@@ -22,7 +23,7 @@ export function usePendingGenerationsPolling({
     enabled = true,
 }: UsePendingGenerationsPollingOptions) {
     const trpc = useTRPC()
-    const queryClient = useQueryClient()
+    const queryClient = Route.useRouteContext().queryClient;
     const startTimeRef = React.useRef<number>(Date.now())
 
     const pendingGenerationIds = React.useMemo(() => {

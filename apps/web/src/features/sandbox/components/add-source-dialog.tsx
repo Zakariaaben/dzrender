@@ -13,7 +13,9 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ImageUploader } from "@/features/generation";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
+import { Route } from "@/routes/__root"
+
 
 interface AddSourceDialogProps {
     open: boolean;
@@ -27,7 +29,7 @@ export function AddSourceDialog({ open, onOpenChange, projectId }: AddSourceDial
     const [isUploading, setIsUploading] = useState(false);
 
     const trpc = useTRPC();
-    const queryClient = useQueryClient()
+    const queryClient = Route.useRouteContext().queryClient;
     const createSource = useMutation({
         ...trpc.generations.createSource.mutationOptions(),
 
@@ -65,7 +67,7 @@ export function AddSourceDialog({ open, onOpenChange, projectId }: AddSourceDial
                 <div className="grid gap-4 py-4">
                     <ImageUploader
                         previewUrl={imageUrl}
-                        onPreviewChange={() => {}}
+                        onPreviewChange={() => { }}
                         onUploadStart={() => setIsUploading(true)}
                         onUploadSuccess={(url) => {
                             setImageUrl(url);

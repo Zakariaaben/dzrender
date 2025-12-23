@@ -9,7 +9,7 @@ import {
     DialogTrigger,
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useTRPC } from "@/utils/trpc";
 import type { BranchingDialogProps } from "./types";
@@ -22,6 +22,7 @@ import {
 } from "./tabs";
 import { DialogFooter } from "./dialog-footer";
 import { GitBranchIcon, Palette, Image, Upload, MessageSquare, type LucideIcon } from "lucide-react";
+import { Route } from "@/routes/__root"
 
 // Tab configuration
 type TabId = "style" | "source" | "additional" | "prompt";
@@ -69,7 +70,7 @@ export function BranchingDialog({ parentNode, projectId, trigger }: Omit<Branchi
     const [open, setOpen] = useState(false);
     const [activeTab, setActiveTab] = useState<TabId>("style");
     const trpc = useTRPC();
-    const queryClient = useQueryClient();
+    const queryClient = Route.useRouteContext().queryClient;
 
     // Fetch user credits internally
     const { data: creditsData } = useQuery(trpc.credits.getRemaining.queryOptions());

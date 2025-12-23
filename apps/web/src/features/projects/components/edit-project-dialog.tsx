@@ -13,9 +13,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import type { inferRouterOutputs } from "@trpc/server";
 import type { AppRouter } from "@dzrender/api/routers/index";
+import { Route } from "@/routes/__root"
 
 
 
@@ -34,7 +35,7 @@ export function EditProjectDialog({
     const [description, setDescription] = useState(project.description || "");
     const [globalPrompt, setGlobalPrompt] = useState(project.globalPrompt || "");
 
-    const queryClient = useQueryClient();
+    const queryClient = Route.useRouteContext().queryClient;
     // Reset form when project changes or dialog opens
     useEffect(() => {
         if (open) {

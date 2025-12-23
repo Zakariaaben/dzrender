@@ -26,10 +26,11 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { cn, downloadImage } from '@/lib/utils'
 import { toast } from 'sonner'
 import { useTRPC } from '@/utils/trpc'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { BranchingDialog } from '../branching-dialog'
 import type { GenerationNodeData, SandboxGenerationStatus } from './types'
 import type { GenerationTypeId, AspectRatioId, ResolutionId } from '@dzrender/config/client'
+import { Route } from "@/routes/__root"
 
 // Constants
 const PROMPT_TRUNCATE_LENGTH = 60
@@ -58,7 +59,7 @@ export const GenerationNode = memo(({ data, id, selected }: FlowGenerationNodePr
     const [compareMode, setCompareMode] = useState(false)
 
     const trpc = useTRPC()
-    const queryClient = useQueryClient()
+    const queryClient = Route.useRouteContext().queryClient;
 
     const deleteGeneration = useMutation({
         ...trpc.generations.delete.mutationOptions(),

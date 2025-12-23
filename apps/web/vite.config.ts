@@ -14,7 +14,12 @@ export default defineConfig({
 	},
 	plugins: [tsconfigPaths(), tailwindcss(), tanstackStart(), viteReact(),
 	nitro({
-		preset: "vercel"
+		preset: "vercel",
+		vercel: {
+			functions: {
+				runtime: "bun1.x"
+			}
+		}
 	})
 	],
 });

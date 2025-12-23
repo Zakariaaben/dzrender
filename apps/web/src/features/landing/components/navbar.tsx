@@ -19,12 +19,15 @@ export const Navbar: FC = () => {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const session = Route.useRouteContext().session;
+    const queryClient = Route.useRouteContext().queryClient;
+
 
     const handleGoogleSignIn = async () => {
         await authClient.signIn.social({
             provider: "google",
-            callbackURL: "/"
+            callbackURL: "/dashboard/create"
         });
+        queryClient.invalidateQueries({ queryKey: ['getUser'] });
     };
 
     const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, sectionId: string) => {
@@ -86,7 +89,7 @@ export const Navbar: FC = () => {
                                     onClick={() => setIsModalOpen(true)}
                                     size="sm"
                                 >
-                                    Commencer gratuitement
+                                    Commencer maintenant
                                 </Button>
                             )}
                         </div>

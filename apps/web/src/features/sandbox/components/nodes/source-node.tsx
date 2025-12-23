@@ -25,10 +25,12 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { cn, downloadImage } from '@/lib/utils'
 import { toast } from 'sonner'
 import { useTRPC } from '@/utils/trpc'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { BranchingDialog } from '../branching-dialog'
 import type { SourceNodeData } from './types'
 import type { ResolutionId } from '@dzrender/config/client'
+import { Route } from "@/routes/__root"
+
 
 // Constants
 const PROMPT_TRUNCATE_LENGTH = 60
@@ -50,7 +52,7 @@ export const SourceNode = memo(({ data, id, selected }: SourceNodeProps) => {
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
 
     const trpc = useTRPC()
-    const queryClient = useQueryClient()
+    const queryClient = Route.useRouteContext().queryClient;
 
     const deleteGeneration = useMutation({
         ...trpc.generations.delete.mutationOptions(),
@@ -63,7 +65,7 @@ export const SourceNode = memo(({ data, id, selected }: SourceNodeProps) => {
             toast.error(error.message)
         },
     })
-    
+
     const hasImage = Boolean(data.imageUrl) && !imageError
     const promptPreview = truncatePrompt(data.prompt, PROMPT_TRUNCATE_LENGTH)
     const hasLongPrompt = (data.prompt?.length ?? 0) > PROMPT_SHOW_TOOLTIP_LENGTH

@@ -215,6 +215,7 @@ export function AppSidebar() {
                                     authClient.signOut({
                                         fetchOptions: {
                                             onSuccess: () => {
+
                                                 navigate({ to: "/" })
                                             }
                                         }

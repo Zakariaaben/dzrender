@@ -25,11 +25,12 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { inferRouterOutputs } from "@trpc/server";
 import type { AppRouter } from "@dzrender/api/routers/index";
 import { ExpirationWarning } from "./expiration-warning";
+import { Route } from "@/routes/__root"
 
 
 
@@ -41,7 +42,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
     const [isEditOpen, setIsEditOpen] = useState(false);
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
     const trpc = useTRPC()
-    const queryClient = useQueryClient();
+    const queryClient = Route.useRouteContext().queryClient;
 
     const deleteProject = useMutation({
         ...trpc.projects.delete.mutationOptions(),
