@@ -1,100 +1,123 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { GripVertical } from 'lucide-react';
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 
 interface ComparisonSliderProps {
     beforeImage: string;
     afterImage: string;
     beforeLabel?: string;
     afterLabel?: string;
+    aspectRatio?: string;
+    className?: string;
+    showLabels?: boolean;
 }
 
-export const ComparisonSlider: React.FC<ComparisonSliderProps> = ({
+export function ComparisonSlider({
     beforeImage,
     afterImage,
-    beforeLabel = "Entrée",
-    afterLabel = "Sortie"
-}) => {
-    const [isResizing, setIsResizing] = useState(false);
+    beforeLabel = "Avant",
+    afterLabel = "Après",
+    aspectRatio = "16/10",
+    className,
+    showLabels = true,
+}: ComparisonSliderProps) {
+    const [isDragging, setIsDragging] = useState(false);
     const [position, setPosition] = useState(50);
     const containerRef = useRef<HTMLDivElement>(null);
 
-    const handleMouseDown = () => setIsResizing(true);
-    const handleMouseUp = () => setIsResizing(false);
-
-    const handleMouseMove = (e: React.MouseEvent | MouseEvent) => {
-        if (!isResizing || !containerRef.current) return;
-
+    const handleMove = useCallback((clientX: number) => {
+        if (!containerRef.current) return;
         const rect = containerRef.current.getBoundingClientRect();
-        const x = ((e as unknown as MouseEvent).clientX - rect.left);
-        const width = rect.width;
-        const newPosition = Math.min(Math.max((x / width) * 100, 0), 100);
-
+        const x = clientX - rect.left;
+        const newPosition = Math.min(Math.max((x / rect.width) * 100, 0), 100);
         setPosition(newPosition);
-    };
+    }, []);
+
+    const handleMouseMove = useCallback((e: MouseEvent) => {
+        if (!isDragging) return;
+        handleMove(e.clientX);
+    }, [isDragging, handleMove]);
+
+    const handleTouchMove = useCallback((e: TouchEvent) => {
+        if (!isDragging) return;
+        handleMove(e.touches[0].clientX);
+    }, [isDragging, handleMove]);
+
+    const handleEnd = useCallback(() => {
+        setIsDragging(false);
+    }, []);
+
+    const handleStart = useCallback((e: React.MouseEvent | React.TouchEvent) => {
+        setIsDragging(true);
+        const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
+        handleMove(clientX);
+    }, [handleMove]);
 
     useEffect(() => {
-        if (isResizing) {
-            window.addEventListener('mousemove', handleMouseMove as any);
-            window.addEventListener('mouseup', handleMouseUp);
-        } else {
-            window.removeEventListener('mousemove', handleMouseMove as any);
-            window.removeEventListener('mouseup', handleMouseUp);
+        if (isDragging) {
+            window.addEventListener('mousemove', handleMouseMove);
+            window.addEventListener('mouseup', handleEnd);
+            window.addEventListener('touchmove', handleTouchMove);
+            window.addEventListener('touchend', handleEnd);
         }
         return () => {
-            window.removeEventListener('mousemove', handleMouseMove as any);
-            window.removeEventListener('mouseup', handleMouseUp);
+            window.removeEventListener('mousemove', handleMouseMove);
+            window.removeEventListener('mouseup', handleEnd);
+            window.removeEventListener('touchmove', handleTouchMove);
+            window.removeEventListener('touchend', handleEnd);
         };
-    }, [isResizing]);
+    }, [isDragging, handleMouseMove, handleTouchMove, handleEnd]);
 
     return (
-        <div className="relative w-full bg-card overflow-hidden select-none group" style={{ aspectRatio: '16/10' }}>
+        <div 
+            className={cn("relative w-full bg-card overflow-hidden select-none rounded-lg", className)} 
+            style={{ aspectRatio }}
+        >
             <div
                 ref={containerRef}
-                className="relative w-full h-full cursor-col-resize"
-                onMouseDown={handleMouseDown}
+                className="relative w-full h-full cursor-ew-resize"
+                onMouseDown={handleStart}
+                onTouchStart={handleStart}
             >
-                {/* After Image (Background) */}
-                <div className="absolute inset-0 w-full h-full">
-                    <img
-                        src={afterImage}
-                        alt="After"
-                        className="w-full h-full object-cover pointer-events-none"
-                    />
-                    <Badge variant="secondary" className="absolute bottom-4 right-4">
+                <img
+                    src={afterImage}
+                    alt={afterLabel}
+                    className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+                    draggable={false}
+                />
+                {showLabels && (
+                    <Badge variant="secondary" className="absolute bottom-4 right-4 bg-black/60 backdrop-blur-md text-white border-white/10 z-10">
                         {afterLabel}
                     </Badge>
-                </div>
+                )}
 
-                {/* Before Image (Foreground, clipped) */}
                 <div
-                    className="absolute inset-0 h-full overflow-hidden"
-                    style={{ width: `${position}%` }}
+                    className="absolute inset-0 w-full h-full"
+                    style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
                 >
                     <img
                         src={beforeImage}
-                        alt="Before"
-                        className="absolute top-0 left-0 h-full w-full max-w-none object-cover pointer-events-none"
-                        style={{ width: containerRef.current?.clientWidth ? `${containerRef.current.clientWidth}px` : '100%' }}
+                        alt={beforeLabel}
+                        className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+                        draggable={false}
                     />
-                    <Badge variant="secondary" className="absolute bottom-4 left-4">
-                        {beforeLabel}
-                    </Badge>
-                    {/* Overlay to darken sketch slightly for contrast if needed */}
-                    <div className="absolute inset-0 bg-primary/5 pointer-events-none mix-blend-overlay"></div>
+                    {showLabels && (
+                        <Badge variant="secondary" className="absolute bottom-4 left-4 bg-black/60 backdrop-blur-md text-white border-white/10">
+                            {beforeLabel}
+                        </Badge>
+                    )}
                 </div>
 
-                {/* Divider Line */}
                 <div
-                    className="absolute top-0 bottom-0 w-px bg-foreground/50 cursor-col-resize z-10"
-                    style={{ left: `${position}%` }}
+                    className="absolute top-0 bottom-0 w-1 bg-white cursor-ew-resize z-20 shadow-[0_0_10px_rgba(0,0,0,0.5)]"
+                    style={{ left: `${position}%`, transform: 'translateX(-50%)' }}
                 >
-                    {/* Handle */}
-                    <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-12 bg-card/80 backdrop-blur-md border rounded-md flex items-center justify-center shadow-lg">
-                        <GripVertical size={16} className="text-foreground" />
+                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 bg-white rounded-full shadow-lg flex items-center justify-center text-black">
+                        <GripVertical size={20} />
                     </div>
                 </div>
             </div>
         </div>
     );
-};
+}

@@ -52,6 +52,7 @@ import {
 import type { inferRouterOutputs } from '@trpc/server'
 import type { AppRouter } from '@dzrender/api/routers/index'
 import { Route } from '@/routes/__root'
+import { ComparisonSlider } from '@/features/landing/components/comparison-slider'
 
 type Generation = inferRouterOutputs<AppRouter>['generations']['getAll'][number]
 
@@ -135,9 +136,25 @@ export function GenerationDetailModal({ generation, open, onOpenChange }: Genera
 
                 <ScrollArea className="max-h-[calc(90vh-80px)]">
                     <div className="space-y-6 p-6 pt-4">
-                        {/* Image principale */}
-                        <div className="rounded-lg overflow-hidden bg-muted flex items-center justify-center relative group">
-                            {displayImage ? (
+                        <div className="rounded-lg overflow-hidden bg-muted relative group">
+                            {sourceImage && resultImage ? (
+                                <>
+                                    <ComparisonSlider
+                                        beforeImage={sourceImage.imageUrl}
+                                        afterImage={resultImage.imageUrl}
+                                        beforeLabel="Source"
+                                        afterLabel="Résultat"
+                                        aspectRatio="16/10"
+                                        className="rounded-none"
+                                    />
+                                    <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity z-20">
+                                        <Button size="sm" variant="secondary" onClick={handleDownload} className="gap-1.5">
+                                            <Download className="h-3.5 w-3.5" />
+                                            Télécharger
+                                        </Button>
+                                    </div>
+                                </>
+                            ) : displayImage ? (
                                 <>
                                     <img
                                         src={displayImage}
@@ -213,20 +230,10 @@ export function GenerationDetailModal({ generation, open, onOpenChange }: Genera
                             </div>
                         )}
 
-                        {/* Images source et additionnelles */}
-                        {(sourceImage || additionalImages.length > 0) && (
+                        {additionalImages.length > 0 && (
                             <div>
-                                <h4 className="text-sm font-medium mb-2">Images de référence</h4>
+                                <h4 className="text-sm font-medium mb-2">Images additionnelles</h4>
                                 <div className="flex gap-2 flex-wrap">
-                                    {sourceImage && (
-                                        <div className="w-20 h-20 rounded-md overflow-hidden bg-muted">
-                                            <img
-                                                src={sourceImage.imageUrl}
-                                                alt="Source"
-                                                className="w-full h-full object-cover"
-                                            />
-                                        </div>
-                                    )}
                                     {additionalImages.map((img, idx) => (
                                         <div key={idx} className="w-20 h-20 rounded-md overflow-hidden bg-muted">
                                             <img

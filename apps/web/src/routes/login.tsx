@@ -3,16 +3,18 @@ import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import { Hexagon } from "lucide-react";
 import z from "zod";
+import { getUser } from "@/functions/get-user";
 
 export const Route = createFileRoute("/login")({
 	component: LoginPage,
 	beforeLoad: async ({ context }) => {
 		// Redirect to dashboard if already logged in
+		// Use the same getUser server function as __root.tsx for consistency
 		const session = await context.queryClient.fetchQuery({
 			queryKey: ['getUser'],
-			queryFn: () => authClient.getSession(),
+			queryFn: getUser,
 		});
-		if (session?.data?.user) {
+		if (session?.user) {
 			throw redirect({ to: "/dashboard/projects" });
 		}
 	},

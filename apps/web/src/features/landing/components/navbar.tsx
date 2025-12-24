@@ -11,16 +11,14 @@ import {
 } from "@/components/ui/dialog";
 import { authClient } from "@/lib/auth-client";
 import { Link } from "@tanstack/react-router";
-import { Route } from '@/routes/__root';
 import { ModeToggle } from "@/components/mode-toggle";
+import { Route } from '@/routes/__root';
 
 export const Navbar: FC = () => {
     const [isScrolled, setIsScrolled] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const session = Route.useRouteContext().session;
-    const queryClient = Route.useRouteContext().queryClient;
-
+    const { session, queryClient } = Route.useRouteContext();
 
     const handleGoogleSignIn = async () => {
         await authClient.signIn.social({
@@ -74,6 +72,7 @@ export const Navbar: FC = () => {
                             <a href="#features" onClick={(e) => scrollToSection(e, 'features')} className="text-sm text-muted-foreground hover:text-foreground transition-colors">Fonctionnalités</a>
                             <a href="#showcase" onClick={(e) => scrollToSection(e, 'showcase')} className="text-sm text-muted-foreground hover:text-foreground transition-colors">Galerie</a>
                             <a href="#pricing" onClick={(e) => scrollToSection(e, 'pricing')} className="text-sm text-muted-foreground hover:text-foreground transition-colors">Tarifs</a>
+                            <Link to="/contact" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Contact</Link>
                         </div>
 
                         <div className="hidden md:flex items-center gap-4">
@@ -112,6 +111,7 @@ export const Navbar: FC = () => {
                         <a href="#features" onClick={(e) => scrollToSection(e, 'features')} className="text-muted-foreground hover:text-foreground px-4 py-2">Fonctionnalités</a>
                         <a href="#showcase" onClick={(e) => scrollToSection(e, 'showcase')} className="text-muted-foreground hover:text-foreground px-4 py-2">Galerie</a>
                         <a href="#pricing" onClick={(e) => scrollToSection(e, 'pricing')} className="text-muted-foreground hover:text-foreground px-4 py-2">Tarifs</a>
+                        <Link to="/contact" onClick={() => setIsMobileMenuOpen(false)} className="text-muted-foreground hover:text-foreground px-4 py-2">Contact</Link>
                         {session ? (
                             <Link to="/dashboard/create">
                                 <Button className="w-full">

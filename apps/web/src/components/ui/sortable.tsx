@@ -1,4 +1,3 @@
-"use client";
 
 import {
   type Announcements,
@@ -161,7 +160,6 @@ function SortableRoot<T>(props: SortableRootProps<T>) {
     (event: DragStartEvent) => {
       onDragStartProp?.(event);
 
-      if (event.activatorEvent.defaultPrevented) return;
 
       setActiveId(event.active.id);
     },
@@ -530,8 +528,8 @@ interface SortableOverlayProps
   extends Omit<React.ComponentProps<typeof DragOverlay>, "children"> {
   container?: Element | DocumentFragment | null;
   children?:
-    | ((params: { value: UniqueIdentifier }) => React.ReactNode)
-    | React.ReactNode;
+  | ((params: { value: UniqueIdentifier }) => React.ReactNode)
+  | React.ReactNode;
 }
 
 function SortableOverlay(props: SortableOverlayProps) {

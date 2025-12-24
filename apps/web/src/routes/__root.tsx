@@ -21,7 +21,7 @@ export interface RouterAppContext {
 	trpc: TRPCOptionsProxy<AppRouter>;
 	queryClient: QueryClient;
 }
-
+// TODO : Add logo.png, screemshot.png, og-image.png, twitter-image.png, favicon-16*16
 export const Route = createRootRouteWithContext<RouterAppContext>()({
 	head: () => ({
 		meta: [
@@ -186,8 +186,8 @@ function RootDocument() {
 							<Outlet />
 						</div>
 						<Toaster richColors />
-					<JsonLd />
-				</ThemeProvider>
+						<JsonLd />
+					</ThemeProvider>
 					<TanStackRouterDevtools position="bottom-left" />
 					<ReactQueryDevtools position="bottom" buttonPosition="bottom-right" />
 					<Scripts />

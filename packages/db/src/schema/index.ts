@@ -4,4 +4,5 @@ export * from "./generations"
 export * from "./transactions"
 export * from "./metrics"
 export * from "./students"
+export * from "./contacts"
 

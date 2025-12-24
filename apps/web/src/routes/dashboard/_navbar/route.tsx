@@ -8,7 +8,7 @@ import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 import { Separator } from "@/components/ui/separator";
 
 
-export const Route = createFileRoute("/dashboard")({
+export const Route = createFileRoute("/dashboard/_navbar")({
 	component: RouteComponent,
 
 	loader: async ({ context }) => {

@@ -6,7 +6,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useQuery } from '@tanstack/react-query'
 import { usePendingGenerationsPolling } from '@/hooks/use-pending-generations-polling'
 
-export const Route = createFileRoute('/dashboard/project/$projectId')({
+export const Route = createFileRoute('/dashboard/_navbar/project/$projectId')({
     component: ProjectSandboxPage,
 })
 

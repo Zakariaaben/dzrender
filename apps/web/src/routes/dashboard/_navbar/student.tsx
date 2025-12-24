@@ -13,7 +13,7 @@ import { DocumentUploader } from "@/features/generation"
 import { Badge } from "@/components/ui/badge"
 import { Alert, AlertDescription } from '@/components/ui/alert'
 
-export const Route = createFileRoute('/dashboard/student')({
+export const Route = createFileRoute('/dashboard/_navbar/student')({
     component: StudentVerificationPage,
 })
 

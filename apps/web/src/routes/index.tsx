@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Navbar, DemoGenerator, Features, Pricing, Footer, Hero } from "@/features/landing";
+import { Navbar, Features, Pricing, Footer, Hero, Showcase, UseCases } from "@/features/landing";
 
 export const Route = createFileRoute("/")({
 	component: LandingPage,
@@ -10,9 +10,10 @@ function LandingPage() {
 		<div className="min-h-screen bg-background text-foreground font-sans selection:bg-primary/30">
 			<Navbar />
 			<Hero />
+			<Showcase />
 			<Features />
-			<div id="demo-generator">
-				<DemoGenerator />
+			<div id="use-cases">
+				<UseCases />
 			</div>
 			<Pricing />
 			<Footer />

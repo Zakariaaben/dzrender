@@ -51,3 +51,11 @@ export {
     approveStudentVerificationQuery,
     rejectStudentVerificationQuery,
 } from "./students"
+
+export {
+    getAllContactsQuery,
+    getContactByIdQuery,
+    insertContactQuery,
+    markContactAsReadQuery,
+    updateContactStatusQuery,
+} from "./contacts"

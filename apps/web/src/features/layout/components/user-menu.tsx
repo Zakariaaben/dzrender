@@ -13,9 +13,7 @@ import { Route } from "@/routes/__root";
 
 export default function UserMenu() {
 	const navigate = useNavigate();
-	const session = Route.useRouteContext().session;
-
-
+	const { session, queryClient } = Route.useRouteContext();
 
 	return (
 		<DropdownMenu>
@@ -34,6 +32,7 @@ export default function UserMenu() {
 							authClient.signOut({
 								fetchOptions: {
 									onSuccess: () => {
+										queryClient.invalidateQueries({ queryKey: ['getUser'] });
 										navigate({
 											to: "/",
 										});

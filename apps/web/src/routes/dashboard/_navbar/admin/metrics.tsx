@@ -17,7 +17,7 @@ import { CalendarIcon } from 'lucide-react'
 import { format } from 'date-fns'
 import { cn } from '@/lib/utils'
 
-export const Route = createFileRoute('/dashboard/admin/metrics')({
+export const Route = createFileRoute('/dashboard/_navbar/admin/metrics')({
     component: MetricsPage,
 })
 

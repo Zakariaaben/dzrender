@@ -47,7 +47,7 @@ import { GenerationDetailModal } from '@/features/generations'
 import type { inferRouterOutputs } from '@trpc/server'
 import type { AppRouter } from '@dzrender/api/routers/index'
 
-export const Route = createFileRoute('/dashboard/generations')({
+export const Route = createFileRoute('/dashboard/_navbar/generations')({
     component: GenerationsPage,
 })
 

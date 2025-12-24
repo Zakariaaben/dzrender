@@ -5,7 +5,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { FolderPlus } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 
-export const Route = createFileRoute('/dashboard/projects')({
+export const Route = createFileRoute('/dashboard/_navbar/projects')({
   component: ProjectsPage,
 })
 

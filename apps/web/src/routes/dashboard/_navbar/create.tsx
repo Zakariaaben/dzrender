@@ -36,7 +36,7 @@ import { calculateGenerationCredits, getDefaultModelId } from "@dzrender/config/
 import { createGenerationInputSchema } from "@dzrender/schemas"
 import { z } from "zod"
 
-export const Route = createFileRoute('/dashboard/create')({
+export const Route = createFileRoute('/dashboard/_navbar/create')({
   component: RouteComponent,
 })
 

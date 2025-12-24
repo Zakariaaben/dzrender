@@ -16,7 +16,7 @@ import { Input } from '@/components/ui/input'
 import { Check, X, FileText, Loader2, Search, ExternalLink } from 'lucide-react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 
-export const Route = createFileRoute('/dashboard/admin/student-verifications')({
+export const Route = createFileRoute('/dashboard/_navbar/admin/student-verifications')({
     component: StudentVerificationsPage,
 })
 

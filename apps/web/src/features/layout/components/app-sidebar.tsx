@@ -8,7 +8,8 @@ import {
     Hexagon,
     Sparkles,
     BarChart3,
-    GraduationCap
+    GraduationCap,
+    MessageSquare
 } from "lucide-react"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { authClient } from "@/lib/auth-client"
@@ -35,13 +36,11 @@ import {
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuTrigger,
-    DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu"
 import { useQuery } from "@tanstack/react-query"
 import { useTRPC } from "@/utils/trpc"
 import { Route } from "@/routes/__root"
 
-// Menu items.
 const items = [
     {
         title: "Créer",
@@ -72,11 +71,16 @@ const adminItems = [
         url: "/dashboard/admin/student-verifications",
         icon: GraduationCap,
     },
+    {
+        title: "Contacts",
+        url: "/dashboard/admin/contacts",
+        icon: MessageSquare,
+    },
 ] as const
 
 export function AppSidebar() {
     const trpc = useTRPC()
-    const session = Route.useRouteContext().session
+    const { session, queryClient } = Route.useRouteContext()
     const isAdmin = session?.user?.role === "admin"
     const { data: creditsData, isLoading: isCreditsLoading } = useQuery(trpc.credits.getRemaining.queryOptions())
     const { data: studentStatus } = useQuery(trpc.students.getMyVerificationStatus.queryOptions())
@@ -204,18 +208,18 @@ export function AppSidebar() {
                                 side="top"
                                 className="w-[--radix-popper-anchor-width]"
                             >
-                                <DropdownMenuItem>
+                                {/* <DropdownMenuItem>
                                     <span>Account</span>
                                 </DropdownMenuItem>
                                 <DropdownMenuItem>
                                     <span>Billing</span>
                                 </DropdownMenuItem>
-                                <DropdownMenuSeparator />
+                                <DropdownMenuSeparator /> */}
                                 <DropdownMenuItem onClick={() => {
                                     authClient.signOut({
                                         fetchOptions: {
                                             onSuccess: () => {
-
+                                                queryClient.invalidateQueries({ queryKey: ['getUser'] })
                                                 navigate({ to: "/" })
                                             }
                                         }

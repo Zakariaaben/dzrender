@@ -1,11 +1,9 @@
 import { type FC } from 'react';
-import { Check } from 'lucide-react';
+import { Check, GraduationCap } from 'lucide-react';
 import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { getEnabledPacks, getPackSavings, getStudentDiscountConfig, isStudentDiscountEnabled, type PackId } from "@dzrender/config/client";
+import { getEnabledPacks, getStudentDiscountConfig, isStudentDiscountEnabled } from "@dzrender/config/client";
 import { ChargilyLogo } from '@/components/chargily-logo';
-import { cn } from "@/lib/utils";
 import { authClient } from "@/lib/auth-client";
 import { useNavigate } from "@tanstack/react-router";
 
@@ -44,81 +42,106 @@ export const Pricing: FC = () => {
                     </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl">
                     {packsArray.map((pack) => {
-                        const savings = getPackSavings(pack.id as PackId);
+                        const pricePerCredit = Math.round(pack.price / pack.credits);
                         const description = pack.id === 'professionnel' ? 'Pour les créateurs exigeants.' : 'Pour commencer à explorer.';
+                        
                         return (
-                            <Card key={pack.id} className="relative overflow-hidden">
+                            <div 
+                                key={pack.id} 
+                                className={`relative flex flex-col rounded-2xl border transition-all duration-300 overflow-hidden ${pack.highlighted
+                                    ? 'border-primary/30 bg-gradient-to-b from-primary/[0.04] to-primary/[0.08] hover:border-primary/50 shadow-lg shadow-primary/5'
+                                    : 'border-border bg-card hover:border-primary/20 hover:shadow-md'
+                                }`}
+                            >
                                 {isStudentEnabled && (
-                                    <div className="absolute top-0 left-0">
-                                        <Badge
-                                            className="rounded-tl-lg rounded-br-lg rounded-tr-none rounded-bl-none px-3 py-1 font-medium bg-blue-600 hover:bg-blue-700 text-white border-none"
-                                        >
+                                    <div className="absolute top-4 left-4 z-10">
+                                        <Badge className="bg-blue-600 hover:bg-blue-600 text-white text-xs font-medium px-2.5 py-0.5 rounded-full shadow-sm border-none">
+                                            <GraduationCap className="w-3 h-3 mr-1" />
                                             {studentConfig.badgeText}
                                         </Badge>
                                     </div>
                                 )}
 
                                 {pack.tag && (
-                                    <Badge className="absolute top-4 right-4">
-                                        {pack.tag}
-                                    </Badge>
-                                )}
-                                <CardHeader className={cn(isStudentEnabled && "pt-12")}>
-                                    <CardTitle>
-                                        {pack.name}
-                                    </CardTitle>
-                                    <CardDescription>
-                                        {description}
-                                    </CardDescription>
-                                </CardHeader>
-                                <CardContent className="space-y-6">
-                                    <div className="flex items-baseline gap-2">
-                                        {pack.originalPrice && (
-                                            <span className="text-xl font-medium text-muted-foreground line-through">
-                                                {pack.originalPrice}
-                                            </span>
-                                        )}
-                                        <span className="text-3xl font-medium text-foreground">{pack.price}</span>
-                                        <span className="text-muted-foreground">DA</span>
-                                    </div>
-                                    {savings !== null && savings > 0 && (
-                                        <Badge variant="secondary" className="text-primary">
-                                            -{savings}%
+                                    <div className="absolute top-4 right-4 z-10">
+                                        <Badge className="bg-primary text-primary-foreground text-xs font-medium px-2.5 py-0.5 rounded-full shadow-sm">
+                                            {pack.tag}
                                         </Badge>
-                                    )}
+                                    </div>
+                                )}
 
-                                    <ul className="space-y-3">
-                                        {pack.features.map((feature: string, i: number) => (
-                                            <li key={i} className="flex items-center gap-3 text-sm text-muted-foreground">
-                                                <Check size={16} className="text-foreground shrink-0" />
+                                <div className={`px-6 pt-6 pb-4 ${isStudentEnabled || pack.tag ? 'pt-14' : ''}`}>
+                                    <h3 className="text-lg font-semibold text-foreground">{pack.name}</h3>
+                                    <p className="text-sm text-muted-foreground mt-0.5">{description}</p>
+                                </div>
+
+                                <div className={`mx-6 py-5 rounded-xl text-center ${pack.highlighted 
+                                    ? 'bg-primary/10 dark:bg-primary/15' 
+                                    : 'bg-muted/50 dark:bg-muted/30'
+                                }`}>
+                                    <div className="flex items-baseline justify-center gap-1.5">
+                                        <span className={`text-5xl font-bold tracking-tight ${pack.highlighted 
+                                            ? 'text-primary' 
+                                            : 'text-foreground'
+                                        }`}>
+                                            {pack.credits}
+                                        </span>
+                                        <span className="text-lg font-medium text-muted-foreground">crédits</span>
+                                    </div>
+                                    <p className="text-xs text-muted-foreground mt-1.5">
+                                        {pricePerCredit} DA/crédit
+                                    </p>
+                                </div>
+
+                                <div className="px-6 py-5 border-t border-border/50 mt-4">
+                                    <div className="flex items-baseline gap-1.5">
+                                        <span className="text-2xl font-bold text-foreground">{pack.price.toLocaleString('fr-FR')}</span>
+                                        <span className="text-sm text-muted-foreground">DA</span>
+                                    </div>
+                                </div>
+
+                                <div className="px-6 pb-4 flex-1">
+                                    <ul className="space-y-2.5">
+                                        {pack.features.map((feature: string, index: number) => (
+                                            <li key={index} className="flex items-center gap-2.5 text-sm text-muted-foreground">
+                                                <div className={`flex items-center justify-center w-4 h-4 rounded-full ${pack.highlighted 
+                                                    ? 'bg-primary/15' 
+                                                    : 'bg-muted'
+                                                }`}>
+                                                    <Check size={10} className="text-primary" strokeWidth={3} />
+                                                </div>
                                                 <span>{feature}</span>
                                             </li>
                                         ))}
                                     </ul>
-                                </CardContent>
-                                <CardFooter>
+                                </div>
+
+                                <div className="px-6 pb-6 pt-2">
                                     <Button
-                                        className="w-full"
-                                        variant={pack.highlighted ? "default" : "outline"}
                                         onClick={handlePackClick}
+                                        className={`w-full h-11 text-sm font-medium transition-all duration-200 ${pack.highlighted
+                                            ? 'bg-primary text-primary-foreground hover:bg-primary/90 shadow-md shadow-primary/25 hover:shadow-lg hover:shadow-primary/30'
+                                            : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
+                                        }`}
                                     >
                                         Choisir {pack.name}
                                     </Button>
-                                </CardFooter>
-                            </Card>
+                                </div>
+                            </div>
                         );
                     })}
                 </div>
 
                 {isStudentEnabled && (
-                    <div className="mt-8 text-center">
+                    <div className="mt-8 flex justify-center">
                         <button
                             onClick={handleStudentClick}
-                            className="text-sm text-muted-foreground hover:text-primary transition-colors underline underline-offset-4 decoration-muted-foreground/30 hover:decoration-primary/50"
+                            className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors py-2 px-4 rounded-full hover:bg-primary/5 border border-transparent hover:border-primary/10"
                         >
-                            {studentConfig.linkText}
+                            <GraduationCap className="w-4 h-4" />
+                            <span>{studentConfig.linkText}</span>
                         </button>
                     </div>
                 )}

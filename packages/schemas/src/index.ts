@@ -123,3 +123,19 @@ export {
     type ReviewStudentVerificationInput,
     type GetStudentVerificationInput,
 } from "./students"
+
+export {
+    CONTACT_SUBJECTS,
+    CONTACT_STATUSES,
+    CONTACT_SUBJECT_LABELS,
+    contactSubjectSchema,
+    contactStatusSchema,
+    submitContactInputSchema,
+    getContactInputSchema,
+    updateContactStatusInputSchema,
+    type ContactSubject,
+    type ContactStatus,
+    type SubmitContactInput,
+    type GetContactInput,
+    type UpdateContactStatusInput,
+} from "./contacts"
