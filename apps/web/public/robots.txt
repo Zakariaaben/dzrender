@@ -1,3 +1,13 @@
-# https://www.robotstxt.org/robotstxt.html
+# Robots.txt pour DzRender
+
+# Permettre l'indexation de toutes les pages publiques
 User-agent: *
-Disallow:
+Allow: /
+
+# Bloquer l'indexation des routes d'authentification et de dashboard
+Disallow: /dashboard/
+Disallow: /login
+Disallow: /api/
+
+# Indiquer l'emplacement du sitemap
+Sitemap: https://dzrender.com/sitemap.xml
