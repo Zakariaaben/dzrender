@@ -297,7 +297,7 @@ function HeroContent() {
                     className="flex flex-col sm:flex-row gap-4 w-full justify-center mb-24"
                 >
                     <Button
-                        onClick={() => navigate({ to: "/dashboard" })}
+                        onClick={() => navigate({ to: "/dashboard/create" })}
                         size="lg"
                         className="gap-2 group"
                     >

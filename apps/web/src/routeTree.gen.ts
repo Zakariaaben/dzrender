@@ -17,6 +17,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as PaymentSuccessRouteImport } from './routes/payment/success'
 import { Route as PaymentFailureRouteImport } from './routes/payment/failure'
 import { Route as DashboardNavbarRouteRouteImport } from './routes/dashboard/_navbar/route'
@@ -73,6 +74,11 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardIndexRoute = DashboardIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DashboardRoute,
 } as any)
 const PaymentSuccessRoute = PaymentSuccessRouteImport.update({
   id: '/payment/success',
@@ -185,6 +191,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardNavbarRouteRouteWithChildren
   '/payment/failure': typeof PaymentFailureRoute
   '/payment/success': typeof PaymentSuccessRoute
+  '/dashboard/': typeof DashboardIndexRoute
   '/dashboard/admin': typeof DashboardNavbarAdminRouteRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/cron/cleanup': typeof ApiCronCleanupRoute
@@ -209,7 +216,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
-  '/dashboard': typeof DashboardNavbarRouteRouteWithChildren
+  '/dashboard': typeof DashboardIndexRoute
   '/payment/failure': typeof PaymentFailureRoute
   '/payment/success': typeof PaymentSuccessRoute
   '/dashboard/admin': typeof DashboardNavbarAdminRouteRouteWithChildren
@@ -241,6 +248,7 @@ export interface FileRoutesById {
   '/dashboard/_navbar': typeof DashboardNavbarRouteRouteWithChildren
   '/payment/failure': typeof PaymentFailureRoute
   '/payment/success': typeof PaymentSuccessRoute
+  '/dashboard/': typeof DashboardIndexRoute
   '/dashboard/_navbar/admin': typeof DashboardNavbarAdminRouteRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/cron/cleanup': typeof ApiCronCleanupRoute
@@ -270,6 +278,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/payment/failure'
     | '/payment/success'
+    | '/dashboard/'
     | '/dashboard/admin'
     | '/api/auth/$'
     | '/api/cron/cleanup'
@@ -325,6 +334,7 @@ export interface FileRouteTypes {
     | '/dashboard/_navbar'
     | '/payment/failure'
     | '/payment/success'
+    | '/dashboard/'
     | '/dashboard/_navbar/admin'
     | '/api/auth/$'
     | '/api/cron/cleanup'
@@ -410,6 +420,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/': {
+      id: '/dashboard/'
+      path: '/'
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof DashboardIndexRouteImport
+      parentRoute: typeof DashboardRoute
     }
     '/payment/success': {
       id: '/payment/success'
@@ -593,10 +610,12 @@ const DashboardNavbarRouteRouteWithChildren =
 
 interface DashboardRouteChildren {
   DashboardNavbarRouteRoute: typeof DashboardNavbarRouteRouteWithChildren
+  DashboardIndexRoute: typeof DashboardIndexRoute
 }
 
 const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardNavbarRouteRoute: DashboardNavbarRouteRouteWithChildren,
+  DashboardIndexRoute: DashboardIndexRoute,
 }
 
 const DashboardRouteWithChildren = DashboardRoute._addFileChildren(
