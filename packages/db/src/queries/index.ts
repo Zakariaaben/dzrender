@@ -69,4 +69,5 @@ export {
 export {
     upsertPaymentQuery,
     getPaymentByCheckoutIdQuery,
+    getPaymentsTableQuery,
 } from "./payments"

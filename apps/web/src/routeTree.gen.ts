@@ -8,8 +8,6 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { createFileRoute } from '@tanstack/react-router'
-
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -35,17 +33,11 @@ import { Route as DashboardNavbarAdminRouteRouteImport } from './routes/dashboar
 import { Route as DashboardNavbarProjectProjectIdRouteImport } from './routes/dashboard/_navbar/project/$projectId'
 import { Route as DashboardNavbarAdminUsersRouteImport } from './routes/dashboard/_navbar/admin/users'
 import { Route as DashboardNavbarAdminStudentVerificationsRouteImport } from './routes/dashboard/_navbar/admin/student-verifications'
+import { Route as DashboardNavbarAdminPaymentsRouteImport } from './routes/dashboard/_navbar/admin/payments'
 import { Route as DashboardNavbarAdminMetricsRouteImport } from './routes/dashboard/_navbar/admin/metrics'
 import { Route as DashboardNavbarAdminContactsRouteImport } from './routes/dashboard/_navbar/admin/contacts'
 import { Route as ApiWebhookChargilySplatRouteImport } from './routes/api/webhook/chargily/$'
 
-const DashboardRouteImport = createFileRoute('/dashboard')()
-
-const DashboardRoute = DashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
@@ -170,6 +162,12 @@ const DashboardNavbarAdminStudentVerificationsRoute =
     path: '/student-verifications',
     getParentRoute: () => DashboardNavbarAdminRouteRoute,
   } as any)
+const DashboardNavbarAdminPaymentsRoute =
+  DashboardNavbarAdminPaymentsRouteImport.update({
+    id: '/payments',
+    path: '/payments',
+    getParentRoute: () => DashboardNavbarAdminRouteRoute,
+  } as any)
 const DashboardNavbarAdminMetricsRoute =
   DashboardNavbarAdminMetricsRouteImport.update({
     id: '/metrics',
@@ -213,6 +211,7 @@ export interface FileRoutesByFullPath {
   '/api/webhook/chargily/$': typeof ApiWebhookChargilySplatRoute
   '/dashboard/admin/contacts': typeof DashboardNavbarAdminContactsRoute
   '/dashboard/admin/metrics': typeof DashboardNavbarAdminMetricsRoute
+  '/dashboard/admin/payments': typeof DashboardNavbarAdminPaymentsRoute
   '/dashboard/admin/student-verifications': typeof DashboardNavbarAdminStudentVerificationsRoute
   '/dashboard/admin/users': typeof DashboardNavbarAdminUsersRoute
   '/dashboard/project/$projectId': typeof DashboardNavbarProjectProjectIdRoute
@@ -241,6 +240,7 @@ export interface FileRoutesByTo {
   '/api/webhook/chargily/$': typeof ApiWebhookChargilySplatRoute
   '/dashboard/admin/contacts': typeof DashboardNavbarAdminContactsRoute
   '/dashboard/admin/metrics': typeof DashboardNavbarAdminMetricsRoute
+  '/dashboard/admin/payments': typeof DashboardNavbarAdminPaymentsRoute
   '/dashboard/admin/student-verifications': typeof DashboardNavbarAdminStudentVerificationsRoute
   '/dashboard/admin/users': typeof DashboardNavbarAdminUsersRoute
   '/dashboard/project/$projectId': typeof DashboardNavbarProjectProjectIdRoute
@@ -253,7 +253,6 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
-  '/dashboard': typeof DashboardRouteWithChildren
   '/dashboard/_navbar': typeof DashboardNavbarRouteRouteWithChildren
   '/payment/failure': typeof PaymentFailureRoute
   '/payment/success': typeof PaymentSuccessRoute
@@ -272,6 +271,7 @@ export interface FileRoutesById {
   '/api/webhook/chargily/$': typeof ApiWebhookChargilySplatRoute
   '/dashboard/_navbar/admin/contacts': typeof DashboardNavbarAdminContactsRoute
   '/dashboard/_navbar/admin/metrics': typeof DashboardNavbarAdminMetricsRoute
+  '/dashboard/_navbar/admin/payments': typeof DashboardNavbarAdminPaymentsRoute
   '/dashboard/_navbar/admin/student-verifications': typeof DashboardNavbarAdminStudentVerificationsRoute
   '/dashboard/_navbar/admin/users': typeof DashboardNavbarAdminUsersRoute
   '/dashboard/_navbar/project/$projectId': typeof DashboardNavbarProjectProjectIdRoute
@@ -303,6 +303,7 @@ export interface FileRouteTypes {
     | '/api/webhook/chargily/$'
     | '/dashboard/admin/contacts'
     | '/dashboard/admin/metrics'
+    | '/dashboard/admin/payments'
     | '/dashboard/admin/student-verifications'
     | '/dashboard/admin/users'
     | '/dashboard/project/$projectId'
@@ -331,6 +332,7 @@ export interface FileRouteTypes {
     | '/api/webhook/chargily/$'
     | '/dashboard/admin/contacts'
     | '/dashboard/admin/metrics'
+    | '/dashboard/admin/payments'
     | '/dashboard/admin/student-verifications'
     | '/dashboard/admin/users'
     | '/dashboard/project/$projectId'
@@ -342,7 +344,6 @@ export interface FileRouteTypes {
     | '/login'
     | '/privacy'
     | '/terms'
-    | '/dashboard'
     | '/dashboard/_navbar'
     | '/payment/failure'
     | '/payment/success'
@@ -361,6 +362,7 @@ export interface FileRouteTypes {
     | '/api/webhook/chargily/$'
     | '/dashboard/_navbar/admin/contacts'
     | '/dashboard/_navbar/admin/metrics'
+    | '/dashboard/_navbar/admin/payments'
     | '/dashboard/_navbar/admin/student-verifications'
     | '/dashboard/_navbar/admin/users'
     | '/dashboard/_navbar/project/$projectId'
@@ -373,7 +375,6 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
-  DashboardRoute: typeof DashboardRouteWithChildren
   PaymentFailureRoute: typeof PaymentFailureRoute
   PaymentSuccessRoute: typeof PaymentSuccessRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -385,13 +386,6 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/dashboard': {
-      id: '/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof DashboardRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/terms': {
       id: '/terms'
       path: '/terms'
@@ -457,7 +451,7 @@ declare module '@tanstack/react-router' {
     }
     '/dashboard/_navbar': {
       id: '/dashboard/_navbar'
-      path: '/dashboard'
+      path: ''
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardNavbarRouteRouteImport
       parentRoute: typeof DashboardRoute
@@ -560,6 +554,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardNavbarAdminStudentVerificationsRouteImport
       parentRoute: typeof DashboardNavbarAdminRouteRoute
     }
+    '/dashboard/_navbar/admin/payments': {
+      id: '/dashboard/_navbar/admin/payments'
+      path: '/payments'
+      fullPath: '/dashboard/admin/payments'
+      preLoaderRoute: typeof DashboardNavbarAdminPaymentsRouteImport
+      parentRoute: typeof DashboardNavbarAdminRouteRoute
+    }
     '/dashboard/_navbar/admin/metrics': {
       id: '/dashboard/_navbar/admin/metrics'
       path: '/metrics'
@@ -584,66 +585,6 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface DashboardNavbarAdminRouteRouteChildren {
-  DashboardNavbarAdminContactsRoute: typeof DashboardNavbarAdminContactsRoute
-  DashboardNavbarAdminMetricsRoute: typeof DashboardNavbarAdminMetricsRoute
-  DashboardNavbarAdminStudentVerificationsRoute: typeof DashboardNavbarAdminStudentVerificationsRoute
-  DashboardNavbarAdminUsersRoute: typeof DashboardNavbarAdminUsersRoute
-}
-
-const DashboardNavbarAdminRouteRouteChildren: DashboardNavbarAdminRouteRouteChildren =
-  {
-    DashboardNavbarAdminContactsRoute: DashboardNavbarAdminContactsRoute,
-    DashboardNavbarAdminMetricsRoute: DashboardNavbarAdminMetricsRoute,
-    DashboardNavbarAdminStudentVerificationsRoute:
-      DashboardNavbarAdminStudentVerificationsRoute,
-    DashboardNavbarAdminUsersRoute: DashboardNavbarAdminUsersRoute,
-  }
-
-const DashboardNavbarAdminRouteRouteWithChildren =
-  DashboardNavbarAdminRouteRoute._addFileChildren(
-    DashboardNavbarAdminRouteRouteChildren,
-  )
-
-interface DashboardNavbarRouteRouteChildren {
-  DashboardNavbarAdminRouteRoute: typeof DashboardNavbarAdminRouteRouteWithChildren
-  DashboardNavbarCreateRoute: typeof DashboardNavbarCreateRoute
-  DashboardNavbarGenerationsRoute: typeof DashboardNavbarGenerationsRoute
-  DashboardNavbarPlansRoute: typeof DashboardNavbarPlansRoute
-  DashboardNavbarProjectsRoute: typeof DashboardNavbarProjectsRoute
-  DashboardNavbarSettingsRoute: typeof DashboardNavbarSettingsRoute
-  DashboardNavbarStudentRoute: typeof DashboardNavbarStudentRoute
-  DashboardNavbarProjectProjectIdRoute: typeof DashboardNavbarProjectProjectIdRoute
-}
-
-const DashboardNavbarRouteRouteChildren: DashboardNavbarRouteRouteChildren = {
-  DashboardNavbarAdminRouteRoute: DashboardNavbarAdminRouteRouteWithChildren,
-  DashboardNavbarCreateRoute: DashboardNavbarCreateRoute,
-  DashboardNavbarGenerationsRoute: DashboardNavbarGenerationsRoute,
-  DashboardNavbarPlansRoute: DashboardNavbarPlansRoute,
-  DashboardNavbarProjectsRoute: DashboardNavbarProjectsRoute,
-  DashboardNavbarSettingsRoute: DashboardNavbarSettingsRoute,
-  DashboardNavbarStudentRoute: DashboardNavbarStudentRoute,
-  DashboardNavbarProjectProjectIdRoute: DashboardNavbarProjectProjectIdRoute,
-}
-
-const DashboardNavbarRouteRouteWithChildren =
-  DashboardNavbarRouteRoute._addFileChildren(DashboardNavbarRouteRouteChildren)
-
-interface DashboardRouteChildren {
-  DashboardNavbarRouteRoute: typeof DashboardNavbarRouteRouteWithChildren
-  DashboardIndexRoute: typeof DashboardIndexRoute
-}
-
-const DashboardRouteChildren: DashboardRouteChildren = {
-  DashboardNavbarRouteRoute: DashboardNavbarRouteRouteWithChildren,
-  DashboardIndexRoute: DashboardIndexRoute,
-}
-
-const DashboardRouteWithChildren = DashboardRoute._addFileChildren(
-  DashboardRouteChildren,
-)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
@@ -651,7 +592,6 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
-  DashboardRoute: DashboardRouteWithChildren,
   PaymentFailureRoute: PaymentFailureRoute,
   PaymentSuccessRoute: PaymentSuccessRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,

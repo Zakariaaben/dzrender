@@ -10,7 +10,8 @@ import {
     BarChart3,
     GraduationCap,
     MessageSquare,
-    Users
+    Users,
+    CreditCard
 } from "lucide-react"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { authClient } from "@/lib/auth-client"
@@ -66,6 +67,11 @@ const adminItems = [
         title: "Utilisateurs",
         url: "/dashboard/admin/users",
         icon: Users,
+    },
+    {
+        title: "Paiements",
+        url: "/dashboard/admin/payments",
+        icon: CreditCard,
     },
     {
         title: "Metrics",
