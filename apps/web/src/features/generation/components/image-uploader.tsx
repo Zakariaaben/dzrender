@@ -142,7 +142,7 @@ export function ImageUploader({
                                                     {isUploading ? "Téléversement en cours..." : "Cliquez ou glissez une image"}
                                                 </p>
                                                 <p className="text-xs text-muted-foreground/80">
-                                                    JPG, PNG (Max 4MB)
+                                                    JPG, PNG (Max 2MB)
                                                 </p>
                                             </div>
                                         </div>

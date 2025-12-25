@@ -85,9 +85,9 @@ export function DocumentUploader({
                                                     {isPdf ? (
                                                         <FileText className="h-5 w-5 text-primary" />
                                                     ) : (
-                                                        <img 
-                                                            src={previewUrl} 
-                                                            alt="Preview" 
+                                                        <img
+                                                            src={previewUrl}
+                                                            alt="Preview"
                                                             className="h-full w-full object-cover rounded-lg"
                                                         />
                                                     )}
@@ -96,7 +96,7 @@ export function DocumentUploader({
                                                     <p className="text-sm font-medium truncate">Document téléchargé</p>
                                                     <p className="text-xs text-muted-foreground truncate">Prêt à être envoyé</p>
                                                 </div>
-                                                
+
                                                 {!isUploading && (
                                                     <Button
                                                         type="button"
@@ -137,7 +137,7 @@ export function DocumentUploader({
                                                     {isUploading ? "Téléversement..." : "Cliquez pour sélectionner"}
                                                 </p>
                                                 <p className="text-xs text-muted-foreground/80">
-                                                    JPG, PNG, PDF (Max 4MB)
+                                                    JPG, PNG, PDF (Max 2MB)
                                                 </p>
                                             </div>
                                         </div>
