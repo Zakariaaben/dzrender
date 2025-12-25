@@ -9,9 +9,10 @@ import {
     DialogTrigger,
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useTRPC } from "@/utils/trpc";
+import { useCreateGeneration } from "@/hooks/use-create-generation";
 import type { BranchingDialogProps } from "./types";
 import { useBranchingForm } from "./use-branching-form";
 import {
@@ -22,7 +23,6 @@ import {
 } from "./tabs";
 import { DialogFooter } from "./dialog-footer";
 import { GitBranchIcon, Palette, Image, Upload, MessageSquare, type LucideIcon } from "lucide-react";
-import { Route } from "@/routes/__root"
 
 // Tab configuration
 type TabId = "style" | "source" | "additional" | "prompt";
@@ -70,7 +70,7 @@ export function BranchingDialog({ parentNode, projectId, trigger }: Omit<Branchi
     const [open, setOpen] = useState(false);
     const [activeTab, setActiveTab] = useState<TabId>("style");
     const trpc = useTRPC();
-    const queryClient = Route.useRouteContext().queryClient;
+    const queryClient = useQueryClient();
 
     // Fetch user credits internally
     const { data: creditsData } = useQuery(trpc.credits.getRemaining.queryOptions());
@@ -78,11 +78,10 @@ export function BranchingDialog({ parentNode, projectId, trigger }: Omit<Branchi
 
     const form = useBranchingForm({ parentNode });
 
-    const createGeneration = useMutation({
-        ...trpc.generations.create.mutationOptions(),
+    const createGeneration = useCreateGeneration({
         onSuccess: () => {
             toast.success("Génération lancée !");
-            setOpen(false); // Close dialog on success
+            setOpen(false);
             queryClient.invalidateQueries({
                 queryKey: trpc.projects.getById.queryKey({ id: projectId })
             });

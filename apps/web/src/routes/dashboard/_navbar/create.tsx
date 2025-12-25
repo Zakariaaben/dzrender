@@ -15,7 +15,8 @@ import {
   PreviewPanel
 } from "@/features/generation"
 import { useTRPC } from "@/utils/trpc"
-import { useMutation, useQuery } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
+import { useCreateGeneration } from "@/hooks/use-create-generation"
 import { useGenerationStatus } from "@/hooks/use-generation-status"
 import { Label } from "@/components/ui/label"
 import {
@@ -44,7 +45,7 @@ function RouteComponent() {
   const [generatedImage, setGeneratedImage] = React.useState<string | null>(null)
 
   const trpc = useTRPC()
-  const createGenerationMutation = useMutation(trpc.generations.create.mutationOptions())
+  const createGenerationMutation = useCreateGeneration()
   const { data: projects } = useQuery(trpc.projects.getAll.queryOptions())
 
   // Polling hook for tracking generation status

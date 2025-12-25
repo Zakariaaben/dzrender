@@ -62,21 +62,6 @@ export const auth = betterAuth({
 		window: 60, // 60 seconds default window
 		max: 100, // 100 requests per minute default
 		storage: "memory",
-		customRules: {
-			// Stricter limits for auth endpoints to prevent brute force
-			"/sign-in/*": {
-				window: 60,
-				max: 10, // 10 sign-in attempts per minute
-			},
-			"/sign-up/*": {
-				window: 60,
-				max: 5, // 5 sign-up attempts per minute
-			},
-			"/callback/*": {
-				window: 60,
-				max: 10, // 10 OAuth callbacks per minute
-			},
-		},
 	},
 	plugins: [
 		reactStartCookies(),

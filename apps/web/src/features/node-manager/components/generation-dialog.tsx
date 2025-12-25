@@ -21,7 +21,8 @@ import {
 } from "@/components/ui/dialog";
 
 import { Sparkles, Loader2 } from "lucide-react";
-import { useMutation } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
+import { useCreateGeneration } from "@/hooks/use-create-generation";
 import {
     getEnabledGenerationTypes,
     getEnabledResolutions,
@@ -30,7 +31,6 @@ import {
     type GenerationTypeId,
     type ResolutionId,
 } from "@dzrender/config/client";
-import { Route } from "@/routes/__root"
 
 
 interface GenerationDialogProps {
@@ -56,9 +56,8 @@ export function GenerationDialog({
     const aspectRatios = getEnabledAspectRatios();
 
     const trpc = useTRPC();
-    const queryClient = Route.useRouteContext().queryClient;
-    const createGeneration = useMutation({
-        ...trpc.generations.create.mutationOptions(),
+    const queryClient = useQueryClient();
+    const createGeneration = useCreateGeneration({
         onSuccess: () => {
             toast.success("Génération lancée");
             onOpenChange(false);

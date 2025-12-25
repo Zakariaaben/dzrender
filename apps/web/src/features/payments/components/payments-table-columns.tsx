@@ -15,8 +15,8 @@ export type PaymentTableRow = {
     discountDzd: number | null
     amountPaidDzd: number
     status: "pending" | "paid" | "failed" | "expired" | "canceled"
-    createdAt: Date
-    paidAt: Date | null
+    createdAt: string
+    paidAt: string | null
     userName: string | null
     userEmail: string | null
 }
