@@ -14,7 +14,7 @@ const PACKS_CONFIG = {
         id: "decouverte",
         name: "5 Crédits",
         credits: 5,
-        price: 400,
+        price: 500,
         displayPrice: "400 DA",
         originalPrice: null,
         discount: null,
@@ -28,10 +28,10 @@ const PACKS_CONFIG = {
         id: "professionnel",
         name: "40 Crédits",
         credits: 40,
-        price: 2500,
-        displayPrice: "2 500 DA",
-        originalPrice: 2800,
-        discount: 0.11, // ~11% discount
+        price: 3200,
+        displayPrice: "3 200 DA",
+        originalPrice: 4000,
+        discount: 0.20, // ~20% discount
         features: ["Idéal pour les professionnels", "Sans expiration"],
         tag: "Meilleur rapport",
         highlighted: true,

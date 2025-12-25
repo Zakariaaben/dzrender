@@ -1,10 +1,10 @@
-import { AppSidebar, Loader } from "@/features/layout";
+import { AppSidebar, Loader, ImpersonationBanner } from "@/features/layout";
 import {
 	SidebarInset,
 	SidebarProvider,
 	SidebarTrigger,
 } from "@/components/ui/sidebar";
-import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
+import { Outlet, createFileRoute } from "@tanstack/react-router";
 import { Separator } from "@/components/ui/separator";
 import { authClient } from "@/lib/auth-client";
 
@@ -42,6 +42,7 @@ function RouteComponent() {
 					<Outlet />
 				</div>
 			</SidebarInset>
+			<ImpersonationBanner />
 		</SidebarProvider>
 	)
 }

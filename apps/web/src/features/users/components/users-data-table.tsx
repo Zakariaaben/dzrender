@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react"
-import { useQuery } from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import {
     useReactTable,
     getCoreRowModel,
@@ -19,9 +19,13 @@ import { UserStatsSheet } from "./user-stats-sheet"
 import { UserCreditsDialog } from "./user-credits-dialog"
 import { UserBanDialog } from "./user-ban-dialog"
 import { useNavigate } from "@tanstack/react-router"
+import { useRouter } from "@tanstack/react-router"
 
 export function UsersDataTable() {
+    const queryClient = useQueryClient()
     const navigate = useNavigate()
+    const { refetch: refetchSession } = authClient.useSession()
+
 
     const [pagination, setPagination] = useState<PaginationState>({
         pageIndex: 0,
@@ -89,9 +93,14 @@ export function UsersDataTable() {
 
     const handleImpersonate = async (user: UserTableRow) => {
         try {
-            await authClient.admin.impersonateUser({ userId: user.id })
+            await authClient.admin.impersonateUser({ userId: user.id }, {
+                onSuccess: async () => {
+                    navigate({ to: "/dashboard/create" })
+                    await queryClient.invalidateQueries()
+                    refetchSession()
+                }
+            })
             toast.success(`Vous impersonnez maintenant ${user.name || user.email}`)
-            navigate({ to: "/dashboard/create" })
         } catch (error: unknown) {
             const message = error instanceof Error ? error.message : "Impossible d'impersonner l'utilisateur"
             toast.error(message)

@@ -2,11 +2,11 @@ import { studentDiscountConfigSchema, type StudentDiscountConfig } from "../sche
 
 const STUDENT_DISCOUNT_CONFIG = {
     enabled: true,
-    discountPercent: 15,
+    discountPercent: 10,
     validityDays: 365,
     label: "Offre Étudiants",
     linkText: "Vous êtes étudiant ?",
-    badgeText: "-15% Étudiants",
+    badgeText: "-10% Étudiants",
 } as const satisfies StudentDiscountConfig
 
 studentDiscountConfigSchema.parse(STUDENT_DISCOUNT_CONFIG)

@@ -130,9 +130,19 @@ function PlanCard({ pack, onSubscribe, isLoading, disabled, isStudent }: PlanCar
             </div>
 
             <div className="px-6 py-5 border-t border-border/50 mt-4">
-                <div className="flex items-baseline gap-1.5">
+                <div className="flex items-baseline gap-2">
                     <span className="text-2xl font-bold text-foreground">{discountedPrice.toLocaleString('fr-FR')}</span>
                     <span className="text-sm text-muted-foreground">DA</span>
+                    {pack.originalPrice && (
+                        <>
+                            <span className="text-base text-muted-foreground/60 line-through">
+                                {pack.originalPrice.toLocaleString('fr-FR')} DA
+                            </span>
+                            <span className="text-xs font-medium text-emerald-600 dark:text-emerald-500 bg-emerald-500/10 px-1.5 py-0.5 rounded">
+                                -{Math.round(((pack.originalPrice - pack.price) / pack.originalPrice) * 100)}%
+                            </span>
+                        </>
+                    )}
                 </div>
                 
                 {isStudent && (
