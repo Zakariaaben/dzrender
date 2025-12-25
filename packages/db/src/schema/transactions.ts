@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, integer, pgEnum } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, integer, pgEnum, index, uniqueIndex } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { user } from "./auth";
 
@@ -15,7 +15,13 @@ export const transaction = pgTable("transaction", {
     status: transactionStatusEnum("status").notNull().default("SUCCESS"),
     referenceId: text("reference_id"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => [
+    index("idx_transaction_user_created").on(table.userId, table.createdAt),
+    index("idx_transaction_reference").on(table.referenceId),
+    // Prevent duplicate successful purchases for same checkout
+    uniqueIndex("idx_transaction_unique_purchase")
+        .on(table.referenceId, table.type, table.status),
+]);
 
 export const transactionRelations = relations(transaction, ({ one }) => ({
     user: one(user, {

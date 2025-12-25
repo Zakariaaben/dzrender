@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, uuid, index } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { user } from "./auth";
 import { generation } from "./generations";
@@ -14,7 +14,10 @@ export const project = pgTable("project", {
     expiresAt: timestamp("expires_at"), // null = never expires (for premium users)
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+}, (table) => [
+    index("idx_project_user").on(table.userId, table.createdAt),
+    index("idx_project_expires").on(table.expiresAt),
+]);
 
 export const projectRelations = relations(project, ({ one, many }) => ({
     user: one(user, {

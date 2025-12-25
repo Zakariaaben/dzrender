@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, pgEnum, uuid, boolean } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, pgEnum, uuid, boolean, index } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { user } from "./auth";
 
@@ -30,7 +30,10 @@ export const studentVerificationRequest = pgTable("student_verification_request"
     reviewedAt: timestamp("reviewed_at"),
     
     createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => [
+    index("idx_student_verification_user").on(table.userId, table.createdAt),
+    index("idx_student_verification_status").on(table.status),
+]);
 
 export const studentVerificationRequestRelations = relations(studentVerificationRequest, ({ one }) => ({
     user: one(user, {

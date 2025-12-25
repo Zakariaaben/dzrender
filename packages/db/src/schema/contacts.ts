@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, pgEnum, uuid } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, pgEnum, uuid, index } from "drizzle-orm/pg-core";
 
 export const contactStatusEnum = pgEnum("contact_status", [
 	"unread",
@@ -22,7 +22,10 @@ export const contact = pgTable("contact", {
 	status: contactStatusEnum("status").default("unread").notNull(),
 	createdAt: timestamp("created_at").defaultNow().notNull(),
 	readAt: timestamp("read_at"),
-});
+}, (table) => [
+	index("idx_contact_created").on(table.createdAt),
+	index("idx_contact_status").on(table.status),
+]);
 
 export type Contact = typeof contact.$inferSelect;
 export type NewContact = typeof contact.$inferInsert;

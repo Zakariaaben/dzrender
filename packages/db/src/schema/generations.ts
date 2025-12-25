@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, pgEnum, integer, uuid, jsonb, type PgColumn } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, pgEnum, integer, uuid, jsonb, type PgColumn, index } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { user } from "./auth";
 import { project } from "./projects";
@@ -47,7 +47,12 @@ export const generation = pgTable("generation", {
     // Timestamps
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull().$onUpdate(() => new Date()),
-});
+}, (table) => [
+    index("idx_generation_user_created").on(table.userId, table.createdAt),
+    index("idx_generation_project").on(table.projectId),
+    index("idx_generation_status").on(table.status),
+    index("idx_generation_parent").on(table.parentId),
+]);
 
 // ============================================================================
 // Generation Images Table (multi-image support)
