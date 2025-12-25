@@ -28,8 +28,8 @@ export const studentsRouter = router({
         const latestRequest = await getLatestStudentVerificationByUserQuery(db, userId)
 
         return {
-            isStudent: user?.isStudent ?? false,
-            studentExpiresAt: user?.studentExpiresAt ?? null,
+            isStudent: user?.is_student ?? false,
+            studentExpiresAt: user?.student_expires_at ?? null,
             latestRequest: latestRequest ?? null,
         }
     }),
@@ -71,7 +71,7 @@ export const studentsRouter = router({
             }
 
             const user = await getUserByIdQuery(db, userId)
-            if (user?.isStudent && user.studentExpiresAt && user.studentExpiresAt > new Date()) {
+            if (user?.is_student && user.student_expires_at && user.student_expires_at > new Date()) {
                 throw new TRPCError({
                     code: "CONFLICT",
                     message: "Vous êtes déjà vérifié comme étudiant.",

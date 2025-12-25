@@ -114,9 +114,9 @@ export const approveStudentVerificationQuery = async (
         await tx
             .update(schema.user)
             .set({
-                isStudent: true,
-                studentVerifiedAt: new Date(),
-                studentExpiresAt,
+                is_student: true,
+                student_verified_at: new Date(),
+                student_expires_at: studentExpiresAt,
             })
             .where(eq(schema.user.id, request.userId))
 

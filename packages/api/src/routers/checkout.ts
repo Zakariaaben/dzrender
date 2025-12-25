@@ -22,10 +22,10 @@ interface ChargilyCheckoutParams {
 	percentage_discount?: number
 }
 
-const isValidStudent = (user: { isStudent: boolean | null; studentExpiresAt: Date | null }) => {
-	if (!user.isStudent) return false
-	if (!user.studentExpiresAt) return false
-	return user.studentExpiresAt > new Date()
+const isValidStudent = (user: { is_student: boolean | null; student_expires_at: Date | null }) => {
+	if (!user.is_student) return false
+	if (!user.student_expires_at) return false
+	return user.student_expires_at > new Date()
 }
 
 export const checkoutRouter = router({
@@ -35,12 +35,12 @@ export const checkoutRouter = router({
 			const userId = ctx.session.user.id
 			const pack = getPackById(input.packId)
 
-		const metadata: CheckoutMetadata = {
-			userId,
-			packId: input.packId,
-			credits: pack.credits,
-			priceDzd: pack.price,
-		}
+			const metadata: CheckoutMetadata = {
+				userId,
+				packId: input.packId,
+				credits: pack.credits,
+				priceDzd: pack.price,
+			}
 
 			const checkoutParams: ChargilyCheckoutParams = {
 				amount: pack.price,

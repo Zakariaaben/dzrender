@@ -15,9 +15,9 @@ export const user = pgTable("user", {
 	banned: boolean("banned").default(false),
 	banReason: text("ban_reason"),
 	banExpires: timestamp("ban_expires"),
-	isStudent: boolean("is_student").default(false),
-	studentVerifiedAt: timestamp("student_verified_at"),
-	studentExpiresAt: timestamp("student_expires_at"),
+	is_student: boolean("is_student").default(false),
+	student_verified_at: timestamp("student_verified_at"),
+	student_expires_at: timestamp("student_expires_at"),
 	createdAt: timestamp("created_at").notNull(),
 	updatedAt: timestamp("updated_at").notNull(),
 });

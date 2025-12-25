@@ -62,6 +62,7 @@ export const auth = betterAuth({
 		window: 60, // 60 seconds default window
 		max: 100, // 100 requests per minute default
 		storage: "memory",
+
 	},
 	plugins: [
 		reactStartCookies(),

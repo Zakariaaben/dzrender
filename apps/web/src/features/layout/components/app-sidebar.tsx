@@ -231,7 +231,7 @@ export function AppSidebar() {
                                     authClient.signOut({
                                         fetchOptions: {
                                             onSuccess: () => {
-                                                queryClient.invalidateQueries({ queryKey: ['getUser'] })
+                                                queryClient.setQueryData(['getUser'], null)
                                                 navigate({ to: "/" })
                                             }
                                         }
