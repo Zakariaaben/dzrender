@@ -168,7 +168,6 @@ function HeroFallback() {
                         <div className="h-8 bg-muted border-t flex items-center px-4 justify-between text-[10px] font-mono text-muted-foreground">
                             <div className="flex gap-4">
                                 <span>PRET</span>
-                                <span>GEMINI-FLASH-2.5</span>
                                 <span>24ms</span>
                             </div>
                             <div>
@@ -362,7 +361,6 @@ function HeroContent() {
                         <div className="h-8 bg-muted border-t flex items-center px-4 justify-between text-[10px] font-mono text-muted-foreground">
                             <div className="flex gap-4">
                                 <span>PRET</span>
-                                <span>GEMINI-FLASH-2.5</span>
                                 <span>24ms</span>
                             </div>
                             <div>

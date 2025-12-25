@@ -82,6 +82,11 @@ export {
     type UpdateUserCreditsInput,
     deductUserCreditsInputSchema,
     type DeductUserCreditsInput,
+    adjustUserCreditsInputSchema,
+    type AdjustUserCreditsInput,
+    getUserStatsInputSchema,
+    type GetUserStatsInput,
+    type UserStats,
 } from "./users"
 
 export {

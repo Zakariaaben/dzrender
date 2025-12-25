@@ -1,6 +1,7 @@
-import { eq, sql, gte, and } from "drizzle-orm"
+import { eq, sql, gte, and, count, sum } from "drizzle-orm"
 import type { DbOrTx } from ".."
 import * as schema from "../schema"
+import type { UserStats } from "@dzrender/schemas"
 
 export const getUserCreditsQuery = async (db: DbOrTx, userId: string) => {
     const result = await db.query.user.findFirst({
@@ -59,6 +60,70 @@ export const addCreditsAtomicQuery = async (
     const [result] = await db
         .update(schema.user)
         .set({ credits: sql`${schema.user.credits} + ${input.amount}` })
+        .where(eq(schema.user.id, input.userId))
+        .returning({ credits: schema.user.credits })
+
+    return result?.credits ?? 0
+}
+
+export const getUserStatsQuery = async (
+    db: DbOrTx,
+    userId: string
+): Promise<UserStats> => {
+    const [generationsResult] = await db
+        .select({
+            total: count(),
+            completed: count(
+                sql`CASE WHEN ${schema.generation.status} = 'completed' THEN 1 END`
+            ),
+            failed: count(
+                sql`CASE WHEN ${schema.generation.status} = 'failed' THEN 1 END`
+            ),
+            totalCost: sum(schema.generation.cost),
+            lastAt: sql<Date | null>`MAX(${schema.generation.createdAt})`,
+        })
+        .from(schema.generation)
+        .where(eq(schema.generation.userId, userId))
+
+    const [projectsResult] = await db
+        .select({ count: count() })
+        .from(schema.project)
+        .where(eq(schema.project.userId, userId))
+
+    const [purchasesResult] = await db
+        .select({
+            total: sum(schema.transaction.amount),
+            lastAt: sql<Date | null>`MAX(${schema.transaction.createdAt})`,
+        })
+        .from(schema.transaction)
+        .where(
+            and(
+                eq(schema.transaction.userId, userId),
+                eq(schema.transaction.type, "PURCHASE"),
+                eq(schema.transaction.status, "SUCCESS")
+            )
+        )
+
+    return {
+        userId,
+        generationsCount: generationsResult?.total ?? 0,
+        completedGenerationsCount: Number(generationsResult?.completed ?? 0),
+        failedGenerationsCount: Number(generationsResult?.failed ?? 0),
+        projectsCount: projectsResult?.count ?? 0,
+        totalCreditsSpent: Number(generationsResult?.totalCost ?? 0),
+        totalCreditsPurchased: Number(purchasesResult?.total ?? 0),
+        lastGenerationAt: generationsResult?.lastAt ?? null,
+        lastPurchaseAt: purchasesResult?.lastAt ?? null,
+    }
+}
+
+export const adjustUserCreditsQuery = async (
+    db: DbOrTx,
+    input: { userId: string; amount: number }
+): Promise<number> => {
+    const [result] = await db
+        .update(schema.user)
+        .set({ credits: sql`GREATEST(0, ${schema.user.credits} + ${input.amount})` })
         .where(eq(schema.user.id, input.userId))
         .returning({ credits: schema.user.credits })
 

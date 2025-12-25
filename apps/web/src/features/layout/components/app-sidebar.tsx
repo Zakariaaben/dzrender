@@ -9,7 +9,8 @@ import {
     Sparkles,
     BarChart3,
     GraduationCap,
-    MessageSquare
+    MessageSquare,
+    Users
 } from "lucide-react"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { authClient } from "@/lib/auth-client"
@@ -61,6 +62,11 @@ const items = [
 ] as const
 
 const adminItems = [
+    {
+        title: "Utilisateurs",
+        url: "/dashboard/admin/users",
+        icon: Users,
+    },
     {
         title: "Metrics",
         url: "/dashboard/admin/metrics",
