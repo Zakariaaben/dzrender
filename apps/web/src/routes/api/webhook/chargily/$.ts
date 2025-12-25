@@ -100,8 +100,15 @@ export const Route = createFileRoute('/api/webhook/chargily/$')({
 
         const pack = getPackById(metadata.packId);
         if (!pack || pack.credits !== metadata.credits) {
-          console.error('[Webhook] Pack mismatch - possible tampering');
+          console.error('[Webhook] Pack mismatch', { packId: metadata.packId, eventId: event.id });
           return new Response('Invalid pack data', { status: 400 });
+        }
+
+        const expectedAmount = metadata.priceDzd;
+        const actualAmount = event.data.amount_without_discount ?? event.data.amount;
+        if (actualAmount !== expectedAmount) {
+          console.error('[Webhook] Amount mismatch', { expected: expectedAmount, actual: actualAmount, eventId: event.id });
+          return new Response('Amount mismatch', { status: 400 });
         }
 
         switch (event.type) {
@@ -138,14 +145,14 @@ export const Route = createFileRoute('/api/webhook/chargily/$')({
             );
             
             if (error) {
-              console.error('[Webhook] Payment processing failed');
+              console.error('[Webhook] Payment processing failed', { eventId: event.id, userId: metadata.userId, error });
               return new Response('Internal server error', { status: 500 });
             }
             break;
           }
 
           case 'checkout.failed': {
-            await tryCatch(
+            const [error] = await tryCatch(
               db.insert(schema.transaction).values({
                 userId: metadata.userId,
                 amount: metadata.credits,
@@ -154,11 +161,14 @@ export const Route = createFileRoute('/api/webhook/chargily/$')({
                 referenceId: event.data.id,
               })
             );
+            if (error) {
+              console.error('[Webhook] Failed to record failed transaction', { eventId: event.id, error });
+            }
             break;
           }
 
           case 'checkout.expired': {
-            await tryCatch(
+            const [error] = await tryCatch(
               db.insert(schema.transaction).values({
                 userId: metadata.userId,
                 amount: metadata.credits,
@@ -167,11 +177,14 @@ export const Route = createFileRoute('/api/webhook/chargily/$')({
                 referenceId: event.data.id,
               })
             );
+            if (error) {
+              console.error('[Webhook] Failed to record expired transaction', { eventId: event.id, error });
+            }
             break;
           }
 
           case 'checkout.canceled': {
-            await tryCatch(
+            const [error] = await tryCatch(
               db.insert(schema.transaction).values({
                 userId: metadata.userId,
                 amount: metadata.credits,
@@ -180,6 +193,9 @@ export const Route = createFileRoute('/api/webhook/chargily/$')({
                 referenceId: event.data.id,
               })
             );
+            if (error) {
+              console.error('[Webhook] Failed to record canceled transaction', { eventId: event.id, error });
+            }
             break;
           }
         }

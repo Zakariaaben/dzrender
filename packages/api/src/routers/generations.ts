@@ -1,5 +1,6 @@
 import { db } from "@dzrender/db"
 import {
+    countSourceImagesInProjectQuery,
     getAllGenerationsQuery,
     getGenerationByIdQuery,
     getGenerationWithChildrenQuery,
@@ -21,6 +22,8 @@ import { TRPCError } from "@trpc/server"
 import { protectedProcedure, router } from ".."
 import { deleteUploadThingFiles } from "../services/uploadthing"
 import { processGeneration } from "../services/generation-processor"
+
+const MAX_SOURCE_IMAGES_PER_PROJECT = 50
 
 function log(message: string, data?: Record<string, unknown>) {
     const timestamp = new Date().toISOString()
@@ -66,6 +69,16 @@ export const generationsRouter = router({
         .input(createSourceInputSchema)
         .mutation(async ({ ctx, input }) => {
             const userId = ctx.session.user.id
+
+            if (input.projectId) {
+                const sourceCount = await countSourceImagesInProjectQuery(db, input.projectId)
+                if (sourceCount >= MAX_SOURCE_IMAGES_PER_PROJECT) {
+                    throw new TRPCError({
+                        code: "FORBIDDEN",
+                        message: `Ce projet a atteint la limite de ${MAX_SOURCE_IMAGES_PER_PROJECT} images sources. Veuillez en supprimer pour en ajouter de nouvelles.`,
+                    })
+                }
+            }
 
             const generation = await insertGenerationQuery(db, {
                 userId,

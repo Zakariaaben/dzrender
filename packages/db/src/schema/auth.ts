@@ -10,7 +10,7 @@ export const user = pgTable("user", {
 	email: text("email").notNull().unique(),
 	emailVerified: boolean("email_verified").notNull(),
 	image: text("image"),
-	credits: integer().default(0),
+	credits: integer("credits").default(0),
 	role: text("role").default("user"),
 	banned: boolean("banned").default(false),
 	banReason: text("ban_reason"),

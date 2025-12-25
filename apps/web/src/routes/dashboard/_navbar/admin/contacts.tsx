@@ -80,7 +80,7 @@ function ContactsPage() {
 			email: contact.email,
 			subject: contact.subject,
 			message: contact.message,
-			createdAt: contact.createdAt,
+			createdAt: new Date(contact.createdAt),
 		})
 
 		if (contact.status === "unread") {

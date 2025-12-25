@@ -70,9 +70,9 @@ export type ImageRole = z.infer<typeof imageRoleSchema>
 // ============================================================================
 
 export const generationImageInputSchema = z.object({
-    imageUrl: z.string().url(),
+    imageUrl: z.url(),
     role: z.enum(["source", "additional"]),
-    description: z.string().optional(),
+    description: z.string().max(500).optional(),
 })
 export type GenerationImageInput = z.infer<typeof generationImageInputSchema>
 
@@ -85,14 +85,14 @@ export const createGenerationInputSchema = z.object({
     parentId: z.string().optional(),
     images: z.array(generationImageInputSchema).min(1),
     presets: presetsInputSchema,
-    prompt: z.string().optional(),
+    prompt: z.string().max(2000).optional(),
 })
 export type CreateGenerationInput = z.infer<typeof createGenerationInputSchema>
 
 export const createSourceInputSchema = z.object({
     projectId: z.string(),
     imageUrl: z.string().url(),
-    name: z.string().optional(),
+    name: z.string().max(200).optional(),
 })
 export type CreateSourceInput = z.infer<typeof createSourceInputSchema>
 
@@ -129,7 +129,7 @@ export const insertGenerationInputSchema = z.object({
     resolution: resolutionSchema,
     aspectRatio: aspectRatioSchema.optional(),
     presets: presetsInputSchema.optional(),
-    prompt: z.string().optional(),
+    prompt: z.string().max(2000).optional(),
     cost: z.number().int().min(0),
     status: generationStatusSchema.optional(),
 })
@@ -142,7 +142,7 @@ export const insertGenerationImageInputSchema = z.object({
     generationId: z.string(),
     imageUrl: z.string().url(),
     role: imageRoleSchema,
-    description: z.string().optional(),
+    description: z.string().max(500).optional(),
 })
 export type InsertGenerationImageInput = z.infer<typeof insertGenerationImageInputSchema>
 

@@ -33,6 +33,7 @@ import { Route as ApiCronCleanupRouteImport } from './routes/api/cron/cleanup'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as DashboardNavbarAdminRouteRouteImport } from './routes/dashboard/_navbar/admin/route'
 import { Route as DashboardNavbarProjectProjectIdRouteImport } from './routes/dashboard/_navbar/project/$projectId'
+import { Route as DashboardNavbarAdminUsersRouteImport } from './routes/dashboard/_navbar/admin/users'
 import { Route as DashboardNavbarAdminStudentVerificationsRouteImport } from './routes/dashboard/_navbar/admin/student-verifications'
 import { Route as DashboardNavbarAdminMetricsRouteImport } from './routes/dashboard/_navbar/admin/metrics'
 import { Route as DashboardNavbarAdminContactsRouteImport } from './routes/dashboard/_navbar/admin/contacts'
@@ -157,6 +158,12 @@ const DashboardNavbarProjectProjectIdRoute =
     path: '/project/$projectId',
     getParentRoute: () => DashboardNavbarRouteRoute,
   } as any)
+const DashboardNavbarAdminUsersRoute =
+  DashboardNavbarAdminUsersRouteImport.update({
+    id: '/users',
+    path: '/users',
+    getParentRoute: () => DashboardNavbarAdminRouteRoute,
+  } as any)
 const DashboardNavbarAdminStudentVerificationsRoute =
   DashboardNavbarAdminStudentVerificationsRouteImport.update({
     id: '/student-verifications',
@@ -207,6 +214,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/admin/contacts': typeof DashboardNavbarAdminContactsRoute
   '/dashboard/admin/metrics': typeof DashboardNavbarAdminMetricsRoute
   '/dashboard/admin/student-verifications': typeof DashboardNavbarAdminStudentVerificationsRoute
+  '/dashboard/admin/users': typeof DashboardNavbarAdminUsersRoute
   '/dashboard/project/$projectId': typeof DashboardNavbarProjectProjectIdRoute
 }
 export interface FileRoutesByTo {
@@ -234,6 +242,7 @@ export interface FileRoutesByTo {
   '/dashboard/admin/contacts': typeof DashboardNavbarAdminContactsRoute
   '/dashboard/admin/metrics': typeof DashboardNavbarAdminMetricsRoute
   '/dashboard/admin/student-verifications': typeof DashboardNavbarAdminStudentVerificationsRoute
+  '/dashboard/admin/users': typeof DashboardNavbarAdminUsersRoute
   '/dashboard/project/$projectId': typeof DashboardNavbarProjectProjectIdRoute
 }
 export interface FileRoutesById {
@@ -264,6 +273,7 @@ export interface FileRoutesById {
   '/dashboard/_navbar/admin/contacts': typeof DashboardNavbarAdminContactsRoute
   '/dashboard/_navbar/admin/metrics': typeof DashboardNavbarAdminMetricsRoute
   '/dashboard/_navbar/admin/student-verifications': typeof DashboardNavbarAdminStudentVerificationsRoute
+  '/dashboard/_navbar/admin/users': typeof DashboardNavbarAdminUsersRoute
   '/dashboard/_navbar/project/$projectId': typeof DashboardNavbarProjectProjectIdRoute
 }
 export interface FileRouteTypes {
@@ -294,6 +304,7 @@ export interface FileRouteTypes {
     | '/dashboard/admin/contacts'
     | '/dashboard/admin/metrics'
     | '/dashboard/admin/student-verifications'
+    | '/dashboard/admin/users'
     | '/dashboard/project/$projectId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -321,6 +332,7 @@ export interface FileRouteTypes {
     | '/dashboard/admin/contacts'
     | '/dashboard/admin/metrics'
     | '/dashboard/admin/student-verifications'
+    | '/dashboard/admin/users'
     | '/dashboard/project/$projectId'
   id:
     | '__root__'
@@ -350,6 +362,7 @@ export interface FileRouteTypes {
     | '/dashboard/_navbar/admin/contacts'
     | '/dashboard/_navbar/admin/metrics'
     | '/dashboard/_navbar/admin/student-verifications'
+    | '/dashboard/_navbar/admin/users'
     | '/dashboard/_navbar/project/$projectId'
   fileRoutesById: FileRoutesById
 }
@@ -533,6 +546,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardNavbarProjectProjectIdRouteImport
       parentRoute: typeof DashboardNavbarRouteRoute
     }
+    '/dashboard/_navbar/admin/users': {
+      id: '/dashboard/_navbar/admin/users'
+      path: '/users'
+      fullPath: '/dashboard/admin/users'
+      preLoaderRoute: typeof DashboardNavbarAdminUsersRouteImport
+      parentRoute: typeof DashboardNavbarAdminRouteRoute
+    }
     '/dashboard/_navbar/admin/student-verifications': {
       id: '/dashboard/_navbar/admin/student-verifications'
       path: '/student-verifications'
@@ -568,6 +588,7 @@ interface DashboardNavbarAdminRouteRouteChildren {
   DashboardNavbarAdminContactsRoute: typeof DashboardNavbarAdminContactsRoute
   DashboardNavbarAdminMetricsRoute: typeof DashboardNavbarAdminMetricsRoute
   DashboardNavbarAdminStudentVerificationsRoute: typeof DashboardNavbarAdminStudentVerificationsRoute
+  DashboardNavbarAdminUsersRoute: typeof DashboardNavbarAdminUsersRoute
 }
 
 const DashboardNavbarAdminRouteRouteChildren: DashboardNavbarAdminRouteRouteChildren =
@@ -576,6 +597,7 @@ const DashboardNavbarAdminRouteRouteChildren: DashboardNavbarAdminRouteRouteChil
     DashboardNavbarAdminMetricsRoute: DashboardNavbarAdminMetricsRoute,
     DashboardNavbarAdminStudentVerificationsRoute:
       DashboardNavbarAdminStudentVerificationsRoute,
+    DashboardNavbarAdminUsersRoute: DashboardNavbarAdminUsersRoute,
   }
 
 const DashboardNavbarAdminRouteRouteWithChildren =

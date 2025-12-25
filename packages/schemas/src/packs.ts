@@ -20,5 +20,6 @@ export const checkoutMetadataSchema = z.object({
     userId: z.string(),
     packId: packIdSchema,
     credits: z.number().int().positive(),
+    priceDzd: z.number().int().positive(),
 })
 export type CheckoutMetadata = z.infer<typeof checkoutMetadataSchema>

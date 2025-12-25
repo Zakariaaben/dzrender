@@ -8,7 +8,6 @@ import {
     type RowSelectionState,
 } from "@tanstack/react-table"
 import { DataTable } from "@/components/data-table/data-table"
-import { DataTablePagination } from "@/components/data-table/data-table-pagination"
 import { DataTableSkeleton } from "@/components/data-table/data-table-skeleton"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
@@ -178,8 +177,6 @@ export function UsersDataTable() {
             </div>
 
             <DataTable table={table} />
-
-            <DataTablePagination table={table} />
 
             <UserStatsSheet
                 user={statsUser}

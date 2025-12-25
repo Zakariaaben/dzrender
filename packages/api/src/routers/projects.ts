@@ -1,5 +1,6 @@
 import { db } from "@dzrender/db"
 import {
+    countUserProjectsQuery,
     getProjectsByUserQuery,
     getProjectByIdQuery,
     createProjectQuery,
@@ -7,8 +8,11 @@ import {
     deleteProjectQuery,
 } from "@dzrender/db/queries"
 import { createProjectInputSchema, updateProjectInputSchema, getProjectInputSchema, deleteProjectInputSchema } from "@dzrender/schemas"
+import { TRPCError } from "@trpc/server"
 import { protectedProcedure, router } from ".."
 import { deleteUploadThingFiles } from "../services/uploadthing"
+
+const MAX_PROJECTS_PER_USER = 20
 
 export const projectsRouter = router({
     getAll: protectedProcedure.query(async ({ ctx }) => {
@@ -24,6 +28,15 @@ export const projectsRouter = router({
     create: protectedProcedure
         .input(createProjectInputSchema)
         .mutation(async ({ ctx, input }) => {
+            const projectCount = await countUserProjectsQuery(db, ctx.session.user.id)
+
+            if (projectCount >= MAX_PROJECTS_PER_USER) {
+                throw new TRPCError({
+                    code: "FORBIDDEN",
+                    message: `Vous avez atteint la limite de ${MAX_PROJECTS_PER_USER} projets. Veuillez supprimer un projet existant.`,
+                })
+            }
+
             return createProjectQuery(db, { ...input, userId: ctx.session.user.id })
         }),
 

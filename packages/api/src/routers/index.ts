@@ -1,4 +1,4 @@
-import { protectedProcedure, publicProcedure, router, t } from "../index";
+import { publicProcedure, router, t } from "../index";
 import { checkoutRouter } from "./checkout";
 import { creditsRouter } from "./credits";
 import { generationsRouter } from "./generations";
@@ -6,16 +6,11 @@ import { projectsRouter } from "./projects";
 import { metricsRouter } from "./metrics";
 import { studentsRouter } from "./students";
 import { contactsRouter } from "./contacts";
+import { usersRouter } from "./users";
 
 export const appRouter = router({
 	healthCheck: publicProcedure.query(() => {
 		return "OK";
-	}),
-	privateData: protectedProcedure.query(({ ctx }) => {
-		return {
-			message: "This is private",
-			user: ctx.session.user,
-		};
 	}),
 	checkout: checkoutRouter,
 	credits: creditsRouter,
@@ -24,6 +19,7 @@ export const appRouter = router({
 	metrics: metricsRouter,
 	students: studentsRouter,
 	contacts: contactsRouter,
+	users: usersRouter,
 });
 
 export const createCaller = t.createCallerFactory(appRouter)

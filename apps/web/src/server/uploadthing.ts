@@ -31,6 +31,7 @@ export const uploadRouter = {
       const caller = createCaller({
         session: await auth.api.getSession({ headers: req.headers }),
         waitUntil: undefined,
+        clientIp: req.headers.get("x-forwarded-for") || "unknown",
       })
 
       const creditsData = await caller.credits.getRemaining();

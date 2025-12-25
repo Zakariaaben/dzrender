@@ -1,7 +1,7 @@
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
 import { NuqsAdapter } from 'nuqs/adapters/tanstack-router';
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+import { lazy, Suspense } from "react";
 
 import {
 	HeadContent,
@@ -9,7 +9,6 @@ import {
 	Scripts,
 	createRootRouteWithContext,
 } from "@tanstack/react-router";
-import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import appCss from "../index.css?url";
 import type { QueryClient } from "@tanstack/react-query";
 
@@ -17,6 +16,23 @@ import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import type { AppRouter } from "@dzrender/api/routers/index";
 import { getUser } from "@/functions/get-user";
 import { JsonLd } from "@/components/seo/json-ld";
+
+const TanStackRouterDevtools = import.meta.env.DEV
+	? lazy(() =>
+		import("@tanstack/react-router-devtools").then((mod) => ({
+			default: mod.TanStackRouterDevtools,
+		}))
+	)
+	: () => null;
+
+const ReactQueryDevtools = import.meta.env.DEV
+	? lazy(() =>
+		import("@tanstack/react-query-devtools").then((mod) => ({
+			default: mod.ReactQueryDevtools,
+		}))
+	)
+	: () => null;
+
 export interface RouterAppContext {
 	trpc: TRPCOptionsProxy<AppRouter>;
 	queryClient: QueryClient;
@@ -186,11 +202,13 @@ function RootDocument() {
 							<Outlet />
 						</div>
 						<Toaster richColors />
-						<JsonLd />
-					</ThemeProvider>
+					<JsonLd />
+				</ThemeProvider>
+				<Suspense>
 					<TanStackRouterDevtools position="bottom-left" />
 					<ReactQueryDevtools position="bottom" buttonPosition="bottom-right" />
-					<Scripts />
+				</Suspense>
+				<Scripts />
 				</NuqsAdapter>
 			</body>
 		</html>

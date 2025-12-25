@@ -14,10 +14,55 @@ import {
 import { TRPCError } from "@trpc/server";
 import { publicProcedure, adminProcedure, router } from "..";
 
+const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
+const RATE_LIMIT_MAX_REQUESTS = 5;
+const ipRequestMap = new Map<string, number[]>();
+
+function checkRateLimit(ip: string): boolean {
+	const now = Date.now();
+	const requests = ipRequestMap.get(ip) ?? [];
+	const recentRequests = requests.filter(
+		(timestamp) => now - timestamp < RATE_LIMIT_WINDOW_MS
+	);
+
+	if (recentRequests.length >= RATE_LIMIT_MAX_REQUESTS) {
+		ipRequestMap.set(ip, recentRequests);
+		return false;
+	}
+
+	recentRequests.push(now);
+	ipRequestMap.set(ip, recentRequests);
+	return true;
+}
+
+setInterval(() => {
+	const now = Date.now();
+	for (const [ip, requests] of ipRequestMap.entries()) {
+		const recentRequests = requests.filter(
+			(timestamp) => now - timestamp < RATE_LIMIT_WINDOW_MS
+		);
+		if (recentRequests.length === 0) {
+			ipRequestMap.delete(ip);
+		} else {
+			ipRequestMap.set(ip, recentRequests);
+		}
+	}
+}, 10 * 60 * 1000);
+
 export const contactsRouter = router({
 	submit: publicProcedure
 		.input(submitContactInputSchema)
-		.mutation(async ({ input }) => {
+		.mutation(async ({ input, ctx }) => {
+			const clientIp = ctx.clientIp ?? "unknown";
+
+			if (!checkRateLimit(clientIp)) {
+				throw new TRPCError({
+					code: "TOO_MANY_REQUESTS",
+					message:
+						"Trop de messages envoyés. Veuillez réessayer dans une heure.",
+				});
+			}
+
 			const contact = await insertContactQuery(db, {
 				name: input.name,
 				email: input.email,

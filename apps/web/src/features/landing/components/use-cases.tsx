@@ -30,7 +30,7 @@ function getPresetLabel(categoryId: PresetCategoryId, optionId: string): string 
 
 export function UseCases() {
     const [activeIndex, setActiveIndex] = useState(0)
-    const [direction, setDirection] = useState(0)
+    const [_, setDirection] = useState(0)
 
     const activeUseCase = USE_CASES[activeIndex]
     const generationType = getGenerationTypeById(activeUseCase.generationType as GenerationTypeId)
@@ -54,9 +54,9 @@ export function UseCases() {
 
     return (
         <section className="py-24 sm:py-32 bg-background relative overflow-hidden">
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/5 via-transparent to-transparent pointer-events-none" />
-            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-border to-transparent" />
-            <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-border to-transparent" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,var(--tw-gradient-stops))] from-primary/5 via-transparent to-transparent pointer-events-none" />
+            <div className="absolute top-0 left-0 right-0 h-px bg-linear-to-r from-transparent via-border to-transparent" />
+            <div className="absolute bottom-0 left-0 right-0 h-px bg-linear-to-r from-transparent via-border to-transparent" />
 
             <div className="container mx-auto px-4 relative z-10">
                 <div className="text-center mb-16 space-y-4">
@@ -100,7 +100,7 @@ export function UseCases() {
                 >
                     <div className="grid lg:grid-cols-[1fr_340px] gap-8">
                         <div className="relative">
-                            <div className="absolute -inset-3 bg-gradient-to-b from-primary/10 via-primary/5 to-transparent blur-2xl pointer-events-none" />
+                            <div className="absolute -inset-3 bg-linear-to-b from-primary/10 via-primary/5 to-transparent blur-2xl pointer-events-none" />
 
                             <div className="relative bg-card border shadow-2xl overflow-hidden">
                                 <div className="h-12 bg-muted/50 border-b flex items-center px-4 justify-between">
@@ -120,7 +120,7 @@ export function UseCases() {
                                     </Badge>
                                 </div>
 
-                                <div className="relative aspect-[16/10] overflow-hidden">
+                                <div className="relative aspect-16/10 overflow-hidden">
                                     <ComparisonSlider
                                         key={activeUseCase.id}
                                         beforeImage={activeUseCase.beforeImage}
@@ -249,7 +249,7 @@ export function UseCases() {
                                                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                                             />
                                             <div className={cn(
-                                                "absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 transition-opacity duration-300",
+                                                "absolute inset-0 bg-linear-to-t from-black/60 to-transparent opacity-0 transition-opacity duration-300",
                                                 idx !== activeIndex && "group-hover:opacity-100"
                                             )} />
                                         </button>

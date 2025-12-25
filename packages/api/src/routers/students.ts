@@ -18,10 +18,12 @@ import { TRPCError } from "@trpc/server"
 import { protectedProcedure, adminProcedure, router } from ".."
 import { deleteUploadThingFiles } from "../services/uploadthing"
 
+const RESUBMIT_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+
 export const studentsRouter = router({
     getMyVerificationStatus: protectedProcedure.query(async ({ ctx }) => {
         const userId = ctx.session.user.id
-        
+
         const user = await getUserByIdQuery(db, userId)
         const latestRequest = await getLatestStudentVerificationByUserQuery(db, userId)
 
@@ -38,7 +40,7 @@ export const studentsRouter = router({
             const userId = ctx.session.user.id
 
             const existingRequest = await getLatestStudentVerificationByUserQuery(db, userId)
-            
+
             if (existingRequest?.status === "pending") {
                 throw new TRPCError({
                     code: "CONFLICT",
@@ -46,11 +48,26 @@ export const studentsRouter = router({
                 })
             }
 
-            if (existingRequest?.status === "rejected" && !existingRequest.canResubmit) {
-                throw new TRPCError({
-                    code: "FORBIDDEN",
-                    message: "Votre demande a été rejetée. Veuillez contacter le support pour plus d'informations.",
-                })
+            if (existingRequest?.status === "rejected") {
+                if (!existingRequest.canResubmit) {
+                    throw new TRPCError({
+                        code: "FORBIDDEN",
+                        message: "Votre demande a été rejetée. Veuillez contacter le support pour plus d'informations.",
+                    })
+                }
+
+                const rejectedAt = existingRequest.reviewedAt
+
+                if (rejectedAt) {
+                    const cooldownEndTime = new Date(rejectedAt).getTime() + RESUBMIT_COOLDOWN_MS
+                    if (Date.now() < cooldownEndTime) {
+                        const hoursRemaining = Math.ceil((cooldownEndTime - Date.now()) / (60 * 60 * 1000))
+                        throw new TRPCError({
+                            code: "TOO_MANY_REQUESTS",
+                            message: `Veuillez attendre ${hoursRemaining} heure(s) avant de soumettre une nouvelle demande.`,
+                        })
+                    }
+                }
             }
 
             const user = await getUserByIdQuery(db, userId)
@@ -81,7 +98,7 @@ export const studentsRouter = router({
         .input(getStudentVerificationInputSchema)
         .query(async ({ input }) => {
             const request = await getStudentVerificationByIdQuery(db, input.requestId)
-            
+
             if (!request) {
                 throw new TRPCError({
                     code: "NOT_FOUND",
@@ -98,7 +115,7 @@ export const studentsRouter = router({
             const reviewerId = ctx.session.user.id
 
             const request = await getStudentVerificationByIdQuery(db, input.requestId)
-            
+
             if (!request) {
                 throw new TRPCError({
                     code: "NOT_FOUND",

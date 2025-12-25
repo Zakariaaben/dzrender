@@ -34,9 +34,49 @@ export const auth = betterAuth({
 		additionalFields: {
 			role: {
 				type: ["user", "admin"],
-				defaultValue: "user"
-			}
-		}
+				defaultValue: "user",
+			},
+			credits: {
+				type: "number",
+				defaultValue: 0,
+			},
+			isStudent: {
+				type: "boolean",
+				defaultValue: false,
+				fieldName: "is_student",
+			},
+			studentVerifiedAt: {
+				type: "date",
+				required: false,
+				fieldName: "student_verified_at",
+			},
+			studentExpiresAt: {
+				type: "date",
+				required: false,
+				fieldName: "student_expires_at",
+			},
+		},
+	},
+	rateLimit: {
+		enabled: true,
+		window: 60, // 60 seconds default window
+		max: 100, // 100 requests per minute default
+		storage: "memory",
+		customRules: {
+			// Stricter limits for auth endpoints to prevent brute force
+			"/sign-in/*": {
+				window: 60,
+				max: 10, // 10 sign-in attempts per minute
+			},
+			"/sign-up/*": {
+				window: 60,
+				max: 5, // 5 sign-up attempts per minute
+			},
+			"/callback/*": {
+				window: 60,
+				max: 10, // 10 OAuth callbacks per minute
+			},
+		},
 	},
 	plugins: [
 		reactStartCookies(),
@@ -44,7 +84,7 @@ export const auth = betterAuth({
 			ac: ac,
 
 			roles: {
-				adminRole,
+				admin: adminRole,
 				user
 			}
 		})

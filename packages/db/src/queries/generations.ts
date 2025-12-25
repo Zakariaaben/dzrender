@@ -1,4 +1,4 @@
-import { eq, and, desc } from "drizzle-orm"
+import { eq, and, desc, count } from "drizzle-orm"
 import type { DbOrTx } from ".."
 import * as schema from "../schema"
 import type {
@@ -8,6 +8,22 @@ import type {
     InsertGenerationImageInput,
     UpdateGenerationStatusInput,
 } from "@dzrender/schemas"
+
+export const countSourceImagesInProjectQuery = async (
+    db: DbOrTx,
+    projectId: string
+) => {
+    const [result] = await db
+        .select({ count: count() })
+        .from(schema.generation)
+        .where(
+            and(
+                eq(schema.generation.projectId, projectId),
+                eq(schema.generation.type, "source_image")
+            )
+        )
+    return result?.count ?? 0
+}
 
 export const getAllGenerationsQuery = async (
     db: DbOrTx,

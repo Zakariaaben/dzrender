@@ -1,4 +1,5 @@
 export {
+    countUserProjectsQuery,
     getProjectsByUserQuery,
     getProjectByIdQuery,
     createProjectQuery,
@@ -10,6 +11,7 @@ export {
 } from "./projects"
 
 export {
+    countSourceImagesInProjectQuery,
     getAllGenerationsQuery,
     getGenerationByIdQuery,
     getGenerationWithChildrenQuery,
@@ -32,6 +34,8 @@ export {
     updateUserCreditsQuery,
     deductCreditsAtomicQuery,
     addCreditsAtomicQuery,
+    getUserStatsQuery,
+    adjustUserCreditsQuery,
 } from "./users"
 
 export {

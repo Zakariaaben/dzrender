@@ -1,9 +1,17 @@
-import { eq, and, desc, lt, isNotNull, isNull } from "drizzle-orm"
+import { eq, and, desc, lt, isNotNull, isNull, count } from "drizzle-orm"
 import type { DbOrTx } from ".."
 import * as schema from "../schema"
 import type { CreateProjectInput, UpdateProjectInput, GetProjectInput, DeleteProjectInput } from "@dzrender/schemas"
 
 const DEFAULT_PROJECT_EXPIRATION_DAYS = 14
+
+export const countUserProjectsQuery = async (db: DbOrTx, userId: string) => {
+    const [result] = await db
+        .select({ count: count() })
+        .from(schema.project)
+        .where(eq(schema.project.userId, userId))
+    return result?.count ?? 0
+}
 
 export const getProjectsByUserQuery = async (db: DbOrTx, userId: string) => {
     return db.query.project.findMany({

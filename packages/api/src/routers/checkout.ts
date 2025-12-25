@@ -35,11 +35,12 @@ export const checkoutRouter = router({
 			const userId = ctx.session.user.id
 			const pack = getPackById(input.packId)
 
-			const metadata: CheckoutMetadata = {
-				userId,
-				packId: input.packId,
-				credits: pack.credits,
-			}
+		const metadata: CheckoutMetadata = {
+			userId,
+			packId: input.packId,
+			credits: pack.credits,
+			priceDzd: pack.price,
+		}
 
 			const checkoutParams: ChargilyCheckoutParams = {
 				amount: pack.price,

@@ -8,12 +8,22 @@ import {
 } from "@dzrender/db/queries"
 import { deleteUploadThingFiles } from "@dzrender/api/services/uploadthing"
 import { getServerEnv } from "@dzrender/config"
+import { timingSafeEqual } from "crypto"
 
 interface CleanupStats {
     deletedProjects: number
     deletedOrphanGenerations: number
     deletedFiles: number
     errors: string[]
+}
+
+function safeCompare(a: string, b: string): boolean {
+    const bufA = Buffer.from(a)
+    const bufB = Buffer.from(b)
+    if (bufA.length !== bufB.length) {
+        return false
+    }
+    return timingSafeEqual(bufA, bufB)
 }
 
 export const Route = createFileRoute('/api/cron/cleanup')({
@@ -28,7 +38,7 @@ export const Route = createFileRoute('/api/cron/cleanup')({
                     return new Response('Server configuration error', { status: 500 })
                 }
 
-                if (cronSecret !== env.CRON_SECRET) {
+                if (!cronSecret || !safeCompare(cronSecret, env.CRON_SECRET)) {
                     return new Response('Unauthorized', { status: 401 })
                 }
 
