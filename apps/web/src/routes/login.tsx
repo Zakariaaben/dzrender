@@ -1,24 +1,12 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import { Hexagon } from "lucide-react";
 import z from "zod";
-import { getUser } from "@/functions/get-user";
+import { useEffect } from "react";
 
 export const Route = createFileRoute("/login")({
 	component: LoginPage,
-	beforeLoad: async ({ context }) => {
-		// Redirect to dashboard if already logged in
-		// Use the same getUser server function as __root.tsx for consistency
-		const session = await context.queryClient.fetchQuery({
-			queryKey: ['getUser'],
-			queryFn: getUser,
-		});
-		if (session?.user) {
-			throw redirect({ to: "/dashboard/projects" });
-		}
-	},
-
 	validateSearch: z.object({
 		redirect: z.string().optional()
 	}),
@@ -26,6 +14,14 @@ export const Route = createFileRoute("/login")({
 
 function LoginPage() {
 	const search = Route.useSearch();
+	const navigate = useNavigate();
+	const { data: session, isPending } = authClient.useSession();
+
+	useEffect(() => {
+		if (!isPending && session?.user) {
+			navigate({ to: "/dashboard/projects" });
+		}
+	}, [session, isPending, navigate]);
 
 	const handleGoogleLogin = async () => {
 		await authClient.signIn.social({
@@ -33,6 +29,18 @@ function LoginPage() {
 			callbackURL: search.redirect || "/dashboard/create",
 		});
 	};
+
+	if (isPending) {
+		return (
+			<div className="min-h-screen flex items-center justify-center bg-background">
+				<div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+			</div>
+		);
+	}
+
+	if (session?.user) {
+		return null;
+	}
 
 	return (
 		<div className="min-h-screen flex items-center justify-center bg-background">

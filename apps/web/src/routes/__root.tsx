@@ -14,7 +14,6 @@ import type { QueryClient } from "@tanstack/react-query";
 
 import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import type { AppRouter } from "@dzrender/api/routers/index";
-import { getUser } from "@/functions/get-user";
 import { JsonLd } from "@/components/seo/json-ld";
 
 const TanStackRouterDevtools = import.meta.env.DEV
@@ -37,7 +36,7 @@ export interface RouterAppContext {
 	trpc: TRPCOptionsProxy<AppRouter>;
 	queryClient: QueryClient;
 }
-// TODO : Add logo.png, screemshot.png, og-image.png, twitter-image.png, favicon-16*16
+// TODO : Add logo.png, screenshot.png, og-image.png, twitter-image.png, favicon-16*16
 export const Route = createRootRouteWithContext<RouterAppContext>()({
 	head: () => ({
 		meta: [
@@ -170,15 +169,6 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 			},
 		],
 	}),
-	async beforeLoad(ctx) {
-		const session = await ctx.context.queryClient.ensureQueryData({
-			queryKey: ['getUser'],
-			queryFn: getUser,
-		})
-		return {
-			session: session ?? undefined
-		}
-	},
 
 	component: RootDocument,
 

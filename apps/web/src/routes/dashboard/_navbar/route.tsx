@@ -1,4 +1,4 @@
-import { AppSidebar } from "@/features/layout";
+import { AppSidebar, Loader } from "@/features/layout";
 import {
 	SidebarInset,
 	SidebarProvider,
@@ -6,23 +6,26 @@ import {
 } from "@/components/ui/sidebar";
 import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 import { Separator } from "@/components/ui/separator";
+import { authClient } from "@/lib/auth-client";
 
 
 export const Route = createFileRoute("/dashboard/_navbar")({
 	component: RouteComponent,
 
-	loader: async ({ context }) => {
-		if (!context.session) {
-			throw redirect({
-				to: "/login",
-			})
-		}
-	},
+
 });
 
 function RouteComponent() {
+	const { data, isPending } = authClient.useSession();
+	const navigate = Route.useNavigate();
 
+	if (isPending) {
+		return <Loader />;
+	}
 
+	if (!data?.user) {
+		navigate({ to: "/login" });
+	}
 
 	return (
 		<SidebarProvider>

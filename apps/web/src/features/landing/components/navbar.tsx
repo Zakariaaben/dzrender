@@ -12,20 +12,18 @@ import {
 import { authClient } from "@/lib/auth-client";
 import { Link } from "@tanstack/react-router";
 import { ModeToggle } from "@/components/mode-toggle";
-import { Route } from '@/routes/__root';
 
 export const Navbar: FC = () => {
     const [isScrolled, setIsScrolled] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const { session, queryClient } = Route.useRouteContext();
+    const { data: session } = authClient.useSession();
 
     const handleGoogleSignIn = async () => {
         await authClient.signIn.social({
             provider: "google",
             callbackURL: "/dashboard/create"
         });
-        queryClient.invalidateQueries({ queryKey: ['getUser'] });
     };
 
     const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, sectionId: string) => {

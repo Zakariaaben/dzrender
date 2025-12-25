@@ -41,7 +41,6 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { useQuery } from "@tanstack/react-query"
 import { useTRPC } from "@/utils/trpc"
-import { Route } from "@/routes/__root"
 
 const items = [
     {
@@ -92,7 +91,7 @@ const adminItems = [
 
 export function AppSidebar() {
     const trpc = useTRPC()
-    const { session, queryClient } = Route.useRouteContext()
+    const { data: session } = authClient.useSession()
     const isAdmin = session?.user?.role === "admin"
     const { data: creditsData, isLoading: isCreditsLoading } = useQuery(trpc.credits.getRemaining.queryOptions())
     const { data: studentStatus } = useQuery(trpc.students.getMyVerificationStatus.queryOptions())
@@ -231,7 +230,6 @@ export function AppSidebar() {
                                     authClient.signOut({
                                         fetchOptions: {
                                             onSuccess: () => {
-                                                queryClient.setQueryData(['getUser'], null)
                                                 navigate({ to: "/" })
                                             }
                                         }

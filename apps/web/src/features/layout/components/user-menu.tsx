@@ -9,21 +9,20 @@ import {
 import { authClient } from "@/lib/auth-client";
 import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
-import { Route } from "@/routes/__root";
 
 export default function UserMenu() {
 	const navigate = useNavigate();
-	const { session, queryClient } = Route.useRouteContext();
+	const { data: session } = authClient.useSession();
 
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
-				<Button variant="outline">{session?.user.name}</Button>
+				<Button variant="outline">{session?.user?.name}</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent className="bg-card">
 				<DropdownMenuLabel>My Account</DropdownMenuLabel>
 				<DropdownMenuSeparator />
-				<DropdownMenuItem>{session?.user.email}</DropdownMenuItem>
+				<DropdownMenuItem>{session?.user?.email}</DropdownMenuItem>
 				<DropdownMenuItem asChild>
 					<Button
 						variant="destructive"
@@ -32,7 +31,6 @@ export default function UserMenu() {
 							authClient.signOut({
 								fetchOptions: {
 									onSuccess: () => {
-										queryClient.setQueryData(['getUser'], null)
 										navigate({
 											to: "/",
 										});
