@@ -57,9 +57,7 @@ export const Navbar: FC = () => {
                     <div className="flex items-center justify-between">
                         {/* Logo */}
                         <div className="flex items-center gap-2">
-                            <div className="w-8 h-8 bg-foreground rounded-md flex items-center justify-center">
-                                <Command size={18} className="text-background" />
-                            </div>
+                            <img src="/logo.png" alt="DzRender Logo" className="w-16 h-16" />
                             <span className="text-lg font-semibold tracking-tight text-foreground">
                                 DzRender
                             </span>
