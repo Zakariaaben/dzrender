@@ -5,6 +5,7 @@ import {
     getMetricsSummaryQuery,
     getMetricsTableQuery,
     getMetricsByModelQuery,
+    getDailyRevenueQuery,
 } from "@dzrender/db/queries"
 import {
     getDailyMetricsInputSchema,
@@ -36,5 +37,11 @@ export const metricsRouter = router({
         .input(getMetricsByModelInputSchema)
         .query(async ({ input }) => {
             return getMetricsByModelQuery(db, input)
+        }),
+
+    getDailyRevenue: adminProcedure
+        .input(getDailyMetricsInputSchema)
+        .query(async ({ input }) => {
+            return getDailyRevenueQuery(db, input)
         }),
 })

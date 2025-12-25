@@ -265,3 +265,48 @@ export const getMetricsByModelQuery = async (
 
     return result
 }
+
+export const getDailyRevenueQuery = async (
+    db: DbOrTx,
+    input: GetDailyMetricsInput
+) => {
+    const result = await db
+        .select({
+            date: sql<string>`DATE(${schema.payment.paidAt})::text`,
+            totalRevenue: sql<number>`COALESCE(SUM(${schema.payment.amountPaidDzd}), 0)::int`,
+            transactionCount: sql<number>`COUNT(*)::int`,
+        })
+        .from(schema.payment)
+        .where(
+            and(
+                eq(schema.payment.status, "paid"),
+                gte(schema.payment.paidAt, new Date(input.startDate)),
+                lte(schema.payment.paidAt, new Date(input.endDate + "T23:59:59"))
+            )
+        )
+        .groupBy(sql`DATE(${schema.payment.paidAt})`)
+        .orderBy(asc(sql`DATE(${schema.payment.paidAt})`))
+
+    return result
+}
+
+export const getRevenueSummaryQuery = async (
+    db: DbOrTx,
+    input: GetMetricsSummaryInput
+) => {
+    const result = await db
+        .select({
+            totalRevenue: sql<number>`COALESCE(SUM(${schema.payment.amountPaidDzd}), 0)::int`,
+            transactionCount: sql<number>`COUNT(*)::int`,
+        })
+        .from(schema.payment)
+        .where(
+            and(
+                eq(schema.payment.status, "paid"),
+                gte(schema.payment.paidAt, new Date(input.startDate)),
+                lte(schema.payment.paidAt, new Date(input.endDate + "T23:59:59"))
+            )
+        )
+
+    return result[0] ?? { totalRevenue: 0, transactionCount: 0 }
+}

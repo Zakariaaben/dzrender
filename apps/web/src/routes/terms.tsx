@@ -19,7 +19,7 @@ function TermsPage() {
 
 				<h1 className="text-4xl font-bold mb-8">Conditions générales d'utilisation</h1>
 				<p className="text-muted-foreground mb-8">
-					Dernière mise à jour : Décembre 2024
+					Dernière mise à jour : Décembre 2025
 				</p>
 
 				<div className="prose prose-neutral dark:prose-invert max-w-none space-y-8">
@@ -122,8 +122,7 @@ function TermsPage() {
 						<h2 className="text-2xl font-semibold mb-4">8. Résiliation</h2>
 						<ul className="list-disc pl-6 space-y-2 text-muted-foreground">
 							<li>
-								Vous pouvez supprimer votre compte à tout moment via les
-								paramètres
+								Vous pouvez demander la suppression de votre compte à tout moment.
 							</li>
 							<li>
 								Nous pouvons suspendre ou supprimer votre compte en cas de

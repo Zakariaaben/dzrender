@@ -1,8 +1,8 @@
 import { useTRPC } from '@/utils/trpc'
 import { useQuery } from '@tanstack/react-query'
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts'
-import { useState, useMemo, useEffect } from 'react'
-import { Filter } from 'lucide-react'
+import { useMemo } from 'react'
+import { TrendingDown } from 'lucide-react'
 import {
     Card,
     CardContent,
@@ -15,22 +15,20 @@ import {
     ChartContainer,
     ChartTooltip,
     ChartTooltipContent,
-    ChartLegend,
-    ChartLegendContent,
 } from '@/components/ui/chart'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
-import {
-    Popover,
-    PopoverContent,
-    PopoverTrigger,
-} from '@/components/ui/popover'
 
 interface CostOverTimeChartProps {
     startDate: string
     endDate: string
 }
+
+const chartConfig = {
+    cost: {
+        label: "Coût",
+        color: "hsl(0, 84%, 60%)",
+    },
+} satisfies ChartConfig
 
 export function CostOverTimeChart({ startDate, endDate }: CostOverTimeChartProps) {
     const trpc = useTRPC()
@@ -38,144 +36,115 @@ export function CostOverTimeChart({ startDate, endDate }: CostOverTimeChartProps
         trpc.metrics.getDailyMetrics.queryOptions({ startDate, endDate })
     )
 
-    const [selectedModels, setSelectedModels] = useState<string[]>([])
-
-    const allModels = useMemo(() => {
+    const chartData = useMemo(() => {
         if (!metrics) return []
-        const models = new Set(metrics.map(m => m.modelId))
-        return Array.from(models).sort()
+
+        const dailyTotals = metrics.reduce((acc, curr) => {
+            const date = curr.date
+            const costUSD = curr.totalCostCents / 100
+
+            if (acc[date]) {
+                acc[date] += costUSD
+            } else {
+                acc[date] = costUSD
+            }
+            return acc
+        }, {} as Record<string, number>)
+
+        return Object.entries(dailyTotals)
+            .map(([date, cost]) => ({ date, cost }))
+            .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
     }, [metrics])
 
-    useEffect(() => {
-        if (allModels.length > 0 && selectedModels.length === 0) {
-            setSelectedModels(allModels)
-        }
-    }, [allModels])
+    const totalCost = useMemo(() => {
+        return chartData.reduce((sum, d) => sum + d.cost, 0)
+    }, [chartData])
 
     if (isLoading) {
         return (
-            <Card className="col-span-1">
+            <Card>
                 <CardHeader>
-                    <Skeleton className="h-5 w-[150px] mb-2" />
-                    <Skeleton className="h-4 w-[250px]" />
+                    <Skeleton className="h-5 w-40 mb-2" />
+                    <Skeleton className="h-4 w-56" />
                 </CardHeader>
                 <CardContent>
-                    <Skeleton className="h-[250px] w-full" />
+                    <Skeleton className="h-[300px] w-full" />
                 </CardContent>
             </Card>
         )
     }
 
-    if (!metrics) return null
-
-    const chartData = metrics.reduce((acc, curr) => {
-        const date = curr.date
-        const existing = acc.find(item => item.date === date)
-        const costUSD = curr.totalCostCents / 100
-
-        if (existing) {
-            existing[curr.modelId] = (existing[curr.modelId] as number || 0) + costUSD
-        } else {
-            const newItem: any = { date }
-            allModels.forEach(model => {
-                newItem[model] = 0
-            })
-            newItem[curr.modelId] = costUSD
-            acc.push(newItem)
-        }
-        return acc
-    }, [] as any[])
-        .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
-
-    const chartConfig = allModels.reduce((config, model, index) => {
-        config[model] = {
-            label: model,
-            color: `hsl(var(--chart-${(index % 5) + 1}))`,
-        }
-        return config
-    }, {} as ChartConfig)
+    if (!metrics || chartData.length === 0) {
+        return (
+            <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <TrendingDown className="h-5 w-5 text-muted-foreground" />
+                        Coûts API
+                    </CardTitle>
+                    <CardDescription>
+                        Dépenses IA journalières en USD
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="flex h-[300px] items-center justify-center text-muted-foreground">
+                        Aucune donnée pour cette période
+                    </div>
+                </CardContent>
+            </Card>
+        )
+    }
 
     return (
         <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-7">
-                <div className="space-y-1">
-                    <CardTitle>Daily Cost by Model</CardTitle>
-                    <CardDescription>
-                        Generation costs breakdown
-                    </CardDescription>
+            <CardHeader className="pb-4">
+                <div className="flex items-center justify-between">
+                    <div>
+                        <CardTitle className="flex items-center gap-2">
+                            <TrendingDown className="h-5 w-5 text-red-500" />
+                            Coûts API
+                        </CardTitle>
+                        <CardDescription>
+                            Dépenses IA journalières en USD
+                        </CardDescription>
+                    </div>
+                    <div className="text-right">
+                        <p className="text-2xl font-bold text-red-600">
+                            ${totalCost.toFixed(2)}
+                        </p>
+                        <p className="text-xs text-muted-foreground">Total période</p>
+                    </div>
                 </div>
-                <Popover>
-                    <PopoverTrigger asChild>
-                        <Button variant="outline" size="sm" className="ml-auto h-8 lg:flex">
-                            <Filter className="mr-2 h-4 w-4" />
-                            Models ({selectedModels.length}/{allModels.length})
-                        </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-[300px] p-2" align="end">
-                        <div className="grid gap-2">
-                            <div className="flex items-center justify-between p-2 pb-0">
-                                <span className="font-medium text-sm">Filter Models</span>
-                                <Button 
-                                    variant="ghost" 
-                                    size="sm" 
-                                    className="h-auto p-0 text-xs text-muted-foreground hover:text-primary"
-                                    onClick={() => setSelectedModels(selectedModels.length === allModels.length ? [] : allModels)}
-                                >
-                                    {selectedModels.length === allModels.length ? 'Deselect All' : 'Select All'}
-                                </Button>
-                            </div>
-                            <div className="grid gap-1 max-h-[300px] overflow-y-auto">
-                                {allModels.map((model) => (
-                                    <div
-                                        key={model}
-                                        className="flex items-start space-x-2 rounded-md p-2 hover:bg-accent hover:text-accent-foreground"
-                                    >
-                                        <Checkbox
-                                            id={model}
-                                            checked={selectedModels.includes(model)}
-                                            onCheckedChange={(checked) => {
-                                                if (checked) {
-                                                    setSelectedModels([...selectedModels, model])
-                                                } else {
-                                                    setSelectedModels(
-                                                        selectedModels.filter((m) => m !== model)
-                                                    )
-                                                }
-                                            }}
-                                        />
-                                        <label
-                                            htmlFor={model}
-                                            className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 break-all cursor-pointer"
-                                        >
-                                            {model}
-                                        </label>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </PopoverContent>
-                </Popover>
             </CardHeader>
             <CardContent>
-                <ChartContainer config={chartConfig}>
+                <ChartContainer config={chartConfig} className="h-[300px] w-full">
                     <AreaChart
                         data={chartData}
-                        margin={{
-                            left: 12,
-                            right: 12,
-                        }}
+                        margin={{ left: 0, right: 8, top: 8, bottom: 0 }}
                     >
-                        <CartesianGrid vertical={false} />
+                        <defs>
+                            <linearGradient id="costGradient" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stopColor="hsl(0, 84%, 60%)" stopOpacity={0.4} />
+                                <stop offset="100%" stopColor="hsl(0, 84%, 60%)" stopOpacity={0.05} />
+                            </linearGradient>
+                        </defs>
+                        <CartesianGrid 
+                            strokeDasharray="3 3" 
+                            vertical={false} 
+                            stroke="hsl(var(--border))"
+                            strokeOpacity={0.5}
+                        />
                         <XAxis
                             dataKey="date"
                             tickLine={false}
                             axisLine={false}
-                            tickMargin={8}
+                            tickMargin={12}
+                            tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
                             tickFormatter={(value) => {
                                 const date = new Date(value)
-                                return date.toLocaleDateString("en-US", {
-                                    month: "short",
+                                return date.toLocaleDateString("fr-FR", {
                                     day: "numeric",
+                                    month: "short",
                                 })
                             }}
                         />
@@ -183,24 +152,40 @@ export function CostOverTimeChart({ startDate, endDate }: CostOverTimeChartProps
                             tickLine={false}
                             axisLine={false}
                             tickMargin={8}
+                            tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
                             tickFormatter={(value) => `$${value}`}
+                            width={50}
                         />
                         <ChartTooltip
-                            cursor={false}
-                            content={<ChartTooltipContent indicator="dot" />}
+                            cursor={{ stroke: 'hsl(var(--muted-foreground))', strokeWidth: 1, strokeDasharray: '4 4' }}
+                            content={
+                                <ChartTooltipContent
+                                    formatter={(value) => [`$${Number(value).toFixed(2)}`, "Coût"]}
+                                    labelFormatter={(label) => {
+                                        const date = new Date(label)
+                                        return date.toLocaleDateString("fr-FR", {
+                                            weekday: "long",
+                                            day: "numeric",
+                                            month: "long",
+                                        })
+                                    }}
+                                />
+                            }
                         />
-                        <ChartLegend content={<ChartLegendContent />} />
-                        {selectedModels.map((modelId) => (
-                            <Area
-                                key={modelId}
-                                dataKey={modelId}
-                                type="natural"
-                                fill={`var(--color-${modelId})`}
-                                stroke={`var(--color-${modelId})`}
-                                stackId="1"
-                                fillOpacity={0.6}
-                            />
-                        ))}
+                        <Area
+                            type="monotone"
+                            dataKey="cost"
+                            stroke="hsl(0, 84%, 60%)"
+                            strokeWidth={2.5}
+                            fill="url(#costGradient)"
+                            dot={false}
+                            activeDot={{
+                                r: 5,
+                                fill: "hsl(0, 84%, 60%)",
+                                stroke: "white",
+                                strokeWidth: 2,
+                            }}
+                        />
                     </AreaChart>
                 </ChartContainer>
             </CardContent>

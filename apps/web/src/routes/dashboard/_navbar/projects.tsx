@@ -2,8 +2,11 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useTRPC } from '@/utils/trpc'
 import { CreateProjectDialog, ProjectCard } from '@/features/projects'
 import { Skeleton } from '@/components/ui/skeleton'
-import { FolderPlus } from 'lucide-react'
+import { FolderPlus, AlertCircle } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+
+const MAX_PROJECTS = 20
 
 export const Route = createFileRoute('/dashboard/_navbar/projects')({
   component: ProjectsPage,
@@ -12,6 +15,8 @@ export const Route = createFileRoute('/dashboard/_navbar/projects')({
 function ProjectsPage() {
   const trpc = useTRPC()
   const { data: projects, isLoading } = useQuery(trpc.projects.getAll.queryOptions())
+  const projectCount = projects?.length ?? 0
+  const isLimitReached = projectCount >= MAX_PROJECTS
 
   if (isLoading) {
     return (
@@ -36,13 +41,28 @@ function ProjectsPage() {
     <div className="space-y-6 p-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Projets</h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-semibold tracking-tight">Projets</h1>
+            <span className="text-sm text-muted-foreground">
+              {projectCount}/{MAX_PROJECTS}
+            </span>
+          </div>
           <p className="text-sm text-muted-foreground">
             Gérez vos projets et organisez vos générations.
           </p>
         </div>
         <CreateProjectDialog />
       </div>
+
+      {isLimitReached && (
+        <Alert variant="destructive">
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>Limite de projets atteinte</AlertTitle>
+          <AlertDescription>
+            Vous avez atteint la limite de {MAX_PROJECTS} projets. Supprimez un projet existant pour en créer un nouveau.
+          </AlertDescription>
+        </Alert>
+      )}
 
       {!projects?.length ? (
         <div className="flex min-h-[400px] flex-col items-center justify-center rounded-lg border border-dashed p-8 text-center animate-in fade-in-50">

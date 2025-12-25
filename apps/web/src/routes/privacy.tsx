@@ -19,7 +19,7 @@ function PrivacyPage() {
 
 				<h1 className="text-4xl font-bold mb-8">Politique de confidentialité</h1>
 				<p className="text-muted-foreground mb-8">
-					Dernière mise à jour : Décembre 2024
+					Dernière mise à jour : Décembre 2025
 				</p>
 
 				<div className="prose prose-neutral dark:prose-invert max-w-none space-y-8">

@@ -13,8 +13,8 @@ export function Showcase() {
 
                 <div className="relative mx-auto max-w-5xl rounded-lg border border-border bg-background p-2 shadow-2xl">
                     <ComparisonSlider
-                        beforeImage="https://images.unsplash.com/photo-1503387762-592deb58ef4e?q=80&w=2831&auto=format&fit=crop"
-                        afterImage="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?q=80&w=2053&auto=format&fit=crop"
+                        beforeImage="/examples/plan-avant.jpeg"
+                        afterImage="/examples/plan-apres.jpeg"
                         beforeLabel="Plan 2D"
                         afterLabel="Rendu IA"
                         aspectRatio="16/9"

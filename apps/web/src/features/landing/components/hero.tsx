@@ -353,8 +353,8 @@ function HeroContent() {
 
                         {/* Main Content (Slider) */}
                         <ComparisonSlider
-                            beforeImage="https://images.unsplash.com/photo-1509664158680-07c5032b513a?q=80&w=2000&auto=format&fit=crop"
-                            afterImage="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2000&auto=format&fit=crop"
+                            beforeImage="/examples/chorfa-avant.jpeg"
+                            afterImage="/examples/chorfa-apres.jpeg"
                         />
 
                         {/* Footer Status Bar */}

@@ -1,8 +1,9 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card } from '@/components/ui/card'
 import { useTRPC } from '@/utils/trpc'
 import { useQuery } from '@tanstack/react-query'
-import { Activity, DollarSign, Timer, Zap } from 'lucide-react'
+import { Activity, DollarSign, Zap } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
+import { cn } from '@/lib/utils'
 
 interface MetricsSummaryCardsProps {
     startDate: string
@@ -17,18 +18,17 @@ export function MetricsSummaryCards({ startDate, endDate }: MetricsSummaryCardsP
 
     if (isLoading) {
         return (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                {Array.from({ length: 4 }).map((_, i) => (
-                    <Card key={i} className="py-2">
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-sm font-medium">
-                                <Skeleton className="h-4 w-[100px]" />
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <Skeleton className="h-8 w-[60px]" />
-                            <Skeleton className="mt-2 h-3 w-[80px]" />
-                        </CardContent>
+            <div className="grid gap-4 md:grid-cols-3">
+                {Array.from({ length: 3 }).map((_, i) => (
+                    <Card key={i} className="p-6">
+                        <div className="flex items-center justify-between">
+                            <div className="space-y-2">
+                                <Skeleton className="h-4 w-24" />
+                                <Skeleton className="h-8 w-20" />
+                                <Skeleton className="h-3 w-32" />
+                            </div>
+                            <Skeleton className="h-12 w-12 rounded-full" />
+                        </div>
                     </Card>
                 ))}
             </div>
@@ -37,54 +37,90 @@ export function MetricsSummaryCards({ startDate, endDate }: MetricsSummaryCardsP
 
     if (!summary) return null
 
-    const totalCostUSD = (summary.totalCostCents / 100).toLocaleString('en-US', {
-        style: 'currency',
-        currency: 'USD',
-    })
+    const totalCostUSD = summary.totalCostCents / 100
+
+    const getSuccessRateColor = (rate: number) => {
+        if (rate >= 90) return 'text-emerald-600'
+        if (rate >= 70) return 'text-amber-600'
+        return 'text-red-600'
+    }
+
+    const getSuccessRateBg = (rate: number) => {
+        if (rate >= 90) return 'bg-emerald-50 dark:bg-emerald-950/30'
+        if (rate >= 70) return 'bg-amber-50 dark:bg-amber-950/30'
+        return 'bg-red-50 dark:bg-red-950/30'
+    }
 
     const cards = [
         {
-            title: "Total Generations",
+            title: "Générations",
             value: summary.totalGenerations.toLocaleString(),
             icon: Zap,
-            description: `${summary.totalSuccess} successful, ${summary.totalFailed} failed`,
+            iconBg: "bg-blue-50 dark:bg-blue-950/30",
+            iconColor: "text-blue-600",
+            description: (
+                <span>
+                    <span className="text-emerald-600 font-medium">{summary.totalSuccess}</span>
+                    {" réussies, "}
+                    <span className="text-red-600 font-medium">{summary.totalFailed}</span>
+                    {" échouées"}
+                </span>
+            ),
         },
         {
-            title: "Total Cost",
-            value: totalCostUSD,
+            title: "Coût API",
+            value: `$${totalCostUSD.toFixed(2)}`,
+            valueColor: "text-red-600",
             icon: DollarSign,
-            description: `${summary.totalCreditsSpent.toLocaleString()} credits used`,
+            iconBg: "bg-red-50 dark:bg-red-950/30",
+            iconColor: "text-red-600",
+            description: (
+                <span>
+                    {summary.totalCreditsSpent.toLocaleString()} crédits consommés
+                </span>
+            ),
         },
         {
-            title: "Success Rate",
+            title: "Taux de Réussite",
             value: `${summary.successRate.toFixed(1)}%`,
+            valueColor: getSuccessRateColor(summary.successRate),
             icon: Activity,
-            description: "Average success rate",
-        },
-        {
-            title: "Avg Processing Time",
-            value: `${(summary.avgProcessingTimeMs / 1000).toFixed(2)}s`,
-            icon: Timer,
-            description: "Per generation",
+            iconBg: getSuccessRateBg(summary.successRate),
+            iconColor: getSuccessRateColor(summary.successRate),
+            description: (
+                <span>
+                    sur la période sélectionnée
+                </span>
+            ),
         },
     ]
 
     return (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 md:grid-cols-3">
             {cards.map((card) => (
-                <Card key={card.title} className="py-2">
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">
-                            {card.title}
-                        </CardTitle>
-                        <card.icon className="h-4 w-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">{card.value}</div>
-                        <p className="text-xs text-muted-foreground">
-                            {card.description}
-                        </p>
-                    </CardContent>
+                <Card key={card.title} className="p-6">
+                    <div className="flex items-center justify-between">
+                        <div className="space-y-1">
+                            <p className="text-sm font-medium text-muted-foreground">
+                                {card.title}
+                            </p>
+                            <p className={cn(
+                                "text-3xl font-bold tracking-tight",
+                                card.valueColor
+                            )}>
+                                {card.value}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                                {card.description}
+                            </p>
+                        </div>
+                        <div className={cn(
+                            "flex h-12 w-12 items-center justify-center rounded-full",
+                            card.iconBg
+                        )}>
+                            <card.icon className={cn("h-6 w-6", card.iconColor)} />
+                        </div>
+                    </div>
                 </Card>
             ))}
         </div>

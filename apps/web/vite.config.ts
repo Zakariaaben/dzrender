@@ -7,7 +7,7 @@ import { nitro } from "nitro/vite";
 
 export default defineConfig({
 	server: {
-		allowedHosts: ["2d27b7d04a14.ngrok-free.app"],
+		allowedHosts: ["8c560d9a957a.ngrok-free.app"],
 	},
 	plugins: [
 		tsconfigPaths(),
