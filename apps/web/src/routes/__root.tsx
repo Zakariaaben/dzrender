@@ -48,6 +48,10 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 				content: "width=device-width, initial-scale=1",
 			},
 			{
+				name: "apple-mobile-web-app-title",
+				content: "DzRender",
+			},
+			{
 				title: "DzRender - Transformez vos plans 2D en rendus 3D photoréalistes avec l'IA",
 			},
 			{
@@ -143,19 +147,17 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 			{
 				rel: "icon",
 				type: "image/png",
-				sizes: "16x16",
-				href: "/favicon-16x16.png",
+				sizes: "96x96",
+				href: "/favicon-96x96.png",
 			},
 			{
 				rel: "icon",
-				type: "image/png",
-				sizes: "32x32",
-				href: "/favicon-32x32.png",
+				type: "image/svg+xml",
+				href: "/favicon.svg",
 			},
 			{
-				rel: "icon",
+				rel: "shortcut icon",
 				href: "/favicon.ico",
-				sizes: "any",
 			},
 			{
 				rel: "apple-touch-icon",
@@ -164,8 +166,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 			},
 			{
 				rel: "manifest",
-				href: "/manifest.json",
-				color: "#6366f1",
+				href: "/site.webmanifest",
 			},
 		],
 	}),

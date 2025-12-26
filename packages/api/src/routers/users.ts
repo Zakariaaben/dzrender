@@ -31,7 +31,7 @@ export const usersRouter = router({
                 amount: Math.abs(input.amount),
                 type: transactionType,
                 status: "SUCCESS",
-                referenceId: input.reason ?? "Admin adjustment",
+                referenceId: input.reason ?? `Admin_adjustment_${crypto.randomUUID()}_${Date.now()}`,
             })
 
             return { newCredits }
