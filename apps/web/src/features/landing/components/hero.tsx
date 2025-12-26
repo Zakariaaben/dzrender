@@ -122,22 +122,22 @@ function HeroFallback() {
                     Le copilote IA qui transforme de simples croquis en rendus architecturaux photorealistes. Concu pour la vitesse, la precision et le flux creatif.
                 </p>
 
-				<div className="flex flex-col sm:flex-row gap-4 w-full justify-center mb-24">
-					<Button size="lg" className="gap-2 group">
-						Commencer a creer
-						<ChevronRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
-					</Button>
-					<Button
-						variant="outline"
-						size="lg"
-						className="gap-2"
-						onClick={(e) => scrollToSection(e, 'demo-generator')}
-						disabled
-					>
-						<Play size={14} fill="currentColor" />
-						Voir la demo (Bientôt disponible)
-					</Button>
-				</div>
+                <div className="flex flex-col sm:flex-row gap-4 w-full justify-center mb-24">
+                    <Button size="lg" className="gap-2 group">
+                        Commencer a creer
+                        <ChevronRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
+                    </Button>
+                    <Button
+                        variant="outline"
+                        size="lg"
+                        className="gap-2"
+                        onClick={(e) => scrollToSection(e, 'demo-generator')}
+                        disabled
+                    >
+                        <Play size={14} fill="currentColor" />
+                        Voir la demo (Bientôt disponible)
+                    </Button>
+                </div>
 
                 <div className="w-full max-w-5xl relative mt-12">
                     <div className="absolute -inset-1 bg-linear-to-r from-primary/20 via-primary/10 to-primary/20 rounded-lg blur-xl opacity-50" />
@@ -163,8 +163,8 @@ function HeroFallback() {
                             </div>
                         </div>
                         <ComparisonSlider
-                            beforeImage="/examples/chorfa-avant.webp"
-                            afterImage="/examples/chorfa-apres.webp"
+                            beforeImage="https://wpw1iltyt0.ufs.sh/f/1HRMYWFVx4Zr4yaD5opmbmgYhF2TwiJc7rSExjaUeW13sAyL"
+                            afterImage="https://wpw1iltyt0.ufs.sh/f/1HRMYWFVx4Zr0Y82hyQ1ziRy2fnHUVOL48CeQTIxPoZBaDY7"
                         />
                         <div className="h-8 bg-muted border-t flex items-center px-4 justify-between text-[10px] font-mono text-muted-foreground">
                             <div className="flex gap-4">
@@ -288,33 +288,33 @@ function HeroContent() {
                     Le copilote IA qui transforme de simples croquis en rendus architecturaux photorealistes. Concu pour la vitesse, la precision et le flux creatif.
                 </motion.p>
 
-				{/* CTA Buttons */}
-				<motion.div
-					custom={3}
-					variants={fadeUpVariants}
-					initial="hidden"
-					animate="visible"
-					className="flex flex-col sm:flex-row gap-4 w-full justify-center mb-24"
-				>
-					<Button
-						onClick={() => navigate({ to: "/dashboard/create" })}
-						size="lg"
-						className="gap-2 group"
-					>
-						Commencer a creer
-						<ChevronRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
-					</Button>
-					<Button
-						variant="outline"
-						size="lg"
-						className="gap-2"
-						onClick={(e) => scrollToSection(e, 'demo-generator')}
-						disabled
-					>
-						<Play size={14} fill="currentColor" />
-						Voir la demo (Bientôt disponible)
-					</Button>
-				</motion.div>
+                {/* CTA Buttons */}
+                <motion.div
+                    custom={3}
+                    variants={fadeUpVariants}
+                    initial="hidden"
+                    animate="visible"
+                    className="flex flex-col sm:flex-row gap-4 w-full justify-center mb-24"
+                >
+                    <Button
+                        onClick={() => navigate({ to: "/dashboard/create" })}
+                        size="lg"
+                        className="gap-2 group"
+                    >
+                        Commencer a creer
+                        <ChevronRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
+                    </Button>
+                    <Button
+                        variant="outline"
+                        size="lg"
+                        className="gap-2"
+                        onClick={(e) => scrollToSection(e, 'demo-generator')}
+                        disabled
+                    >
+                        <Play size={14} fill="currentColor" />
+                        Voir la demo (Bientôt disponible)
+                    </Button>
+                </motion.div>
 
                 {/* App Window Showcase */}
                 <motion.div
@@ -355,8 +355,8 @@ function HeroContent() {
 
                         {/* Main Content (Slider) */}
                         <ComparisonSlider
-                            beforeImage="/examples/chorfa-avant.webp"
-                            afterImage="/examples/chorfa-apres.webp"
+                            beforeImage="https://wpw1iltyt0.ufs.sh/f/1HRMYWFVx4Zr4yaD5opmbmgYhF2TwiJc7rSExjaUeW13sAyL"
+                            afterImage="https://wpw1iltyt0.ufs.sh/f/1HRMYWFVx4Zr0Y82hyQ1ziRy2fnHUVOL48CeQTIxPoZBaDY7"
                         />
 
                         {/* Footer Status Bar */}

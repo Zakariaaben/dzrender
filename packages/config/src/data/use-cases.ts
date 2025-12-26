@@ -25,8 +25,8 @@ export const USE_CASES: UseCase[] = [
             season: "ete",
             material: "beton",
         },
-        beforeImage: "/examples/villa-avant.webp",
-        afterImage: "/examples/villa-apres.webp",
+        beforeImage: "https://wpw1iltyt0.ufs.sh/f/1HRMYWFVx4ZrEoPWajMAQ7pVFcHTb1tU2dAWnlDsGi49PXCq",
+        afterImage: "https://wpw1iltyt0.ufs.sh/f/1HRMYWFVx4Zrs5D2lfUolKp5qCiDZ0GSjmauFHb2Ur1X3nkM",
     },
     {
         id: "restauration-monument",
@@ -40,8 +40,8 @@ export const USE_CASES: UseCase[] = [
             weather: "ensoleille",
             material: "pierre",
         },
-        beforeImage: "/examples/chorfa-avant.webp",
-        afterImage: "/examples/chorfa-apres.webp",
+        beforeImage: "https://wpw1iltyt0.ufs.sh/f/1HRMYWFVx4Zr4yaD5opmbmgYhF2TwiJc7rSExjaUeW13sAyL",
+        afterImage: "https://wpw1iltyt0.ufs.sh/f/1HRMYWFVx4Zr0Y82hyQ1ziRy2fnHUVOL48CeQTIxPoZBaDY7",
     },
     {
         id: "facade-moderne",
@@ -54,8 +54,8 @@ export const USE_CASES: UseCase[] = [
             lighting: "jour",
             material: "beton",
         },
-        beforeImage: "/examples/facade-avant.webp",
-        afterImage: "/examples/facade-apres.webp",
+        beforeImage: "https://wpw1iltyt0.ufs.sh/f/1HRMYWFVx4ZryjbZcyvMUckzsLxZ2EuB9Aw5p07q1gtH8X3j",
+        afterImage: "https://wpw1iltyt0.ufs.sh/f/1HRMYWFVx4Zr3BY6mjD0YALuhjWKwiExOsb4JglMtDRmdfpN",
     },
     {
         id: "residence-scandinave",
@@ -70,8 +70,9 @@ export const USE_CASES: UseCase[] = [
             weather: "nuageux",
             material: "verre",
         },
-        beforeImage: "/examples/gare-avant.webp",
-        afterImage: "/examples/gare-apres.webp",
+        beforeImage: "https://wpw1iltyt0.ufs.sh/f/1HRMYWFVx4ZrkwtWPEXHyX5rUC8g26dBnRDo4AecOEuQWzKM",
+        afterImage: "https://wpw1iltyt0.ufs.sh/f/1HRMYWFVx4ZrpO44rUxDgiNYBV9LAfmXhHnzOIdCs2uJSaF3",
+
     },
     {
         id: "vue-isometrique-bureau",
@@ -85,8 +86,8 @@ export const USE_CASES: UseCase[] = [
             season: "printemps",
             material: "verre",
         },
-        beforeImage: "/examples/iso-avant.webp",
-        afterImage: "/examples/iso-apres.webp",
+        beforeImage: "https://wpw1iltyt0.ufs.sh/f/1HRMYWFVx4ZrYhZYpJK3FBRLZoXTyAWbaruceM81KpODgksI",
+        afterImage: "https://wpw1iltyt0.ufs.sh/f/1HRMYWFVx4ZrJcJhE43bq8dNX9ShpTxWQoRurIkBC2smnyEw",
     },
 ]
 

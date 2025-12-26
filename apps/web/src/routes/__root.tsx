@@ -88,7 +88,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 			},
 			{
 				property: "og:image",
-				content: "https://dzrender.com/og-image.png",
+				content: "https://wpw1iltyt0.ufs.sh/f/1HRMYWFVx4Zrp8ilbkxDgiNYBV9LAfmXhHnzOIdCs2uJSaF3",
 			},
 			{
 				property: "og:site_name",
@@ -132,7 +132,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 			},
 			{
 				name: "twitter:image",
-				content: "https://dzrender.com/twitter-image.png",
+				content: "https://wpw1iltyt0.ufs.sh/f/1HRMYWFVx4Zrp8ilbkxDgiNYBV9LAfmXhHnzOIdCs2uJSaF3",
 			},
 			{
 				name: "twitter:image:alt",
@@ -193,13 +193,13 @@ function RootDocument() {
 							<Outlet />
 						</div>
 						<Toaster richColors />
-					<JsonLd />
-				</ThemeProvider>
-				<Suspense>
-					<TanStackRouterDevtools position="bottom-left" />
-					<ReactQueryDevtools position="bottom" buttonPosition="bottom-right" />
-				</Suspense>
-				<Scripts />
+						<JsonLd />
+					</ThemeProvider>
+					<Suspense>
+						<TanStackRouterDevtools position="bottom-left" />
+						<ReactQueryDevtools position="bottom" buttonPosition="bottom-right" />
+					</Suspense>
+					<Scripts />
 				</NuqsAdapter>
 			</body>
 		</html>
