@@ -13,7 +13,8 @@
 		"CHARGILY_API_KEY_TEST",
 		"APP_URL",
 		"GOOGLE_GENERATIVE_AI_API_KEY",
-		"UPLOADTHING_TOKEN"
+		"UPLOADTHING_TOKEN",
+		"CRON_SECRET"
 	],
 	"globalPassThroughEnv": [
 		"NODE_ENV",
@@ -34,7 +35,7 @@
 				".env*"
 			],
 			"outputs": [
-				"dist/**"
+				".vercel/**"
 			]
 		},
 		"lint": {
