@@ -20,6 +20,9 @@ const serverEnvSchema = z.object({
     UPLOADTHING_TOKEN: z.string().optional(),
     
     CRON_SECRET: z.string().optional(),
+    
+    TELEGRAM_BOT_TOKEN: z.string().optional(),
+    TELEGRAM_GROUP_ID: z.string().optional(),
 }).refine(
     (data) => {
         if (data.CHARGILY_MODE === "live") {

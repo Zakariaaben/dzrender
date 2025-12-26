@@ -12,12 +12,17 @@
 			"types": "./src/client.ts",
 			"default": "./src/client.ts"
 		},
+		"./telegram": {
+			"types": "./src/telegram.ts",
+			"default": "./src/telegram.ts"
+		},
 		"./tsconfig.base.json": "./tsconfig.base.json"
 	},
 	"scripts": {
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
+		"typescript-telegram-bot-api": "^0.10.0",
 		"zod": "^3.25.23"
 	},
 	"devDependencies": {

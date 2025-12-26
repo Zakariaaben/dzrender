@@ -17,6 +17,7 @@ import {
 import { TRPCError } from "@trpc/server"
 import { protectedProcedure, adminProcedure, router } from ".."
 import { deleteUploadThingFiles } from "../services/uploadthing"
+import { notifyStudentOfferRequest } from "@dzrender/config/telegram"
 
 const RESUBMIT_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
@@ -82,6 +83,18 @@ export const studentsRouter = router({
                 ...input,
                 userId,
             })
+
+            if (user) {
+                notifyStudentOfferRequest({
+                    userName: user.name,
+                    userEmail: user.email,
+                    firstName: input.firstName,
+                    lastName: input.lastName,
+                    university: input.university,
+                    fieldOfStudy: input.fieldOfStudy,
+                    requestId: request.id,
+                }).catch(err => console.error('[Students] Telegram notification failed:', err))
+            }
 
             return { success: true, requestId: request.id }
         }),

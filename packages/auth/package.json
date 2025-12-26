@@ -20,6 +20,7 @@
     "better-auth": "catalog:",
     "dotenv": "catalog:",
     "zod": "catalog:",
-    "@dzrender/db": "workspace:*"
+    "@dzrender/db": "workspace:*",
+    "@dzrender/config": "workspace:*"
   }
 }

@@ -1,10 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { verifySignature } from "@chargily/chargily-pay"
 import { db, schema, eq, sql, and } from "@dzrender/db"
-import { upsertPaymentQuery } from "@dzrender/db/queries"
+import { upsertPaymentQuery, getUserByIdQuery } from "@dzrender/db/queries"
 import { checkoutMetadataSchema, type CheckoutMetadata, } from "@dzrender/schemas"
 import { getPackById, getChargilyApiKey } from "@dzrender/config"
 import { tryCatch } from "@dzrender/common"
+import { notifyNewPayment } from "@dzrender/config/telegram"
 
 interface ChargilyPaymentMetadata {
   fees?: number;
@@ -207,6 +208,19 @@ export const Route = createFileRoute('/api/webhook/chargily/$')({
           if (error) {
             console.error('[Webhook] Payment processing failed', { eventId: event.id, userId: metadata.userId, error });
             return new Response('Internal server error', { status: 500 });
+          }
+
+          const user = await getUserByIdQuery(db, metadata.userId)
+          if (user) {
+            notifyNewPayment({
+              userName: user.name,
+              userEmail: user.email,
+              packName: pack.name,
+              credits: metadata.credits,
+              amountPaidDzd: event.data.amount,
+              discountDzd,
+              paymentMethod: event.data.payment_method,
+            }).catch(err => console.error('[Webhook] Telegram notification failed:', err))
           }
         }
 

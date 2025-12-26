@@ -13,6 +13,7 @@ import {
 } from "@dzrender/schemas";
 import { TRPCError } from "@trpc/server";
 import { publicProcedure, adminProcedure, router } from "..";
+import { notifyNewContact } from "@dzrender/config/telegram";
 
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 5;
@@ -69,6 +70,13 @@ export const contactsRouter = router({
 				subject: input.subject,
 				message: input.message,
 			});
+
+			notifyNewContact({
+				name: input.name,
+				email: input.email,
+				subject: input.subject,
+				message: input.message,
+			}).catch(err => console.error('[Contacts] Telegram notification failed:', err))
 
 			return {
 				success: true,

@@ -5,6 +5,7 @@ import { admin } from "better-auth/plugins";
 import { db } from "@dzrender/db";
 import * as schema from "@dzrender/db/schema/auth";
 import { ac, admin as adminRole, user } from "./roles";
+import { notifyNewUser } from "@dzrender/config/telegram";
 
 function getRequiredEnv(name: string): string {
 	const value = process.env[name];
@@ -59,10 +60,21 @@ export const auth = betterAuth({
 	},
 	rateLimit: {
 		enabled: true,
-		window: 60, // 60 seconds default window
-		max: 100, // 100 requests per minute default
+		window: 60,
+		max: 100,
 		storage: "memory",
-
+	},
+	databaseHooks: {
+		user: {
+			create: {
+				after: async (user) => {
+					await notifyNewUser({
+						userName: user.name,
+						userEmail: user.email,
+					})
+				},
+			},
+		},
 	},
 	plugins: [
 		reactStartCookies(),
