@@ -1,6 +1,12 @@
 {
-  "name": "MyWebSite",
-  "short_name": "MySite",
+  "name": "DzRender",
+  "short_name": "DzRender",
+  "protocol_handlers": [
+    {
+      "protocol": "dzrender",
+      "url": "/auth/callback?redirect=%s"
+    }
+  ],
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",

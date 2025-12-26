@@ -19,7 +19,7 @@ export const auth = betterAuth({
 		provider: "pg",
 		schema: schema,
 	}),
-	trustedOrigins: [getRequiredEnv("CORS_ORIGIN")],
+	trustedOrigins: [getRequiredEnv("CORS_ORIGIN"), "dzrender://**"],
 	emailAndPassword: {
 		enabled: false,
 	},
