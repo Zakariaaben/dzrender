@@ -111,3 +111,11 @@ export {
     getUseCasesByType,
     type UseCase,
 } from "./use-cases"
+
+export {
+    RETENTION_CONFIG,
+    getRetentionConfig,
+    getRetentionDays,
+    getRetentionWarningMessage,
+    getRetentionBadgeLabel,
+} from "./retention"

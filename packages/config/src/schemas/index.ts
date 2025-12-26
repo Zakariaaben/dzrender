@@ -40,3 +40,8 @@ export {
     studentDiscountConfigSchema,
     type StudentDiscountConfig,
 } from "./student-discount"
+
+export {
+    retentionConfigSchema,
+    type RetentionConfig,
+} from "./retention"

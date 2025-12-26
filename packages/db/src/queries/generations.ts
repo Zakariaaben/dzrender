@@ -42,6 +42,7 @@ export const getAllGenerationsQuery = async (
                 columns: {
                     id: true,
                     name: true,
+                    expiresAt: true,
                 },
             },
         },

@@ -3,7 +3,7 @@ import type { DbOrTx } from ".."
 import * as schema from "../schema"
 import type { CreateProjectInput, UpdateProjectInput, GetProjectInput, DeleteProjectInput } from "@dzrender/schemas"
 
-const DEFAULT_PROJECT_EXPIRATION_DAYS = 14
+const DEFAULT_PROJECT_EXPIRATION_DAYS = 7
 
 export const countUserProjectsQuery = async (db: DbOrTx, userId: string) => {
     const [result] = await db
@@ -46,7 +46,7 @@ export const createProjectQuery = async (
     const expiresAt = input.expiresAt !== undefined
         ? input.expiresAt
         : new Date(Date.now() + DEFAULT_PROJECT_EXPIRATION_DAYS * 24 * 60 * 60 * 1000)
-    
+
     const [result] = await db
         .insert(schema.project)
         .values({

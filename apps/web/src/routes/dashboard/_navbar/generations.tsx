@@ -44,6 +44,7 @@ import {
 import { useState, useMemo } from 'react'
 import { cn } from '@/lib/utils'
 import { GenerationDetailModal } from '@/features/generations'
+import { ExpirationWarning } from '@/features/projects'
 import type { inferRouterOutputs } from '@trpc/server'
 import type { AppRouter } from '@dzrender/api/routers/index'
 
@@ -358,16 +359,19 @@ function GenerationsPage() {
                                                 {TYPE_LABELS[generation.type] || generation.type}
                                             </span>
                                         </div>
-                                        <div className="flex items-center gap-2">
+                                        <div className="flex items-center gap-2 flex-wrap">
                                             <Badge variant={statusConfig.variant} className="gap-1 text-xs">
                                                 {statusConfig.icon}
                                                 {statusConfig.label}
                                             </Badge>
                                             {generation.project && (
-                                                <Badge variant="outline" className="gap-1 text-xs max-w-[100px] truncate">
-                                                    <FolderOpen className="h-3 w-3 shrink-0" />
-                                                    <span className="truncate">{generation.project.name}</span>
-                                                </Badge>
+                                                <>
+                                                    <Badge variant="outline" className="gap-1 text-xs max-w-[100px] truncate">
+                                                        <FolderOpen className="h-3 w-3 shrink-0" />
+                                                        <span className="truncate">{generation.project.name}</span>
+                                                    </Badge>
+                                                    <ExpirationWarning expiresAt={generation.project.expiresAt} className="text-xs" />
+                                                </>
                                             )}
                                         </div>
                                     </div>
@@ -410,10 +414,13 @@ function GenerationsPage() {
 
                                 <div className="hidden sm:flex items-center gap-2 shrink-0">
                                     {generation.project ? (
-                                        <Badge variant="outline" className="gap-1">
-                                            <FolderOpen className="h-3 w-3" />
-                                            {generation.project.name}
-                                        </Badge>
+                                        <>
+                                            <Badge variant="outline" className="gap-1">
+                                                <FolderOpen className="h-3 w-3" />
+                                                {generation.project.name}
+                                            </Badge>
+                                            <ExpirationWarning expiresAt={generation.project.expiresAt} />
+                                        </>
                                     ) : (
                                         <Badge variant="secondary" className="text-muted-foreground">
                                             Sans projet
