@@ -206,7 +206,7 @@ function GenerationsPage() {
 
     if (isLoading) {
         return (
-            <div className="space-y-6 p-8">
+            <div className="space-y-6 p-4 sm:p-6 lg:p-8">
                 <div>
                     <Skeleton className="h-8 w-40" />
                     <Skeleton className="mt-2 h-4 w-64" />
@@ -226,7 +226,7 @@ function GenerationsPage() {
     }
 
     return (
-        <div className="space-y-6 p-8">
+        <div className="space-y-4 sm:space-y-6 p-4 sm:p-6 lg:p-8">
             <div>
                 <h1 className="text-2xl font-semibold tracking-tight">Generations</h1>
                 <p className="text-sm text-muted-foreground">
@@ -235,61 +235,63 @@ function GenerationsPage() {
             </div>
 
             {/* Filters */}
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Filter className="h-4 w-4" />
                     <span>Filtres</span>
                 </div>
 
-                <Select value={typeFilter} onValueChange={setTypeFilter}>
-                    <SelectTrigger className="w-50 h-9">
-                        <SelectValue placeholder="Type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="all">Tous les types</SelectItem>
-                        {Object.entries(TYPE_LABELS).map(([value, label]) => (
-                            <SelectItem key={value} value={value}>
-                                <span className="flex items-center gap-2">
-                                    {TYPE_ICONS[value]}
-                                    {label}
-                                </span>
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
+                <div className="flex flex-wrap gap-2 sm:gap-3">
+                    <Select value={typeFilter} onValueChange={setTypeFilter}>
+                        <SelectTrigger className="w-full sm:w-[160px] h-9">
+                            <SelectValue placeholder="Type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">Tous les types</SelectItem>
+                            {Object.entries(TYPE_LABELS).map(([value, label]) => (
+                                <SelectItem key={value} value={value}>
+                                    <span className="flex items-center gap-2">
+                                        {TYPE_ICONS[value]}
+                                        {label}
+                                    </span>
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
 
-                <Select value={statusFilter} onValueChange={setStatusFilter}>
-                    <SelectTrigger className="w-50 h-9">
-                        <SelectValue placeholder="Statut" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="all">Tous les statuts</SelectItem>
-                        {Object.entries(STATUS_CONFIG).map(([value, config]) => (
-                            <SelectItem key={value} value={value}>
-                                <span className="flex items-center gap-2">
-                                    {config.icon}
-                                    {config.label}
-                                </span>
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
+                    <Select value={statusFilter} onValueChange={setStatusFilter}>
+                        <SelectTrigger className="w-full sm:w-[160px] h-9">
+                            <SelectValue placeholder="Statut" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">Tous les statuts</SelectItem>
+                            {Object.entries(STATUS_CONFIG).map(([value, config]) => (
+                                <SelectItem key={value} value={value}>
+                                    <span className="flex items-center gap-2">
+                                        {config.icon}
+                                        {config.label}
+                                    </span>
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
 
-                <ProjectFilterCombobox
-                    projects={projects ?? []}
-                    value={projectFilter}
-                    onChange={setProjectFilter}
-                />
+                    <ProjectFilterCombobox
+                        projects={projects ?? []}
+                        value={projectFilter}
+                        onChange={setProjectFilter}
+                    />
 
-                {hasActiveFilters && (
-                    <Button variant="ghost" size="sm" onClick={clearFilters} className="h-9 px-2 text-muted-foreground">
-                        <X className="h-4 w-4 mr-1" />
-                        Effacer
-                    </Button>
-                )}
+                    {hasActiveFilters && (
+                        <Button variant="ghost" size="sm" onClick={clearFilters} className="h-9 px-2 text-muted-foreground">
+                            <X className="h-4 w-4 mr-1" />
+                            Effacer
+                        </Button>
+                    )}
+                </div>
 
                 {generations && (
-                    <span className="text-sm text-muted-foreground ml-auto">
+                    <span className="text-sm text-muted-foreground sm:ml-auto">
                         {filteredGenerations.length} / {generations.length} generation{generations.length > 1 ? 's' : ''}
                     </span>
                 )}
@@ -330,25 +332,48 @@ function GenerationsPage() {
                             <div
                                 key={generation.id}
                                 onClick={() => setSelectedGeneration(generation)}
-                                className="group flex items-center gap-4 p-4 rounded-lg border bg-card hover:bg-muted cursor-pointer transition-colors"
+                                className="group flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-lg border bg-card hover:bg-muted cursor-pointer transition-colors"
                             >
-                                {/* Image thumbnail */}
-                                <div className="h-16 w-16 rounded-md bg-muted overflow-hidden shrink-0">
-                                    {displayImage ? (
-                                        <img
-                                            src={displayImage}
-                                            alt="Generation"
-                                            className="h-full w-full object-cover"
-                                        />
-                                    ) : (
-                                        <div className="h-full w-full flex items-center justify-center">
-                                            <ImageIcon className="h-6 w-6 text-muted-foreground" />
+                                <div className="flex items-center gap-3 sm:gap-4">
+                                    <div className="h-14 w-14 sm:h-16 sm:w-16 rounded-md bg-muted overflow-hidden shrink-0">
+                                        {displayImage ? (
+                                            <img
+                                                src={displayImage}
+                                                alt="Generation"
+                                                className="h-full w-full object-cover"
+                                            />
+                                        ) : (
+                                            <div className="h-full w-full flex items-center justify-center">
+                                                <ImageIcon className="h-5 w-5 sm:h-6 sm:w-6 text-muted-foreground" />
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    <div className="flex-1 min-w-0 sm:hidden">
+                                        <div className="flex items-center gap-2 mb-1">
+                                            <span className="text-muted-foreground">
+                                                {TYPE_ICONS[generation.type]}
+                                            </span>
+                                            <span className="font-medium text-sm truncate">
+                                                {TYPE_LABELS[generation.type] || generation.type}
+                                            </span>
                                         </div>
-                                    )}
+                                        <div className="flex items-center gap-2">
+                                            <Badge variant={statusConfig.variant} className="gap-1 text-xs">
+                                                {statusConfig.icon}
+                                                {statusConfig.label}
+                                            </Badge>
+                                            {generation.project && (
+                                                <Badge variant="outline" className="gap-1 text-xs max-w-[100px] truncate">
+                                                    <FolderOpen className="h-3 w-3 shrink-0" />
+                                                    <span className="truncate">{generation.project.name}</span>
+                                                </Badge>
+                                            )}
+                                        </div>
+                                    </div>
                                 </div>
 
-                                {/* Info */}
-                                <div className="flex-1 min-w-0">
+                                <div className="flex-1 min-w-0 hidden sm:block">
                                     <div className="flex items-center gap-2 mb-1">
                                         <span className="text-muted-foreground group-hover:text-foreground transition-colors">
                                             {TYPE_ICONS[generation.type]}
@@ -383,8 +408,7 @@ function GenerationsPage() {
                                     </div>
                                 </div>
 
-                                {/* Project badge */}
-                                <div className="flex items-center gap-2 shrink-0">
+                                <div className="hidden sm:flex items-center gap-2 shrink-0">
                                     {generation.project ? (
                                         <Badge variant="outline" className="gap-1">
                                             <FolderOpen className="h-3 w-3" />
@@ -396,6 +420,19 @@ function GenerationsPage() {
                                         </Badge>
                                     )}
                                     <ExternalLink className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
+                                </div>
+
+                                <div className="sm:hidden flex items-center justify-between text-xs text-muted-foreground border-t pt-2 mt-1">
+                                    <span>{new Date(generation.createdAt).toLocaleDateString('fr-FR', {
+                                        day: 'numeric',
+                                        month: 'short',
+                                        hour: '2-digit',
+                                        minute: '2-digit'
+                                    })}</span>
+                                    <span className="flex items-center gap-1">
+                                        {generation.resolution}
+                                        {generation.aspectRatio && ` • ${generation.aspectRatio}`}
+                                    </span>
                                 </div>
                             </div>
                         )

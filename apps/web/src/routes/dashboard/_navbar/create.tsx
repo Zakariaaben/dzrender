@@ -139,7 +139,7 @@ function RouteComponent() {
     <div className="flex h-[calc(100vh-4rem)] w-full bg-background overflow-hidden">
       {/* Left Panel - Form */}
       <div
-        className="w-full lg:w-[500px] xl:w-[600px] flex flex-col border-r border-border p-6 overflow-y-auto scrollbar-hide bg-muted/30"
+        className="w-full lg:w-[500px] xl:w-[600px] flex flex-col border-r border-border p-4 sm:p-6 overflow-y-auto scrollbar-hide bg-muted/30"
       >
         <Card className="mb-8 border-0 bg-transparent shadow-none">
           <CardHeader className="p-0">
@@ -163,7 +163,7 @@ function RouteComponent() {
         >
           {/* Type Selection with Project Selector */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <Label className="text-sm font-medium">Type de generation</Label>
               <form.Field name="projectId">
                 {(field) => (

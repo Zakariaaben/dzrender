@@ -1,7 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
-import { Hexagon } from "lucide-react";
 import z from "zod";
 import { useEffect } from "react";
 
@@ -45,11 +44,10 @@ function LoginPage() {
 	return (
 		<div className="min-h-screen flex items-center justify-center bg-background">
 			<div className="w-full max-w-md p-8 space-y-8">
-				<div className="text-center space-y-2">
+				<div className="text-center space-y-4">
 					<div className="flex justify-center">
-						<Hexagon className="w-12 h-12 text-primary fill-primary/20" />
+						<img src="/logo.png" alt="DzRender" className="h-12 w-auto" />
 					</div>
-					<h1 className="text-3xl font-bold">DzRender</h1>
 					<p className="text-muted-foreground">
 						Connectez-vous pour accéder à votre espace
 					</p>

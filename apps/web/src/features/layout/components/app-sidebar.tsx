@@ -5,7 +5,6 @@ import {
     FileText,
     Image as ImageIcon,
     LogOut,
-    Hexagon,
     Sparkles,
     BarChart3,
     GraduationCap,
@@ -106,10 +105,7 @@ export function AppSidebar() {
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild className="justify-center">
                             <Link to="/">
-                                <Hexagon className="w-6 h-6 text-foreground fill-foreground/20" />
-                                <div className="flex flex-col items-start text-sm leading-tight">
-                                    <span className="truncate text-xl font-semibold">DzRender</span>
-                                </div>
+                                <img src="/logo.png" alt="DzRender" className="h-14 w-auto" />
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
