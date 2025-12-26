@@ -35,7 +35,7 @@
 				".env*"
 			],
 			"outputs": [
-				".vercel/**"
+				"//.vercel/output/**"
 			]
 		},
 		"lint": {
