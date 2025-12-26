@@ -16,7 +16,7 @@ export const USE_CASES: UseCase[] = [
     {
         id: "villa-moderne",
         title: "Villa Moderne",
-        description: "Transformation d'un plane volumétrie filaire en rendu 3D photoréaliste",
+        description: "Transformation d'une volumétrie filaire en rendu 3D photoréaliste",
         generationType: "exterior_render",
         prompt: "Villa contemporaine avec piscine à débordement, grandes baies vitrées et jardin paysager",
         presets: {

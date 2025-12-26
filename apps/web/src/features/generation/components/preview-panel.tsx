@@ -33,9 +33,18 @@ export function PreviewPanel({
     const [width, height] = aspectRatioConfig.ratio.split(':').map(Number)
     const ratioValue = width / height
     const isPortrait = height > width
-    
+
     const [mobileSheetOpen, setMobileSheetOpen] = useState(false)
-    
+    const [wasGenerating, setWasGenerating] = useState(false)
+
+    useEffect(() => {
+        if (isGenerating) {
+            setWasGenerating(true)
+        } else if (generatedImage) {
+            setWasGenerating(false)
+        }
+    }, [isGenerating, generatedImage])
+
     useEffect(() => {
         if (generatedImage) {
             setMobileSheetOpen(true)
@@ -45,12 +54,13 @@ export function PreviewPanel({
     const handleMobileReset = () => {
         onReset()
         setMobileSheetOpen(false)
+        setWasGenerating(false)
     }
 
     return (
         <>
             <div className="flex-1 bg-muted/30 hidden lg:flex items-center justify-center p-8">
-                <Card 
+                <Card
                     className="overflow-hidden"
                     style={{
                         aspectRatio: ratioValue,
@@ -71,8 +81,8 @@ export function PreviewPanel({
                     <CardContent className="p-0 h-[calc(100%-2.5rem)] relative">
                         {generatedImage ? (
                             <ResultState image={generatedImage} onReset={onReset} />
-                        ) : isGenerating ? (
-                            <LoadingState />
+                        ) : isGenerating || wasGenerating ? (
+                            <ScanningState previewImage={previewImage} />
                         ) : (
                             <IdleState previewImage={previewImage} />
                         )}
@@ -91,7 +101,7 @@ export function PreviewPanel({
 
             {generatedImage && !mobileSheetOpen && (
                 <div className="lg:hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50">
-                    <Button 
+                    <Button
                         onClick={() => setMobileSheetOpen(true)}
                         className="gap-2 shadow-lg"
                     >
@@ -111,9 +121,9 @@ export function PreviewPanel({
                     </SheetHeader>
                     <div className="flex-1 overflow-auto">
                         {generatedImage && (
-                            <MobileResultState 
-                                image={generatedImage} 
-                                onReset={handleMobileReset} 
+                            <MobileResultState
+                                image={generatedImage}
+                                onReset={handleMobileReset}
                             />
                         )}
                     </div>
@@ -171,13 +181,64 @@ function LoadingState() {
     )
 }
 
+function ScanningState({ previewImage }: { previewImage: string | null }) {
+    if (!previewImage) {
+        return <LoadingState />
+    }
+
+    return (
+        <div className="relative w-full h-full overflow-hidden">
+            <img
+                src={previewImage}
+                alt="Scan en cours"
+                className="w-full h-full object-contain"
+            />
+
+            <div className="absolute inset-0 bg-black/20" />
+
+            <div
+                className="absolute top-0 bottom-0 w-[2px] animate-[scanLine_2.5s_ease-in-out_infinite]"
+                style={{
+                    background: 'linear-gradient(180deg, transparent 0%, #22d3ee 10%, #06b6d4 50%, #22d3ee 90%, transparent 100%)',
+                    boxShadow: '0 0 15px 5px rgba(6, 182, 212, 0.6), 0 0 30px 10px rgba(6, 182, 212, 0.4), 0 0 45px 15px rgba(6, 182, 212, 0.2)',
+                }}
+            />
+
+            <div
+                className="absolute top-0 bottom-0 w-[80px] animate-[scanLine_2.5s_ease-in-out_infinite] opacity-40"
+                style={{
+                    background: 'linear-gradient(to left, rgba(6, 182, 212, 0.5) 0%, transparent 100%)',
+                }}
+            />
+
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2">
+                <Badge variant="secondary" className="gap-2 px-4 py-2 bg-background/80 backdrop-blur-sm">
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                    Analyse en cours...
+                </Badge>
+            </div>
+
+            <style>{`
+                @keyframes scanLine {
+                    0%, 100% {
+                        left: 100%;
+                    }
+                    50% {
+                        left: 0%;
+                    }
+                }
+            `}</style>
+        </div>
+    )
+}
+
 function IdleState({ previewImage }: { previewImage: string | null }) {
     if (previewImage) {
         return (
             <div className="relative w-full h-full">
-                <img 
-                    src={previewImage} 
-                    alt="Aperçu" 
+                <img
+                    src={previewImage}
+                    alt="Aperçu"
                     className="w-full h-full object-contain opacity-40"
                 />
                 <div className="absolute inset-0 flex items-center justify-center">

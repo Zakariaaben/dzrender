@@ -17,6 +17,7 @@ import { authClient } from "@/lib/auth-client"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Button } from "@/components/ui/button"
 import { ModeToggle } from "@/components/mode-toggle"
+import { useTheme } from "next-themes"
 
 import {
     Sidebar,
@@ -31,6 +32,7 @@ import {
     SidebarMenuItem,
 
     SidebarSeparator,
+    useSidebar,
 } from "@/components/ui/sidebar"
 import {
     DropdownMenu,
@@ -95,6 +97,8 @@ export function AppSidebar() {
     const { data: creditsData, isLoading: isCreditsLoading } = useQuery(trpc.credits.getRemaining.queryOptions())
     const { data: studentStatus } = useQuery(trpc.students.getMyVerificationStatus.queryOptions())
     const navigate = useNavigate()
+    const { theme } = useTheme()
+    const { state } = useSidebar()
 
     const isStudent = studentStatus?.isStudent && studentStatus?.studentExpiresAt && new Date(studentStatus.studentExpiresAt) > new Date()
 
@@ -105,7 +109,11 @@ export function AppSidebar() {
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild className="justify-center">
                             <Link to="/">
-                                <img src="/logo.png" alt="DzRender" className="h-14 w-auto" />
+                                {state === "collapsed" ? (
+                                    <img src="/logo.svg" alt="DzRender" className="h-14 w-auto" />
+                                ) : (
+                                    <img src={theme === "dark" ? "/logo-text.svg" : "/logo-text-black.svg"} alt="DzRender" className="h-14 w-auto" />
+                                )}
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>

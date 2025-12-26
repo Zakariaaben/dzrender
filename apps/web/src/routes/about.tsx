@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/logo";
 
 export const Route = createFileRoute("/about")({
 	component: AboutPage,
@@ -18,6 +19,9 @@ function AboutPage() {
 
 			<section className="border-b bg-muted/30 py-20 px-6">
 				<div className="max-w-4xl mx-auto text-center">
+					<div className="flex justify-center mb-8">
+						<Logo width={300} height={80} className="min-w-95 min-h-auto" />
+					</div>
 					<h1 className="text-4xl md:text-5xl font-bold mb-6">
 						Révolutionner l'architecture avec l'IA
 					</h1>

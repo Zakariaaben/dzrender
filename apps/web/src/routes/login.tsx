@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import z from "zod";
 import { useEffect } from "react";
+import { useTheme } from "next-themes";
 
 export const Route = createFileRoute("/login")({
 	component: LoginPage,
@@ -15,6 +16,7 @@ function LoginPage() {
 	const search = Route.useSearch();
 	const navigate = useNavigate();
 	const { data: session, isPending } = authClient.useSession();
+	const { theme } = useTheme();
 
 	useEffect(() => {
 		if (!isPending && session?.user) {
@@ -46,7 +48,7 @@ function LoginPage() {
 			<div className="w-full max-w-md p-8 space-y-8">
 				<div className="text-center space-y-4">
 					<div className="flex justify-center">
-						<img src="/logo.png" alt="DzRender" className="h-12 w-auto" />
+						<img src={theme === "dark" ? "/logo-text.svg" : "/logo-text-black.svg"} alt="DzRender" className="h-12 w-auto" />
 					</div>
 					<p className="text-muted-foreground">
 						Connectez-vous pour accéder à votre espace

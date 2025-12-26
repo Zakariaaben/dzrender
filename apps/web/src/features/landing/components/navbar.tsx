@@ -12,12 +12,14 @@ import {
 import { authClient } from "@/lib/auth-client";
 import { Link } from "@tanstack/react-router";
 import { ModeToggle } from "@/components/mode-toggle";
+import { useTheme } from "next-themes";
 
 export const Navbar: FC = () => {
     const [isScrolled, setIsScrolled] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const { data: session } = authClient.useSession();
+    const { theme } = useTheme();
 
     const handleGoogleSignIn = async () => {
         await authClient.signIn.social({
@@ -57,7 +59,7 @@ export const Navbar: FC = () => {
                     <div className="flex items-center justify-between">
                         {/* Logo */}
                         <div className="flex items-center w-16 h-16 size-fit overflow-visible relative ">
-                            <img src="/logo.png" alt="DzRender Logo" className="min-w-30 h-auto  object-contain  z-10 " />
+                            <img src={theme === "dark" ? "/logo-text.svg" : "/logo-text-black.svg"} alt="DzRender Logo" className="min-w-40  h-auto  object-contain  z-10 " />
 
                         </div>
 

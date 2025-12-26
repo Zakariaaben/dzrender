@@ -21,7 +21,7 @@ export function JsonLd() {
       "@type": "Organization",
       "name": "DzRender Inc.",
       "url": "https://dzrender.com",
-      "logo": "https://dzrender.com/logo.png"
+      "logo": "https://dzrender.com/logo-text.svg"
     },
     "featureList": [
       "Transformation 2D vers 3D",

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Logo } from "@/components/logo";
 import {
 	Select,
 	SelectContent,
@@ -86,6 +87,9 @@ function ContactPage() {
 				</Link>
 
 				<div className="text-center mb-12">
+					<div className="flex justify-center mb-8">
+						<Logo width={300} height={80} className="min-w-95 min-h-auto" />
+					</div>
 					<h1 className="text-4xl font-bold mb-4">Contactez-nous</h1>
 					<p className="text-lg text-muted-foreground">
 						Une question ? Un problème ? Nous sommes là pour vous aider.
@@ -112,7 +116,7 @@ function ContactPage() {
 								/>
 								{field.state.meta.errors[0] && (
 									<p className="text-sm text-destructive">
-										{String(field.state.meta.errors[0])}
+										{(field.state.meta.errors[0].message)}
 									</p>
 								)}
 							</div>
@@ -132,7 +136,7 @@ function ContactPage() {
 								/>
 								{field.state.meta.errors[0] && (
 									<p className="text-sm text-destructive">
-										{String(field.state.meta.errors[0])}
+										{(field.state.meta.errors[0].message)}
 									</p>
 								)}
 							</div>
@@ -181,7 +185,7 @@ function ContactPage() {
 								/>
 								{field.state.meta.errors[0] && (
 									<p className="text-sm text-destructive">
-										{String(field.state.meta.errors[0])}
+										{(field.state.meta.errors[0].message)}
 									</p>
 								)}
 							</div>
