@@ -12,13 +12,12 @@ export interface UseCase {
     afterImage: string
 }
 
-// TODO: Replace placeholder images with real generated examples (upload to UploadThing)
 export const USE_CASES: UseCase[] = [
     {
         id: "villa-moderne",
         title: "Villa Moderne",
-        description: "Transformation d'un plan 2D en rendu 3D photoréaliste",
-        generationType: "plan_2d_to_3d",
+        description: "Transformation d'un plane volumétrie filaire en rendu 3D photoréaliste",
+        generationType: "exterior_render",
         prompt: "Villa contemporaine avec piscine à débordement, grandes baies vitrées et jardin paysager",
         presets: {
             style: "moderne",
@@ -30,11 +29,11 @@ export const USE_CASES: UseCase[] = [
         afterImage: "/examples/villa-apres.webp",
     },
     {
-        id: "facade-haussmann",
-        title: "Rénovation Haussmannienne",
-        description: "Modernisation d'une façade parisienne classique",
+        id: "restauration-monument",
+        title: "Réstauration de Monument",
+        description: "Réstauration d'une façade d'un monument historique",
         generationType: "facade_render",
-        prompt: "Façade haussmannienne rénovée avec balcons en fer forgé restaurés et pierre de taille nettoyée",
+        prompt: "Façade historique rénovée avec ouvertures restaurées et enduit en mortier de chaux",
         presets: {
             style: "traditionnel",
             lighting: "jour",
@@ -49,45 +48,45 @@ export const USE_CASES: UseCase[] = [
         title: "Façade Moderne",
         description: "Visualisation d'une façade contemporaine avec matériaux modernes",
         generationType: "facade_render",
-        prompt: "Façade moderne avec grandes baies vitrées, bardage en métal et éclairage naturel",
+        prompt: "Transformation d'une façade 2D en rendu 3D réaliste.",
         presets: {
-            style: "industriel",
+            style: "moderne",
             lighting: "jour",
-            material: "metal",
+            material: "beton",
         },
         beforeImage: "/examples/facade-avant.webp",
         afterImage: "/examples/facade-apres.webp",
     },
     {
         id: "residence-scandinave",
-        title: "Résidence Scandinave",
-        description: "Rendu extérieur dans un environnement nordique",
+        title: "Rendu réaliste éxtérieur",
+        description: "Rendu extérieur d'une gare routière moderne",
         generationType: "exterior_render",
-        prompt: "Maison scandinave en bois sombre avec grandes fenêtres, intégrée dans un paysage de forêt",
+        prompt: "",
         presets: {
-            style: "scandinave",
+            style: "moderne",
             lighting: "crepuscule",
             season: "automne",
             weather: "nuageux",
-            material: "bois",
+            material: "verre",
         },
-        beforeImage: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?q=80&w=2070&auto=format&fit=crop",
-        afterImage: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?q=80&w=2065&auto=format&fit=crop",
+        beforeImage: "/examples/gare-avant.webp",
+        afterImage: "/examples/gare-apres.webp",
     },
     {
-        id: "bureau-minimaliste",
-        title: "Bureau Minimaliste",
-        description: "Espace de travail épuré et fonctionnel",
+        id: "vue-isometrique-bureau",
+        title: "Vue isométrique de séjour",
+        description: "Rendu isométrique d'un séjour open-space ",
         generationType: "interior_iso",
-        prompt: "Bureau minimaliste open-space avec mobilier blanc, plantes vertes et éclairage naturel zénithal",
+        prompt: "Séjour open-space avec mobilier en bois, plantes vertes et éclairage naturel zénithal",
         presets: {
             style: "minimaliste",
             lighting: "jour",
             season: "printemps",
             material: "verre",
         },
-        beforeImage: "https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop",
-        afterImage: "https://images.unsplash.com/photo-1497366811353-6870744d04b2?q=80&w=2069&auto=format&fit=crop",
+        beforeImage: "/examples/iso-avant.webp",
+        afterImage: "/examples/iso-apres.webp",
     },
 ]
 
