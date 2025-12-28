@@ -15,11 +15,13 @@ export function buildGenerationPrompt(input: {
 }): string {
     const parts: string[] = []
 
+    // 1. Generation type system prompt FIRST (establishes context and quality baseline)
     const generationTypeConfig = getGenerationTypeById(input.generationType)
     if (generationTypeConfig.systemPrompt) {
         parts.push(generationTypeConfig.systemPrompt)
     }
 
+    // 2. Presets (style modifiers - integrate with base)
     if (input.presets) {
         const presetPrompts = buildPresetPrompts(input.presets)
         if (presetPrompts) {
@@ -27,8 +29,9 @@ export function buildGenerationPrompt(input: {
         }
     }
 
+    // 3. User's custom prompt LAST (specific creative direction - no prefix, direct integration)
     if (input.customPrompt?.trim()) {
-        parts.push(`Additional instructions: ${input.customPrompt.trim()}`)
+        parts.push(input.customPrompt.trim())
     }
 
     return parts.join("\n\n")

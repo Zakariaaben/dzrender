@@ -1,11 +1,13 @@
-import type { FC } from 'react';
+import { useState, type FC } from 'react';
 import { motion, easeInOut } from 'framer-motion';
 import { ChevronRight, Play } from 'lucide-react';
 import { ComparisonSlider } from './comparison-slider';
+import { VideoPlayerDialog } from './video-player-dialog';
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ClientOnly, useNavigate } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
+import { authClient } from "@/lib/auth-client";
 
 interface ElegantShapeProps {
     className?: string;
@@ -89,14 +91,6 @@ const fadeUpVariants = {
 };
 
 function HeroFallback() {
-    const scrollToSection = (e: React.MouseEvent<HTMLButtonElement>, sectionId: string) => {
-        e.preventDefault();
-        const element = document.getElementById(sectionId);
-        if (element) {
-            element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-    };
-
     return (
         <section className="relative min-h-screen pt-40 pb-24 px-6 flex flex-col items-center overflow-hidden bg-background">
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-foreground/3 blur-[120px] rounded-full pointer-events-none" />
@@ -123,19 +117,19 @@ function HeroFallback() {
                 </p>
 
                 <div className="flex flex-col sm:flex-row gap-4 w-full justify-center mb-24">
-                    <Button size="lg" className="gap-2 group">
-                        Commencer a creer
-                        <ChevronRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
+                    <Button size="lg" className="gap-2 group" asChild>
+                        <a href="/login">
+                            Commencer a creer
+                            <ChevronRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
+                        </a>
                     </Button>
                     <Button
                         variant="outline"
                         size="lg"
                         className="gap-2"
-                        onClick={(e) => scrollToSection(e, 'demo-generator')}
-                        disabled
                     >
                         <Play size={14} fill="currentColor" />
-                        Voir la demo (Bientôt disponible)
+                        Voir la demo
                     </Button>
                 </div>
 
@@ -182,14 +176,18 @@ function HeroFallback() {
     );
 }
 
+const DEMO_VIDEO_URL = "https://www.youtube.com/watch?v=oiTFFa877Wk";
+
 function HeroContent() {
     const navigate = useNavigate();
+    const [isVideoDialogOpen, setIsVideoDialogOpen] = useState(false);
+    const { data: session } = authClient.useSession();
 
-    const scrollToSection = (e: React.MouseEvent<HTMLButtonElement>, sectionId: string) => {
-        e.preventDefault();
-        const element = document.getElementById(sectionId);
-        if (element) {
-            element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const handleGetStarted = () => {
+        if (session) {
+            navigate({ to: "/dashboard/create" });
+        } else {
+            navigate({ to: "/login" });
         }
     };
 
@@ -297,7 +295,7 @@ function HeroContent() {
                     className="flex flex-col sm:flex-row gap-4 w-full justify-center mb-24"
                 >
                     <Button
-                        onClick={() => navigate({ to: "/dashboard/create" })}
+                        onClick={handleGetStarted}
                         size="lg"
                         className="gap-2 group"
                     >
@@ -308,11 +306,10 @@ function HeroContent() {
                         variant="outline"
                         size="lg"
                         className="gap-2"
-                        onClick={(e) => scrollToSection(e, 'demo-generator')}
-                        disabled
+                        onClick={() => setIsVideoDialogOpen(true)}
                     >
                         <Play size={14} fill="currentColor" />
-                        Voir la demo (Bientôt disponible)
+                        Voir la demo
                     </Button>
                 </motion.div>
 
@@ -372,6 +369,12 @@ function HeroContent() {
                     </div>
                 </motion.div>
             </div>
+
+            <VideoPlayerDialog
+                open={isVideoDialogOpen}
+                onOpenChange={setIsVideoDialogOpen}
+                videoUrl={DEMO_VIDEO_URL}
+            />
         </section>
     );
 }

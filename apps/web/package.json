@@ -87,6 +87,7 @@
     "react-dom": "19.1.0",
     "react-grab": "^0.0.88",
     "react-hook-form": "^7.68.0",
+    "react-player": "^3.4.0",
     "react-resizable-panels": "^3.0.6",
     "recharts": "2.15.4",
     "remark-frontmatter": "^5.0.0",

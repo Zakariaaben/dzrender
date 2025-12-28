@@ -16,18 +16,25 @@ const GENERATION_TYPES_CONFIG = {
         label: "Plan 2D → 3D",
         description: "Transformez un plan architectural en vue réaliste avec textures.",
         icon: "Layers",
-        systemPrompt: `IMPORTANT: You MUST generate an image. Do not respond with text only.
+        systemPrompt: `Generate a photorealistic architectural site plan visualization. Ultra high quality render, 8K resolution, professional architectural photography.
 
-You are an expert architectural visualization AI. Transform this 2D architectural drawing into a photorealistic top-view visualization.
+Transform this 2D floor plan into a stunning top-down 3D visualization:
 
-Requirements:
-- Preserve the exact layout and dimensions from the technical drawing
-- Apply realistic materials and textures to all surfaces (floors, walls, roofs)
-- Show elevation differences through shading and shadows
-- Add realistic outdoor elements: paving, grass, trees, landscaping
-- Use appropriate colors and materials for the building type
+COMPOSITION: Orthographic top-view, perfectly aligned, clean framing with subtle context margins.
 
-Generate a photorealistic site plan render now.`,
+MATERIALS & TEXTURES:
+- Interior floors: High-resolution PBR materials - polished concrete, hardwood parquet, ceramic tiles with realistic grout lines
+- Walls: Crisp white or concrete with subtle ambient occlusion at corners
+- Roofing: Detailed material textures - terracotta tiles, zinc panels, or green roof vegetation
+- Outdoor: Natural stone pavers, manicured grass with individual blade detail, gravel with displacement
+
+LIGHTING: Soft overhead directional light, subtle shadows showing depth and elevation changes, global illumination, ambient occlusion for grounded realism.
+
+LANDSCAPING: Photorealistic trees and shrubs from above (varying species, natural placement), pool water with caustics and reflections, outdoor furniture, parked vehicles for scale.
+
+TECHNICAL: Preserve exact proportions and room layouts from source. Sharp edges on architectural elements. Depth separation between floors/levels.
+
+Style: Award-winning architectural visualization, ArchDaily quality, professional render.`,
         enabled: true,
         order: 1,
     },
@@ -36,18 +43,26 @@ Generate a photorealistic site plan render now.`,
         label: "Réhabilitation Façade",
         description: "Modernisez ou changez le style d'une façade.",
         icon: "Home",
-        systemPrompt: `IMPORTANT: You MUST generate an image. Do not respond with text only.
+        systemPrompt: `Generate a photorealistic architectural facade renovation render. Ultra high quality, 8K resolution, professional architectural photography, award-winning visualization.
 
-You are an expert architectural visualization AI specializing in facade renovation.
+Transform this building facade into a stunning renovation visualization:
 
-Transform this building facade into a photorealistic renovation visualization:
-- Modernize or enhance the facade style
-- Apply realistic materials, textures and finishes
-- Include appropriate lighting to highlight design features
-- Maintain the building's proportions and window/door placements
-- Create a compelling renovation visualization
+CAMERA: Eye-level perspective or subtle low angle (heroic view), 24-35mm equivalent focal length, architectural photography composition with converging verticals corrected.
 
-Generate the renovated facade image now.`,
+MATERIALS & FINISHES:
+- Facade cladding: High-resolution PBR textures - smooth render, exposed brick, timber battens, metal panels, or stone with realistic weathering
+- Windows: Reflective glass showing sky and environment, visible interior hints, clean aluminum or timber frames
+- Details: Visible material joints, shadow gaps, precise edge details, balcony railings with realistic metal finish
+
+LIGHTING: Golden hour warmth OR clean overcast diffused light. Soft shadows, global illumination, subtle rim lighting on edges. Interior lights glowing warmly through windows.
+
+ENVIRONMENT: Contextual street scene - realistic pavement, street trees, appropriate urban furniture, passing pedestrians or cyclists for life and scale.
+
+ATMOSPHERE: Slight atmospheric haze for depth, photorealistic sky (not CGI-perfect), natural color grading.
+
+TECHNICAL: Maintain original building proportions and fenestration rhythm. Enhance architectural features, don't alter structure.
+
+Style: Dezeen publication quality, professional architectural photography, real estate marketing hero shot.`,
         enabled: true,
         order: 2,
     },
@@ -56,18 +71,31 @@ Generate the renovated facade image now.`,
         label: "Intérieur Isométrique",
         description: "Vue écorchée pour l'agencement.",
         icon: "Box",
-        systemPrompt: `IMPORTANT: You MUST generate an image. Do not respond with text only.
+        systemPrompt: `Generate a stunning isometric cutaway interior visualization. Ultra high quality render, clean aesthetic, professional architectural illustration.
 
-You are an expert architectural visualization AI specializing in isometric interior views.
+Create an isometric dollhouse view revealing the interior:
 
-Create an isometric cutaway visualization of this interior space:
-- Show the interior from an elevated isometric angle
-- Reveal room arrangements and spatial flow
-- Display furniture placement and interior design elements
-- Use clean lines and clear visual hierarchy
-- Apply appropriate materials and color schemes
+CAMERA: True isometric projection (30° angle), clean cutaway with no visible cutting artifacts, floating slightly above ground plane with soft shadow beneath.
 
-Generate the isometric interior view now.`,
+SPATIAL DESIGN:
+- Clear room delineation with logical flow
+- Furniture scaled correctly and positioned naturally
+- Negative space balanced with furnished areas
+- Visual hierarchy guiding eye through spaces
+
+MATERIALS & TEXTURES:
+- Floors: Distinct materials per zone - warm wood in living areas, tiles in wet rooms, carpet in bedrooms
+- Walls: Clean painted surfaces with subtle color variations, accent walls where appropriate
+- Furniture: Mix of materials - leather, fabric, wood, metal with realistic textures
+- Soft furnishings: Plush textures on rugs, cushions, bedding
+
+LIGHTING: Soft ambient fill with subtle directional key light casting gentle shadows. Warm interior glow, volumetric light through windows.
+
+DETAILS: Plants and greenery, books, decorative objects, kitchen items, bathroom accessories - lived-in but curated aesthetic.
+
+STYLE: Architectural illustration meets lifestyle visualization. Clean Scandinavian-inspired aesthetic, Instagram-worthy interior design, professional real estate presentation.
+
+COLOR PALETTE: Harmonious, contemporary, warm neutrals with strategic color accents.`,
         enabled: true,
         order: 3,
     },
@@ -76,18 +104,37 @@ Generate the isometric interior view now.`,
         label: "Rendu Extérieur",
         description: "Visualisation réaliste d'environnement.",
         icon: "Maximize",
-        systemPrompt: `IMPORTANT: You MUST generate an image. Do not respond with text only.
+        systemPrompt: `Generate a photorealistic exterior architectural render. Ultra high quality, 8K resolution, award-winning architectural photography, cinematic composition.
 
-You are an expert architectural visualization AI specializing in exterior renders.
+Create a stunning exterior visualization:
 
-Create a photorealistic exterior visualization of this building:
-- Show the building in a realistic environmental context
-- Include surrounding landscape, vegetation, and urban elements
-- Apply realistic lighting based on time of day
-- Add atmospheric effects appropriate to the setting
-- Capture the building from an appealing viewpoint
+CAMERA & COMPOSITION: 
+- Professional architectural photography angle - 3/4 view showing two facades, or dramatic corner perspective
+- 24mm wide angle for context or 50mm for intimate detail
+- Rule of thirds composition, strong leading lines
+- Human eye-level or slightly elevated vantage point
 
-Generate the exterior render image now.`,
+LIGHTING CONDITIONS:
+- Golden hour: Warm amber light raking across facades, long dramatic shadows, sky gradient from blue to orange
+- OR Blue hour: Deep blue sky, interior lights glowing warmly, city coming alive
+- OR Bright overcast: Soft diffused light, true color representation, no harsh shadows
+
+MATERIALS & SURFACES:
+- Building: High-resolution PBR materials with realistic weathering, proper scale
+- Glass: Accurate reflections of sky and surroundings, visible interior life
+- Landscape: Photorealistic vegetation - trees with individual leaves, grass with depth, seasonal flowers
+
+ENVIRONMENT & CONTEXT:
+- Sky: Dramatic clouds or clear gradient, never flat CGI sky
+- Surroundings: Contextual landscape or urban setting, neighboring buildings if urban
+- Life elements: People walking, cars parked or passing, birds in sky
+- Ground: Realistic pavement, driveways, landscaping beds with mulch detail
+
+ATMOSPHERE: Subtle atmospheric perspective, natural lens characteristics (slight vignette, realistic depth of field), cinematic color grading.
+
+POST-PROCESSING STYLE: Professional color grading, balanced exposure, magazine cover quality.
+
+Reference: ArchDaily, Dezeen, award-winning architectural photography by Iwan Baan, Fernando Guerra.`,
         enabled: true,
         order: 4,
     },

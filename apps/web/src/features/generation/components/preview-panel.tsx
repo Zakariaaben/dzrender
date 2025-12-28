@@ -8,11 +8,16 @@ import {
     SheetHeader,
     SheetTitle,
 } from "@/components/ui/sheet"
-import { Download, RotateCcw, ImageIcon, Loader2, Eye } from "lucide-react"
+import {
+    Dialog,
+    DialogContent,
+} from "@/components/ui/dialog"
+import { Download, RotateCcw, ImageIcon, Loader2, Eye, SplitSquareHorizontal } from "lucide-react"
 import { getAspectRatioById, type AspectRatioId } from "@dzrender/config/client"
 import { downloadImage } from "@/lib/utils"
 import { toast } from "sonner"
 import { useState, useEffect } from "react"
+import { ComparisonSlider } from "@/features/landing"
 
 interface PreviewPanelProps {
     previewImage: string | null
@@ -36,6 +41,7 @@ export function PreviewPanel({
 
     const [mobileSheetOpen, setMobileSheetOpen] = useState(false)
     const [wasGenerating, setWasGenerating] = useState(false)
+    const [compareDialogOpen, setCompareDialogOpen] = useState(false)
 
     useEffect(() => {
         if (isGenerating) {
@@ -44,12 +50,6 @@ export function PreviewPanel({
             setWasGenerating(false)
         }
     }, [isGenerating, generatedImage])
-
-    useEffect(() => {
-        if (generatedImage) {
-            setMobileSheetOpen(true)
-        }
-    }, [generatedImage])
 
     const handleMobileReset = () => {
         onReset()
@@ -80,7 +80,12 @@ export function PreviewPanel({
 
                     <CardContent className="p-0 h-[calc(100%-2.5rem)] relative">
                         {generatedImage ? (
-                            <ResultState image={generatedImage} onReset={onReset} />
+                            <ResultState 
+                                image={generatedImage} 
+                                sourceImage={previewImage}
+                                onReset={onReset} 
+                                onCompare={() => setCompareDialogOpen(true)}
+                            />
                         ) : isGenerating || wasGenerating ? (
                             <ScanningState previewImage={previewImage} />
                         ) : (
@@ -123,17 +128,41 @@ export function PreviewPanel({
                         {generatedImage && (
                             <MobileResultState
                                 image={generatedImage}
+                                sourceImage={previewImage}
                                 onReset={handleMobileReset}
+                                onCompare={() => setCompareDialogOpen(true)}
                             />
                         )}
                     </div>
                 </SheetContent>
             </Sheet>
+
+            <Dialog open={compareDialogOpen} onOpenChange={setCompareDialogOpen}>
+                <DialogContent className="sm:max-w-4xl p-0 overflow-hidden">
+                    {previewImage && generatedImage && (
+                        <ComparisonSlider
+                            beforeImage={previewImage}
+                            afterImage={generatedImage}
+                            beforeLabel="Source"
+                            afterLabel="Résultat"
+                            aspectRatio="16/10"
+                            className="rounded-none"
+                        />
+                    )}
+                </DialogContent>
+            </Dialog>
         </>
     )
 }
 
-function ResultState({ image, onReset }: { image: string; onReset: () => void }) {
+interface ResultStateProps {
+    image: string
+    sourceImage: string | null
+    onReset: () => void
+    onCompare: () => void
+}
+
+function ResultState({ image, sourceImage, onReset, onCompare }: ResultStateProps) {
     const handleDownload = async () => {
         const success = await downloadImage(image, `dzrender-generation-${Date.now()}.png`)
         if (success) {
@@ -152,6 +181,12 @@ function ResultState({ image, onReset }: { image: string; onReset: () => void })
             />
             <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
                 <div className="flex justify-end gap-2">
+                    {sourceImage && (
+                        <Button variant="secondary" size="sm" onClick={onCompare}>
+                            <SplitSquareHorizontal className="h-4 w-4 mr-2" />
+                            Comparer
+                        </Button>
+                    )}
                     <Button variant="secondary" size="sm" onClick={handleDownload}>
                         <Download className="h-4 w-4 mr-2" />
                         Télécharger
@@ -193,8 +228,6 @@ function ScanningState({ previewImage }: { previewImage: string | null }) {
                 alt="Scan en cours"
                 className="w-full h-full object-contain"
             />
-
-            <div className="absolute inset-0 bg-black/20" />
 
             <div
                 className="absolute top-0 bottom-0 w-[2px] animate-[scanLine_2.5s_ease-in-out_infinite]"
@@ -265,7 +298,14 @@ function IdleState({ previewImage }: { previewImage: string | null }) {
     )
 }
 
-function MobileResultState({ image, onReset }: { image: string; onReset: () => void }) {
+interface MobileResultStateProps {
+    image: string
+    sourceImage: string | null
+    onReset: () => void
+    onCompare: () => void
+}
+
+function MobileResultState({ image, sourceImage, onReset, onCompare }: MobileResultStateProps) {
     const handleDownload = async () => {
         const success = await downloadImage(image, `dzrender-generation-${Date.now()}.png`)
         if (success) {
@@ -285,13 +325,19 @@ function MobileResultState({ image, onReset }: { image: string; onReset: () => v
                 />
             </div>
             <div className="flex gap-3">
+                {sourceImage && (
+                    <Button variant="outline" className="flex-1" onClick={onCompare}>
+                        <SplitSquareHorizontal className="h-4 w-4 mr-2" />
+                        Comparer
+                    </Button>
+                )}
                 <Button className="flex-1" onClick={handleDownload}>
                     <Download className="h-4 w-4 mr-2" />
                     Télécharger
                 </Button>
                 <Button variant="outline" className="flex-1" onClick={onReset}>
                     <RotateCcw className="h-4 w-4 mr-2" />
-                    Nouvelle génération
+                    Nouveau
                 </Button>
             </div>
         </div>
