@@ -4,6 +4,7 @@ import { Label } from "@/components/ui/label"
 import { Monitor, Tv, Sparkles, Lock } from "lucide-react"
 import {
     getEnabledResolutions,
+    getModelResolutionCost,
     type ResolutionId,
     type AIModelId,
     modelSupportsResolution
@@ -38,6 +39,7 @@ export function ResolutionSelector({ value, onChange, currentModelId }: Resoluti
                         const Icon = iconMap[option.id] ?? Monitor
                         const isSupported = modelSupportsResolution(currentModelId, option.id as ResolutionId)
                         const isSelected = value === option.id
+                        const resolutionCost = getModelResolutionCost(currentModelId, option.id as ResolutionId)
 
                         const content = (
                             <div
@@ -61,10 +63,10 @@ export function ResolutionSelector({ value, onChange, currentModelId }: Resoluti
                                 <div className="flex-1">
                                     <div className="font-medium text-sm flex items-center gap-2">
                                         {option.label}
-                                        {option.costMultiplier > 0 && isSupported && (
+                                        {resolutionCost > 0 && isSupported && (
                                             <span className="inline-flex items-center gap-1 text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">
                                                 <Sparkles size={10} />
-                                                +{option.costMultiplier}
+                                                +{resolutionCost}
                                             </span>
                                         )}
                                     </div>

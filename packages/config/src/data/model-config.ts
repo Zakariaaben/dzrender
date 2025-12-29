@@ -11,6 +11,7 @@ export interface CreditPricing {
         "2K": number
         "4K": number
     }
+    /** Can be fractional (e.g., 0.5), final cost is floored to integer */
     promptPer100Chars: number
 }
 
@@ -51,7 +52,7 @@ export const MODEL_CONFIGS: Record<AIModelId, ModelConfig> = {
                 "2K": 0,
                 "4K": 0,
             },
-            promptPer100Chars: 0,
+            promptPer100Chars: 0.2,
         },
         estimatedSeconds: 15,
     },
@@ -79,7 +80,7 @@ export const MODEL_CONFIGS: Record<AIModelId, ModelConfig> = {
                 "2K": 0,
                 "4K": 2,
             },
-            promptPer100Chars: 1,
+            promptPer100Chars: 0.2,
         },
         estimatedSeconds: 25,
     },
@@ -140,9 +141,29 @@ export function calculateGenerationCredits(
 
     const baseCost = model.credits.base
     const resolutionCost = model.credits.resolution[resolution]
-    const promptCost = Math.floor(promptLength / 100) * model.credits.promptPer100Chars
+    const rawPromptCost = Math.floor(promptLength / 100) * model.credits.promptPer100Chars
+    const promptCost = Math.floor(rawPromptCost)
 
     return baseCost + resolutionCost + promptCost
+}
+
+export function getModelPromptCost(modelId: AIModelId, promptLength: number): number {
+    const model = MODEL_CONFIGS[modelId]
+    if (!model) return 0
+    const rawCost = Math.floor(promptLength / 100) * model.credits.promptPer100Chars
+    return Math.floor(rawCost)
+}
+
+export function getModelResolutionCost(modelId: AIModelId, resolution: "2K" | "4K"): number {
+    const model = MODEL_CONFIGS[modelId]
+    if (!model) return 0
+    return model.credits.resolution[resolution] ?? 0
+}
+
+export function getModelCharsPerCredit(modelId: AIModelId): number | null {
+    const model = MODEL_CONFIGS[modelId]
+    if (!model || model.credits.promptPer100Chars === 0) return null
+    return Math.round(100 / model.credits.promptPer100Chars)
 }
 
 export function getCreditsBreakdown(
@@ -162,7 +183,8 @@ export function getCreditsBreakdown(
     const resolutionCost = model.capabilities[resolution]
         ? model.credits.resolution[resolution]
         : 0
-    const prompt = Math.floor(promptLength / 100) * model.credits.promptPer100Chars
+    const rawPromptCost = Math.floor(promptLength / 100) * model.credits.promptPer100Chars
+    const prompt = Math.floor(rawPromptCost)
 
     return {
         base,

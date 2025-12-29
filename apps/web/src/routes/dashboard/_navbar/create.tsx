@@ -248,21 +248,28 @@ function RouteComponent() {
           </form.Field>
 
           {/* Prompt */}
-          <form.Field name="prompt">
-            {(field) => (
-              <>
-                <PromptInput
-                  value={field.state.value ?? ''}
-                  onChange={(val) => field.handleChange(val || undefined)}
-                />
-                {field.state.meta.errors[0] && (
-                  <p className="text-sm text-red-500 mt-1">
-                    {String(field.state.meta.errors[0])}
-                  </p>
+          <form.Subscribe
+            selector={(state) => state.values.modelId}
+          >
+            {(modelId) => (
+              <form.Field name="prompt">
+                {(field) => (
+                  <>
+                    <PromptInput
+                      value={field.state.value ?? ''}
+                      onChange={(val) => field.handleChange(val || undefined)}
+                      modelId={modelId ?? getDefaultModelId()}
+                    />
+                    {field.state.meta.errors[0] && (
+                      <p className="text-sm text-red-500 mt-1">
+                        {String(field.state.meta.errors[0])}
+                      </p>
+                    )}
+                  </>
                 )}
-              </>
+              </form.Field>
             )}
-          </form.Field>
+          </form.Subscribe>
 
           <div className="mt-auto pt-6">
             <form.Subscribe

@@ -1,15 +1,17 @@
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { calculatePromptCost } from "@dzrender/config/client"
+import { getModelPromptCost, getModelCharsPerCredit, type AIModelId } from "@dzrender/config/client"
 import { Sparkles } from "lucide-react"
 
 interface PromptInputProps {
     value: string
     onChange: (value: string) => void
+    modelId: AIModelId
 }
 
-export function PromptInput({ value, onChange }: PromptInputProps) {
-    const promptCost = calculatePromptCost(value.length)
+export function PromptInput({ value, onChange, modelId }: PromptInputProps) {
+    const promptCost = getModelPromptCost(modelId, value.length)
+    const charsPerCredit = getModelCharsPerCredit(modelId)
 
     return (
         <div className="space-y-3">
@@ -32,9 +34,11 @@ export function PromptInput({ value, onChange }: PromptInputProps) {
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
             />
-            <p className="text-xs text-muted-foreground">
-                +1 crédit par tranche de 100 caractères
-            </p>
+            {charsPerCredit && (
+                <p className="text-xs text-muted-foreground">
+                    +1 crédit par tranche de {charsPerCredit} caractères
+                </p>
+            )}
         </div>
     )
 }

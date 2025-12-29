@@ -1,18 +1,21 @@
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { getModelPromptCost, getModelCharsPerCredit, type AIModelId } from "@dzrender/config/client";
 import type { ChangeEvent } from "react";
 
 export interface PromptTabContentProps {
     value: string;
     onChange: (value: string) => void;
+    modelId: AIModelId;
 }
 
-export function PromptTabContent({ value, onChange }: PromptTabContentProps) {
+export function PromptTabContent({ value, onChange, modelId }: PromptTabContentProps) {
     const handleChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
         onChange(e.target.value);
     };
 
-    const promptCost = Math.floor(value.length / 100);
+    const promptCost = getModelPromptCost(modelId, value.length);
+    const charsPerCredit = getModelCharsPerCredit(modelId);
 
     return (
         <div className="flex flex-col gap-4 w-full min-w-[400px]">
@@ -28,6 +31,11 @@ export function PromptTabContent({ value, onChange }: PromptTabContentProps) {
             <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">
                     {value.length} caractères
+                    {charsPerCredit && (
+                        <span className="ml-1">
+                            (+1 crédit / {charsPerCredit} car.)
+                        </span>
+                    )}
                 </span>
                 {promptCost > 0 && (
                     <span className="text-muted-foreground">

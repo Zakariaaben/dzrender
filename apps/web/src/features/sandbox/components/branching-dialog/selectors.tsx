@@ -10,6 +10,7 @@ import {
     getEnabledGenerationTypes,
     getEnabledResolutions,
     getEnabledAspectRatios,
+    getModelResolutionCost,
     type GenerationTypeId,
     type ResolutionId,
     type AspectRatioId,
@@ -63,6 +64,7 @@ export function ResolutionSelector({ value, onChange, modelId }: ResolutionSelec
                 <SelectContent>
                     {resolutions.map((r) => {
                         const isSupported = modelId ? modelSupportsResolution(modelId, r.id) : true;
+                        const resolutionCost = modelId ? getModelResolutionCost(modelId, r.id) : r.costMultiplier;
                         
                         return (
                             <SelectItem 
@@ -72,8 +74,8 @@ export function ResolutionSelector({ value, onChange, modelId }: ResolutionSelec
                             >
                                 <span className="flex items-center gap-2">
                                     {r.label}
-                                    {r.costMultiplier > 0 && (
-                                        <span className="text-xs opacity-70">+{r.costMultiplier} crédit</span>
+                                    {resolutionCost > 0 && (
+                                        <span className="text-xs opacity-70">+{resolutionCost} crédit{resolutionCost > 1 ? "s" : ""}</span>
                                     )}
                                     {!isSupported && (
                                         <span className="text-xs text-muted-foreground ml-auto">(Non supporté)</span>

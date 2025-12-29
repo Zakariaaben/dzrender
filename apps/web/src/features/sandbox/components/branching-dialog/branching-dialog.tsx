@@ -147,8 +147,9 @@ export function BranchingDialog({ parentNode, projectId, trigger }: Omit<Branchi
         <PromptTabContent
             value={form.prompt}
             onChange={form.setPrompt}
+            modelId={form.modelId}
         />
-    ), [form.prompt, form.setPrompt]);
+    ), [form.prompt, form.setPrompt, form.modelId]);
 
     // Get current tab config
     const currentTab = TABS_CONFIG.find(t => t.id === activeTab) || TABS_CONFIG[0];

@@ -214,26 +214,12 @@ export {
     getModelSupportedResolutions,
     calculateGenerationCredits,
     getCreditsBreakdown,
+    getModelPromptCost,
+    getModelResolutionCost,
+    getModelCharsPerCredit,
     type ModelConfig,
     type ModelId as AIModelId,
 } from "./data/model-config"
-
-// ============================================================================
-// Business Logic Helpers (safe for client)
-// ============================================================================
-
-export const BASE_GENERATION_COST = 1
-export const PROMPT_COST_PER_100_CHARS = 1
-
-export function calculatePromptCost(promptLength: number): number {
-    return Math.floor(promptLength / 100) * PROMPT_COST_PER_100_CHARS
-}
-
-export function calculateGenerationCost(resolution: ResolutionId, promptLength: number): number {
-    const resolutionCost = getResolutionCostMultiplier(resolution)
-    const promptCost = calculatePromptCost(promptLength)
-    return BASE_GENERATION_COST + resolutionCost + promptCost
-}
 
 // ============================================================================
 // Student Discount (all data is safe for client)
