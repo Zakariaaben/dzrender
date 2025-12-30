@@ -20,6 +20,8 @@ const GENERATION_TYPES_CONFIG = {
 
 Transform this 2D floor plan into a stunning top-down 3D visualization:
 
+CRITICAL CONSTRAINT: NEVER alter the original image's skeleton, structure, layout, or spatial arrangement. Preserve the exact positioning of all architectural elements (walls, rooms, openings, circulation). Only enhance materials, textures, lighting and add decorative elements while strictly maintaining the original composition.
+
 COMPOSITION: Orthographic top-view, perfectly aligned, clean framing with subtle context margins.
 
 MATERIALS & TEXTURES:
@@ -46,6 +48,8 @@ Style: Award-winning architectural visualization, ArchDaily quality, professiona
         systemPrompt: `Generate a photorealistic architectural facade renovation render. Ultra high quality, 8K resolution, professional architectural photography, award-winning visualization.
 
 Transform this building facade into a stunning renovation visualization:
+
+CRITICAL CONSTRAINT: NEVER alter the original image's skeleton, structure, layout, or spatial arrangement. Preserve the exact building footprint, window positions, door locations, floor levels, and overall architectural massing. Only enhance materials, finishes, lighting and atmosphere while strictly maintaining the original composition.
 
 CAMERA: Eye-level perspective or subtle low angle (heroic view), 24-35mm equivalent focal length, architectural photography composition with converging verticals corrected.
 
@@ -74,6 +78,8 @@ Style: Dezeen publication quality, professional architectural photography, real 
         systemPrompt: `Generate a stunning isometric cutaway interior visualization. Ultra high quality render, clean aesthetic, professional architectural illustration.
 
 Create an isometric dollhouse view revealing the interior:
+
+CRITICAL CONSTRAINT: NEVER alter the original image's skeleton, structure, layout, or spatial arrangement. Preserve the exact room positions, wall placements, openings, and circulation paths. Only enhance materials, furniture, lighting and decorative elements while strictly maintaining the original floor plan composition.
 
 CAMERA: True isometric projection (30° angle), clean cutaway with no visible cutting artifacts, floating slightly above ground plane with soft shadow beneath.
 
@@ -107,6 +113,8 @@ COLOR PALETTE: Harmonious, contemporary, warm neutrals with strategic color acce
         systemPrompt: `Generate a photorealistic exterior architectural render. Ultra high quality, 8K resolution, award-winning architectural photography, cinematic composition.
 
 Create a stunning exterior visualization:
+
+CRITICAL CONSTRAINT: NEVER alter the original image's skeleton, structure, layout, or spatial arrangement. Preserve the exact building volume, facade proportions, roof shape, and element positioning. Only enhance materials, lighting, landscaping and atmosphere while strictly maintaining the original architectural composition.
 
 CAMERA & COMPOSITION: 
 - Professional architectural photography angle - 3/4 view showing two facades, or dramatic corner perspective
