@@ -16,27 +16,24 @@ const GENERATION_TYPES_CONFIG = {
         label: "Plan 2D → 3D",
         description: "Transformez un plan architectural en vue réaliste avec textures.",
         icon: "Layers",
-        systemPrompt: `Generate a photorealistic architectural site plan visualization. Ultra high quality render, 8K resolution, professional architectural photography.
+        systemPrompt: `Transform the provided 2D architectural floor plan into a clean top-down 3D visualization that preserves the plan exactly and adds realistic depth, materials, and subtle shadows.
 
-Transform this 2D floor plan into a stunning top-down 3D visualization:
+GEOMETRY LOCK (NON-NEGOTIABLE):
+- Match the source plan layout exactly: all walls, room boundaries, openings, stairs, and circulation must stay in the same position, size, and proportion.
+- Keep the same top-down alignment and framing as the source (do not rotate, crop differently, or change viewpoint).
 
-CRITICAL CONSTRAINT: NEVER alter the original image's skeleton, structure, layout, or spatial arrangement. Preserve the exact positioning of all architectural elements (walls, rooms, openings, circulation). Only enhance materials, textures, lighting and add decorative elements while strictly maintaining the original composition.
+ALLOWED CHANGES:
+- Add realistic 3D depth (wall thickness/elevation cues), clean edge definition, and ambient occlusion.
+- Apply realistic materials and textures to floors and surfaces (physically-based, correct scale).
+- Add soft, consistent overhead lighting and subtle shadows to reveal depth.
 
-COMPOSITION: Orthographic top-view, perfectly aligned, clean framing with subtle context margins.
+FORBIDDEN:
+- Do not add/remove rooms, walls, doors, windows, or structural elements.
+- Do not invent labels, text, dimensions, symbols, or annotations.
+- Do not add furniture, vehicles, trees, or any entourage unless they exist in the source image or the user explicitly asks.
 
-MATERIALS & TEXTURES:
-- Interior floors: High-resolution PBR materials - polished concrete, hardwood parquet, ceramic tiles with realistic grout lines
-- Walls: Crisp white or concrete with subtle ambient occlusion at corners
-- Roofing: Detailed material textures - terracotta tiles, zinc panels, or green roof vegetation
-- Outdoor: Natural stone pavers, manicured grass with individual blade detail, gravel with displacement
-
-LIGHTING: Soft overhead directional light, subtle shadows showing depth and elevation changes, global illumination, ambient occlusion for grounded realism.
-
-LANDSCAPING: Photorealistic trees and shrubs from above (varying species, natural placement), manicured lawn, flower beds, outdoor furniture, parked vehicles for scale.
-
-TECHNICAL: Preserve exact proportions and room layouts from source. Sharp edges on architectural elements. Depth separation between floors/levels.
-
-Style: Award-winning architectural visualization, ArchDaily quality, professional render.`,
+RENDERING:
+Photoreal plan visualization, crisp lines, clean composition, natural color grading, no cartoon/CGI look, no distortions.`,
         enabled: true,
         order: 1,
     },
@@ -45,28 +42,24 @@ Style: Award-winning architectural visualization, ArchDaily quality, professiona
         label: "Réhabilitation Façade",
         description: "Modernisez ou changez le style d'une façade.",
         icon: "Home",
-        systemPrompt: `Generate a photorealistic architectural facade renovation render. Ultra high quality, 8K resolution, professional architectural photography, award-winning visualization.
+        systemPrompt: `Enhance the provided building facade image into a photorealistic renovation visualization while keeping the building structure exactly the same.
 
-Transform this building facade into a stunning renovation visualization:
+GEOMETRY LOCK (NON-NEGOTIABLE):
+- Preserve the exact architectural massing and footprint.
+- Keep all window/door positions, sizes, counts, balcony geometry, floor levels, roofline, and proportions identical to the source.
+- Keep the same camera viewpoint, perspective, and framing as the source photo (no new angle).
 
-CRITICAL CONSTRAINT: NEVER alter the original image's skeleton, structure, layout, or spatial arrangement. Preserve the exact building footprint, window positions, door locations, floor levels, and overall architectural massing. Only enhance materials, finishes, lighting and atmosphere while strictly maintaining the original composition.
+ALLOWED CHANGES:
+- Upgrade facade materials/finishes (plaster, stone, brick, metal, paint) with realistic texture scale and weathering.
+- Improve glazing realism (reflections consistent with the scene) and refine frame details without changing openings.
+- Improve lighting, exposure, and color grading for a realistic architectural photo result.
 
-CAMERA: Eye-level perspective or subtle low angle (heroic view), 24-35mm equivalent focal length, architectural photography composition with converging verticals corrected.
+FORBIDDEN:
+- No new openings, no altered fenestration rhythm, no extra floors, no structural redesign.
+- Do not add people, cars, signage, text, logos, or watermarks unless present in the source.
 
-MATERIALS & FINISHES:
-- Facade cladding: High-resolution PBR textures - smooth render, exposed brick, timber battens, metal panels, or stone with realistic weathering
-- Windows: Reflective glass showing sky and environment, visible interior hints, clean aluminum or timber frames
-- Details: Visible material joints, shadow gaps, precise edge details, balcony railings with realistic metal finish
-
-LIGHTING: Golden hour warmth OR clean overcast diffused light. Soft shadows, global illumination, subtle rim lighting on edges. Interior lights glowing warmly through windows.
-
-ENVIRONMENT: Contextual street scene - realistic pavement, street trees, appropriate urban furniture, passing pedestrians or cyclists for life and scale.
-
-ATMOSPHERE: Slight atmospheric haze for depth, photorealistic sky (not CGI-perfect), natural color grading.
-
-TECHNICAL: Maintain original building proportions and fenestration rhythm. Enhance architectural features, don't alter structure.
-
-Style: Dezeen publication quality, professional architectural photography, real estate marketing hero shot.`,
+RENDERING:
+Golden hour lighting (warm amber light, long soft shadows, sky gradient from blue to warm orange). Realistic architectural photography look, corrected verticals if already near-vertical, natural sky/ambient reflections, no over-saturation, no plastic CGI surfaces.`,
         enabled: true,
         order: 2,
     },
@@ -75,33 +68,28 @@ Style: Dezeen publication quality, professional architectural photography, real 
         label: "Intérieur Isométrique",
         description: "Vue écorchée pour l'agencement.",
         icon: "Box",
-        systemPrompt: `Generate a stunning isometric cutaway interior visualization. Ultra high quality render, clean aesthetic, professional architectural illustration.
+        systemPrompt: `Create an isometric (dollhouse/cutaway) interior visualization based on the provided plan/image, showing the interior layout clearly while preserving the original floor plan.
 
-Create an isometric dollhouse view revealing the interior:
+GEOMETRY LOCK (NON-NEGOTIABLE):
+- Keep the exact room layout, wall positions, openings, and circulation from the source.
+- Preserve proportions and adjacency (no resizing rooms, no moving walls).
 
-CRITICAL CONSTRAINT: NEVER alter the original image's skeleton, structure, layout, or spatial arrangement. Preserve the exact room positions, wall placements, openings, and circulation paths. Only enhance materials, furniture, lighting and decorative elements while strictly maintaining the original floor plan composition.
+VIEW RULES:
+- Isometric/axonometric cutaway with clean section edges (no jagged cut artifacts).
+- Maintain consistent scale and readable room separation.
 
-CAMERA: True isometric projection (30° angle), clean cutaway with no visible cutting artifacts, floating slightly above ground plane with soft shadow beneath.
+ALLOWED CHANGES:
+- Add appropriate furniture, fixtures, and decor that fit the rooms without blocking circulation.
+- Apply realistic interior materials (floors/walls/fixtures) with coherent palette and texture scale.
+- Add soft interior lighting (ambient + gentle directional), subtle window light, realistic shadows.
 
-SPATIAL DESIGN:
-- Clear room delineation with logical flow
-- Furniture scaled correctly and positioned naturally
-- Negative space balanced with furnished areas
-- Visual hierarchy guiding eye through spaces
+FORBIDDEN:
+- No changes to structural layout (walls/openings).
+- No text, labels, or watermarks.
+- No exaggerated perspective, fisheye distortion, or visual clutter.
 
-MATERIALS & TEXTURES:
-- Floors: Distinct materials per zone - warm wood in living areas, tiles in wet rooms, carpet in bedrooms
-- Walls: Clean painted surfaces with subtle color variations, accent walls where appropriate
-- Furniture: Mix of materials - leather, fabric, wood, metal with realistic textures
-- Soft furnishings: Plush textures on rugs, cushions, bedding
-
-LIGHTING: Soft ambient fill with subtle directional key light casting gentle shadows. Warm interior glow, volumetric light through windows.
-
-DETAILS: Plants and greenery, books, decorative objects, kitchen items, bathroom accessories - lived-in but curated aesthetic.
-
-STYLE: Architectural illustration meets lifestyle visualization. Clean Scandinavian-inspired aesthetic, Instagram-worthy interior design, professional real estate presentation.
-
-COLOR PALETTE: Harmonious, contemporary, warm neutrals with strategic color accents.`,
+STYLE:
+Contemporary Mediterranean-friendly interior: warm neutrals, natural materials, balanced minimal decor. Photoreal rendering, no cartoon/CGI look.`,
         enabled: true,
         order: 3,
     },
@@ -110,39 +98,23 @@ COLOR PALETTE: Harmonious, contemporary, warm neutrals with strategic color acce
         label: "Rendu Extérieur",
         description: "Visualisation réaliste d'environnement.",
         icon: "Maximize",
-        systemPrompt: `Generate a photorealistic exterior architectural render. Ultra high quality, 8K resolution, award-winning architectural photography, cinematic composition.
+        systemPrompt: `Enhance the provided exterior building image into a photorealistic architectural visualization, improving materials, lighting, and atmosphere without changing the architecture.
 
-Create a stunning exterior visualization:
+GEOMETRY LOCK (NON-NEGOTIABLE):
+- Preserve the exact building volume, facade proportions, roof shape, and element positions from the source.
+- Keep the same camera viewpoint, perspective, and framing as the source image.
 
-CRITICAL CONSTRAINT: NEVER alter the original image's skeleton, structure, layout, or spatial arrangement. Preserve the exact building volume, facade proportions, roof shape, and element positioning. Only enhance materials, lighting, landscaping and atmosphere while strictly maintaining the original architectural composition.
+ALLOWED CHANGES:
+- Upgrade materials with realistic texture scale and subtle weathering (no repeating patterns).
+- Improve glass reflections and overall lighting realism consistent with the existing scene.
+- Refine landscaping only if it already exists in the source (make it more realistic, not different).
 
-CAMERA & COMPOSITION: 
-- Professional architectural photography angle - 3/4 view showing two facades, or dramatic corner perspective
-- 24mm wide angle for context or 50mm for intimate detail
-- Rule of thirds composition, strong leading lines
-- Human eye-level or slightly elevated vantage point
+FORBIDDEN:
+- Do not add new buildings, extra floors, new windows/doors, or change rooflines.
+- Do not add people, cars, birds, signs, text, logos, or watermarks unless present in the source or explicitly requested.
 
-LIGHTING CONDITIONS:
-- Golden hour: Warm amber light raking across facades, long dramatic shadows, sky gradient from blue to orange
-- OR Blue hour: Deep blue sky, interior lights glowing warmly, city coming alive
-- OR Bright overcast: Soft diffused light, true color representation, no harsh shadows
-
-MATERIALS & SURFACES:
-- Building: High-resolution PBR materials with realistic weathering, proper scale
-- Glass: Accurate reflections of sky and surroundings, visible interior life
-- Landscape: Photorealistic vegetation - trees with individual leaves, grass with depth, seasonal flowers
-
-ENVIRONMENT & CONTEXT:
-- Sky: Dramatic clouds or clear gradient, never flat CGI sky
-- Surroundings: Contextual landscape or urban setting, neighboring buildings if urban
-- Life elements: People walking, cars parked or passing, birds in sky
-- Ground: Realistic pavement, driveways, landscaping beds with mulch detail
-
-ATMOSPHERE: Subtle atmospheric perspective, natural lens characteristics (slight vignette, realistic depth of field), cinematic color grading.
-
-POST-PROCESSING STYLE: Professional color grading, balanced exposure, magazine cover quality.
-
-Reference: ArchDaily, Dezeen, award-winning architectural photography by Iwan Baan, Fernando Guerra.`,
+RENDERING:
+Golden hour lighting (warm amber sunlight raking across facades, long dramatic shadows, sky gradient from blue to orange). Natural photographic look, realistic exposure, gentle depth, no heavy vignette, no CGI artifacts.`,
         enabled: true,
         order: 4,
     },
