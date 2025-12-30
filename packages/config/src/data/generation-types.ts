@@ -50,6 +50,7 @@ GEOMETRY LOCK (NON-NEGOTIABLE):
 - Keep the same camera viewpoint, perspective, and framing as the source photo (no new angle).
 
 ALLOWED CHANGES:
+- Repair surface defects (cracks, stains, peeling paint, water damage) to show a clean renovated result.
 - Upgrade facade materials/finishes (plaster, stone, brick, metal, paint) with realistic texture scale and weathering.
 - Improve glazing realism (reflections consistent with the scene) and refine frame details without changing openings.
 - Improve lighting, exposure, and color grading for a realistic architectural photo result.
