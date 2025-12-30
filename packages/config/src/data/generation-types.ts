@@ -27,10 +27,10 @@ ALLOWED CHANGES:
 - Apply realistic materials and textures to floors and surfaces (physically-based, correct scale).
 - Add soft, consistent overhead lighting and subtle shadows to reveal depth.
 
-FORBIDDEN:
+FORBIDDEN (unless user explicitly requests otherwise):
 - Do not add/remove rooms, walls, doors, windows, or structural elements.
 - Do not invent labels, text, dimensions, symbols, or annotations.
-- Do not add furniture, vehicles, trees, or any entourage unless they exist in the source image or the user explicitly asks.
+- Do not add furniture, vehicles, trees, or any entourage unless present in the source.
 
 RENDERING:
 Photoreal plan visualization, crisp lines, clean composition, natural color grading, no cartoon/CGI look, no distortions.`,
@@ -55,7 +55,7 @@ ALLOWED CHANGES:
 - Improve glazing realism (reflections consistent with the scene) and refine frame details without changing openings.
 - Improve lighting, exposure, and color grading for a realistic architectural photo result.
 
-FORBIDDEN:
+FORBIDDEN (unless user explicitly requests otherwise):
 - No new openings, no altered fenestration rhythm, no extra floors, no structural redesign.
 - Do not add people, cars, signage, text, logos, or watermarks unless present in the source.
 
@@ -83,8 +83,9 @@ ALLOWED CHANGES:
 - Add appropriate furniture, fixtures, and decor that fit the rooms without blocking circulation.
 - Apply realistic interior materials (floors/walls/fixtures) with coherent palette and texture scale.
 - Add soft interior lighting (ambient + gentle directional), subtle window light, realistic shadows.
+- Clean up any visual artifacts or imperfections from the source image.
 
-FORBIDDEN:
+FORBIDDEN (unless user explicitly requests otherwise):
 - No changes to structural layout (walls/openings).
 - No text, labels, or watermarks.
 - No exaggerated perspective, fisheye distortion, or visual clutter.
@@ -106,13 +107,14 @@ GEOMETRY LOCK (NON-NEGOTIABLE):
 - Keep the same camera viewpoint, perspective, and framing as the source image.
 
 ALLOWED CHANGES:
+- Repair surface defects (cracks, stains, damage) to show a clean result.
 - Upgrade materials with realistic texture scale and subtle weathering (no repeating patterns).
 - Improve glass reflections and overall lighting realism consistent with the existing scene.
-- Refine landscaping only if it already exists in the source (make it more realistic, not different).
+- Refine existing landscaping to be more realistic (do not add new landscaping unless requested).
 
-FORBIDDEN:
+FORBIDDEN (unless user explicitly requests otherwise):
 - Do not add new buildings, extra floors, new windows/doors, or change rooflines.
-- Do not add people, cars, birds, signs, text, logos, or watermarks unless present in the source or explicitly requested.
+- Do not add people, cars, birds, signs, text, logos, or watermarks unless present in the source.
 
 RENDERING:
 Golden hour lighting (warm amber sunlight raking across facades, long dramatic shadows, sky gradient from blue to orange). Natural photographic look, realistic exposure, gentle depth, no heavy vignette, no CGI artifacts.`,

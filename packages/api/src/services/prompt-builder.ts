@@ -29,9 +29,9 @@ export function buildGenerationPrompt(input: {
         }
     }
 
-    // 3. User's custom prompt LAST (specific creative direction - no prefix, direct integration)
+    // 3. User's custom prompt LAST with HIGH PRIORITY marker
     if (input.customPrompt?.trim()) {
-        parts.push(input.customPrompt.trim())
+        parts.push(`USER REQUEST (PRIORITY - must be applied): ${input.customPrompt.trim()}`)
     }
 
     return parts.join("\n\n")
