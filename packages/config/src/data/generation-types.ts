@@ -32,7 +32,7 @@ MATERIALS & TEXTURES:
 
 LIGHTING: Soft overhead directional light, subtle shadows showing depth and elevation changes, global illumination, ambient occlusion for grounded realism.
 
-LANDSCAPING: Photorealistic trees and shrubs from above (varying species, natural placement), pool water with caustics and reflections, outdoor furniture, parked vehicles for scale.
+LANDSCAPING: Photorealistic trees and shrubs from above (varying species, natural placement), manicured lawn, flower beds, outdoor furniture, parked vehicles for scale.
 
 TECHNICAL: Preserve exact proportions and room layouts from source. Sharp edges on architectural elements. Depth separation between floors/levels.
 
