@@ -54,6 +54,9 @@ export function AspectRatioSelector({ value, onChange, optimalRatio }: AspectRat
                     )
                 })}
             </div>
+            <p className="text-xs text-muted-foreground">
+                Choisissez le format du rendu final souhaité. La suggestion "Optimal" est basée sur l'image importée, à titre indicatif.
+            </p>
         </div>
     )
 }
