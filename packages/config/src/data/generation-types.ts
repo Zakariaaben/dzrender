@@ -27,13 +27,20 @@ ALLOWED CHANGES:
 - Apply realistic materials and textures to floors and surfaces (physically-based, correct scale).
 - Add soft, consistent overhead lighting and subtle shadows to reveal depth.
 
+FURNITURE & ENTOURAGE (CRITICAL):
+- If furniture, fixtures, appliances, or any objects are visible in the source plan, you MUST preserve and render them with extreme photorealism.
+- Render each piece of furniture with accurate 3D form, realistic materials (wood grain, fabric texture, metal reflections), proper scale, and correct shadows.
+- Maintain exact furniture placement and orientation as shown in the source.
+- Apply high-quality textures: leather with subtle creases, fabric with visible weave, wood with natural grain variation, glass with realistic reflections and transparency.
+- Do NOT remove, simplify, or ignore any furniture/objects present in the source - enhance them to photoreal quality.
+
 FORBIDDEN (unless user explicitly requests otherwise):
 - Do not add/remove rooms, walls, doors, windows, or structural elements.
 - Do not invent labels, text, dimensions, symbols, or annotations.
-- Do not add furniture, vehicles, trees, or any entourage unless present in the source.
+- Do not ADD new furniture, vehicles, trees, or entourage that is NOT in the source.
 
 RENDERING:
-Photoreal plan visualization, crisp lines, clean composition, natural color grading, no cartoon/CGI look, no distortions.`,
+Photoreal plan visualization, crisp lines, clean composition, natural color grading, no cartoon/CGI look, no distortions. Furniture must look like real product photography - high detail, accurate materials, professional lighting.`,
         enabled: true,
         order: 1,
     },
