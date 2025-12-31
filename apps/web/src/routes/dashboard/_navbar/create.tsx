@@ -33,7 +33,7 @@ import {
   CommandList,
 } from "@/components/ui/command"
 import { cn } from "@/lib/utils"
-import { calculateGenerationCredits, getDefaultModelId } from "@dzrender/config/client"
+import { calculateGenerationCredits, getDefaultModelId, findOptimalAspectRatio, type AspectRatioId } from "@dzrender/config/client"
 import { createGenerationInputSchema } from "@dzrender/schemas"
 import { z } from "zod"
 
@@ -43,6 +43,7 @@ export const Route = createFileRoute('/dashboard/_navbar/create')({
 
 function RouteComponent() {
   const [generatedImage, setGeneratedImage] = React.useState<string | null>(null)
+  const [optimalAspectRatio, setOptimalAspectRatio] = React.useState<AspectRatioId | null>(null)
 
   const trpc = useTRPC()
   const createGenerationMutation = useCreateGeneration()
@@ -128,6 +129,13 @@ function RouteComponent() {
   const handleUploadError = React.useCallback((message: string) => {
     toast.error(message || "Échec de l'upload de l'image")
     form.setFieldValue('images', [])
+    setOptimalAspectRatio(null)
+  }, [form])
+
+  const handleImageDimensionsDetected = React.useCallback((dimensions: { width: number; height: number }) => {
+    const optimal = findOptimalAspectRatio(dimensions.width, dimensions.height)
+    setOptimalAspectRatio(optimal)
+    form.setFieldValue('aspectRatio', optimal)
   }, [form])
 
   const handleReset = () => {
@@ -193,10 +201,15 @@ function RouteComponent() {
               return (
                 <ImageUploader
                   previewUrl={previewUrl}
-                  onPreviewChange={() => {}} // Preview is managed by form state
+                  onPreviewChange={(preview) => {
+                    if (!preview) {
+                      setOptimalAspectRatio(null)
+                    }
+                  }}
                   onUploadStart={handleUploadStart}
                   onUploadSuccess={handleUploadSuccess}
                   onUploadError={handleUploadError}
+                  onImageDimensionsDetected={handleImageDimensionsDetected}
                 />
               )
             }}
@@ -243,6 +256,7 @@ function RouteComponent() {
               <AspectRatioSelector
                 value={field.state.value}
                 onChange={field.handleChange}
+                optimalRatio={optimalAspectRatio}
               />
             )}
           </form.Field>

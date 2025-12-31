@@ -16,6 +16,7 @@ export interface StyleTabContentProps {
     resolution: ResolutionId;
     aspectRatio: AspectRatioId;
     presets: PresetState;
+    optimalAspectRatio?: AspectRatioId | null;
     onTypeChange: (value: GenerationTypeId) => void;
     onModelChange: (value: AIModelId) => void;
     onResolutionChange: (value: ResolutionId) => void;
@@ -30,6 +31,7 @@ export function StyleTabContent({
     resolution,
     aspectRatio,
     presets,
+    optimalAspectRatio,
     onTypeChange,
     onModelChange,
     onResolutionChange,
@@ -47,7 +49,7 @@ export function StyleTabContent({
             />
             <TypeSelector value={type} onChange={onTypeChange} />
             <ResolutionSelector value={resolution} onChange={onResolutionChange} modelId={modelId} />
-            <AspectRatioSelector value={aspectRatio} onChange={onAspectRatioChange} />
+            <AspectRatioSelector value={aspectRatio} onChange={onAspectRatioChange} optimalRatio={optimalAspectRatio} />
             <PresetsSection
                 presets={presets}
                 onToggle={onPresetToggle}

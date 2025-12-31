@@ -74,3 +74,34 @@ export const getAspectRatioIdByValue = (ratio: string): AspectRatioId | undefine
     const entry = Object.entries(ASPECT_RATIOS_CONFIG).find(([, config]) => config.ratio === ratio)
     return entry?.[0] as AspectRatioId | undefined
 }
+
+const parseRatioToNumber = (ratio: string): number => {
+    const [width, height] = ratio.split(":").map(Number)
+    if (!width || !height) return 1
+    return width / height
+}
+
+// Helper to find optimal aspect ratio based on image dimensions
+export const findOptimalAspectRatio = (width: number, height: number): AspectRatioId => {
+    if (width <= 0 || height <= 0) {
+        return "landscape"
+    }
+
+    const imageRatio = width / height
+    const enabledRatios = getEnabledAspectRatios()
+
+    let closestId: AspectRatioId = enabledRatios[0]?.id as AspectRatioId ?? "landscape"
+    let smallestDiff = Infinity
+
+    for (const config of enabledRatios) {
+        const configRatio = parseRatioToNumber(config.ratio)
+        const diff = Math.abs(imageRatio - configRatio)
+
+        if (diff < smallestDiff) {
+            smallestDiff = diff
+            closestId = config.id as AspectRatioId
+        }
+    }
+
+    return closestId
+}

@@ -197,6 +197,7 @@ export {
     getAspectRatioById,
     getAspectRatioValue,
     getAspectRatioIdByValue,
+    findOptimalAspectRatio,
     type AspectRatioId,
 } from "./data/aspect-ratios"
 

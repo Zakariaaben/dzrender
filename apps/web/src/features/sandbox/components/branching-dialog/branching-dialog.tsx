@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
     Dialog,
@@ -23,6 +23,7 @@ import {
 } from "./tabs";
 import { DialogFooter } from "./dialog-footer";
 import { GitBranchIcon, Palette, Image, Upload, MessageSquare, type LucideIcon } from "lucide-react";
+import { findOptimalAspectRatio, type AspectRatioId } from "@dzrender/config/client";
 
 // Tab configuration
 type TabId = "style" | "source" | "additional" | "prompt";
@@ -69,8 +70,23 @@ const TABS_CONFIG: TabConfig[] = [
 export function BranchingDialog({ parentNode, projectId, trigger }: Omit<BranchingDialogProps, 'userCredits'>) {
     const [open, setOpen] = useState(false);
     const [activeTab, setActiveTab] = useState<TabId>("style");
+    const [optimalAspectRatio, setOptimalAspectRatio] = useState<AspectRatioId | null>(null);
     const trpc = useTRPC();
     const queryClient = useQueryClient();
+
+    useEffect(() => {
+        if (!parentNode.imageUrl) {
+            setOptimalAspectRatio(null);
+            return;
+        }
+
+        const img = new window.Image();
+        img.onload = () => {
+            const optimal = findOptimalAspectRatio(img.naturalWidth, img.naturalHeight);
+            setOptimalAspectRatio(optimal);
+        };
+        img.src = parentNode.imageUrl;
+    }, [parentNode.imageUrl]);
 
     // Fetch user credits internally
     const { data: creditsData } = useQuery(trpc.credits.getRemaining.queryOptions());
@@ -116,6 +132,7 @@ export function BranchingDialog({ parentNode, projectId, trigger }: Omit<Branchi
             resolution={form.resolution}
             aspectRatio={form.aspectRatio}
             presets={form.presets}
+            optimalAspectRatio={optimalAspectRatio}
             onTypeChange={form.setType}
             onModelChange={form.setModelId}
             onResolutionChange={form.setResolution}
@@ -125,7 +142,7 @@ export function BranchingDialog({ parentNode, projectId, trigger }: Omit<Branchi
         />
     ), [form.type, form.modelId, form.resolution, form.aspectRatio, form.presets,
     form.setType, form.setModelId, form.setResolution, form.setAspectRatio,
-    form.togglePreset, form.setPresetValue]);
+    form.togglePreset, form.setPresetValue, optimalAspectRatio]);
 
     const sourceTabContent = useMemo(() => (
         <SourceTabContent

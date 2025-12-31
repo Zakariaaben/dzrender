@@ -11,6 +11,7 @@ interface ImageUploaderProps {
     onUploadStart?: () => void
     onUploadSuccess: (url: string) => void
     onUploadError: (message: string) => void
+    onImageDimensionsDetected?: (dimensions: { width: number; height: number }) => void
     error?: string
 }
 
@@ -20,6 +21,7 @@ export function ImageUploader({
     onUploadStart,
     onUploadSuccess,
     onUploadError,
+    onImageDimensionsDetected,
     error,
 }: ImageUploaderProps) {
     const readPreview = React.useCallback((file: File | undefined) => {
@@ -30,13 +32,22 @@ export function ImageUploader({
 
         const reader = new FileReader()
         reader.onloadend = () => {
-            onPreviewChange(reader.result as string)
+            const dataUrl = reader.result as string
+            onPreviewChange(dataUrl)
+
+            if (onImageDimensionsDetected) {
+                const img = new Image()
+                img.onload = () => {
+                    onImageDimensionsDetected({ width: img.naturalWidth, height: img.naturalHeight })
+                }
+                img.src = dataUrl
+            }
         }
         reader.onerror = () => {
             onPreviewChange(null)
         }
         reader.readAsDataURL(file)
-    }, [onPreviewChange])
+    }, [onPreviewChange, onImageDimensionsDetected])
 
     const handleClearImage = () => {
         onPreviewChange(null)

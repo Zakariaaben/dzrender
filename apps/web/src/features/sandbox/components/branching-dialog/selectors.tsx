@@ -93,9 +93,10 @@ export function ResolutionSelector({ value, onChange, modelId }: ResolutionSelec
 interface AspectRatioSelectorProps {
     value: AspectRatioId;
     onChange: (value: AspectRatioId) => void;
+    optimalRatio?: AspectRatioId | null;
 }
 
-export function AspectRatioSelector({ value, onChange }: AspectRatioSelectorProps) {
+export function AspectRatioSelector({ value, onChange, optimalRatio }: AspectRatioSelectorProps) {
     const aspectRatios = getEnabledAspectRatios();
 
     return (
@@ -108,7 +109,14 @@ export function AspectRatioSelector({ value, onChange }: AspectRatioSelectorProp
                 <SelectContent>
                     {aspectRatios.map((ar) => (
                         <SelectItem key={ar.id} value={ar.id}>
-                            {ar.label} ({ar.ratio})
+                            <span className="flex items-center gap-2">
+                                {ar.label} ({ar.ratio})
+                                {optimalRatio === ar.id && (
+                                    <span className="px-1.5 py-0.5 text-[9px] font-medium bg-emerald-500 text-white rounded-full">
+                                        Optimal
+                                    </span>
+                                )}
+                            </span>
                         </SelectItem>
                     ))}
                 </SelectContent>
