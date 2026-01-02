@@ -36,7 +36,8 @@ FURNITURE & ENTOURAGE (CRITICAL):
 
 FORBIDDEN (unless user explicitly requests otherwise):
 - Do not add/remove rooms, walls, doors, windows, or structural elements.
-- Do not invent labels, text, dimensions, symbols, or annotations.
+- Remove ALL existing text, labels, dimensions, symbols, annotations, room names, or measurements from the plan - do not preserve any text from the source image.
+- Do not invent new labels, text, dimensions, symbols, or annotations.
 - Do not ADD new furniture, vehicles, trees, or entourage that is NOT in the source.
 
 RENDERING:
@@ -64,6 +65,7 @@ ALLOWED CHANGES:
 
 FORBIDDEN (unless user explicitly requests otherwise):
 - No new openings, no altered fenestration rhythm, no extra floors, no structural redesign.
+- Remove ALL existing text, signs, labels, logos, or markings from the facade - do not preserve any text from the source image.
 - Do not add people, cars, signage, text, logos, or watermarks unless present in the source.
 
 RENDERING:
@@ -94,7 +96,8 @@ ALLOWED CHANGES:
 
 FORBIDDEN (unless user explicitly requests otherwise):
 - No changes to structural layout (walls/openings).
-- No text, labels, or watermarks.
+- Remove ALL existing text, labels, dimensions, room names, or measurements from the plan - do not preserve any text from the source image.
+- No watermarks.
 - No exaggerated perspective, fisheye distortion, or visual clutter.
 
 STYLE:
@@ -121,6 +124,7 @@ ALLOWED CHANGES:
 
 FORBIDDEN (unless user explicitly requests otherwise):
 - Do not add new buildings, extra floors, new windows/doors, or change rooflines.
+- Remove ALL existing text, signs, labels, logos, or markings from the building - do not preserve any text from the source image.
 - Do not add people, cars, birds, signs, text, logos, or watermarks unless present in the source.
 
 RENDERING:
