@@ -12,12 +12,12 @@ export interface RegenerationConfig {
 export const REGENERATION_CONFIG: RegenerationConfig = {
     modelLimits: {
         [AI_MODEL_IDS.GEMINI_2_5_FLASH_IMAGE_PREVIEW]: {
-            maxFreeRegenerations: 2,
+            maxFreeRegenerations: 1,
             windowSeconds: 5 * 60,
         },
         [AI_MODEL_IDS.GEMINI_3_PRO_IMAGE_PREVIEW]: {
-            maxFreeRegenerations: 1,
-            windowSeconds: 5 * 60,
+            maxFreeRegenerations: 0,
+            windowSeconds: 0,
         },
     },
 } as const
