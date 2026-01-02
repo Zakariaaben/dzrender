@@ -12,10 +12,10 @@ import {
 const PACKS_CONFIG = {
     decouverte: {
         id: "decouverte",
-        name: "5 Crédits",
-        credits: 5,
+        name: "20 Crédits",
+        credits: 20,
         price: 500,
-        displayPrice: "400 DA",
+        displayPrice: "500 DA",
         originalPrice: null,
         discount: null,
         features: ["Idéal pour découvrir", "Sans expiration"],
@@ -26,13 +26,13 @@ const PACKS_CONFIG = {
     },
     professionnel: {
         id: "professionnel",
-        name: "40 Crédits",
-        credits: 40,
+        name: "160 Crédits",
+        credits: 160,
         price: 3200,
         displayPrice: "3 200 DA",
         originalPrice: 4000,
-        discount: 0.20, // ~20% discount
-        features: ["Idéal pour les professionnels", "Sans expiration"],
+        discount: 0.25, // 25% more credits vs buying 6.4x decouverte
+        features: ["Idéal pour les professionnels", "Sans expiration", "+25% de crédits bonus"],
         tag: "Meilleur rapport",
         highlighted: true,
         enabled: true,
