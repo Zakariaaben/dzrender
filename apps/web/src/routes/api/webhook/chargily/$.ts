@@ -5,7 +5,10 @@ import { upsertPaymentQuery, getUserByIdQuery } from "@dzrender/db/queries"
 import { checkoutMetadataSchema, type CheckoutMetadata, } from "@dzrender/schemas"
 import { getPackById, getChargilyApiKey } from "@dzrender/config"
 import { tryCatch } from "@dzrender/common"
+import { createLogger } from "@dzrender/logger"
 import { notifyNewPayment } from "@dzrender/config/telegram"
+
+const log = createLogger("webhook:chargily")
 
 interface ChargilyPaymentMetadata {
   fees?: number;
@@ -93,6 +96,7 @@ export const Route = createFileRoute('/api/webhook/chargily/$')({
         const signature = request.headers.get('signature');
 
         if (!signature) {
+          log.warn("Missing signature header")
           return new Response('Missing signature', { status: 400 });
         }
 
@@ -102,26 +106,36 @@ export const Route = createFileRoute('/api/webhook/chargily/$')({
         let apiKey: string;
         const [apiKeyError, key] = tryCatch(() => getChargilyApiKey());
         if (apiKeyError || !key) {
-          console.error('[Webhook] API key not configured');
+          log.error("API key not configured")
           return new Response('Server configuration error', { status: 500 });
         }
         apiKey = key;
 
         const [verifyError, isValid] = tryCatch(() => verifySignature(payload, signature, apiKey));
         if (verifyError || !isValid) {
+          log.warn("Invalid signature")
           return new Response('Invalid signature', { status: 401 });
         }
 
         const event = JSON.parse(rawBody) as ChargilyWebhookEvent;
-        console.log(JSON.stringify(event, null, 2));
+        
+        log.info({
+          eventId: event.id,
+          type: event.type,
+          checkoutId: event.data.id,
+          amount: event.data.amount,
+          livemode: event.livemode,
+        }, "Webhook event received")
 
         if (!event.data.metadata) {
+          log.warn({ eventId: event.id }, "Missing metadata")
           return new Response('Missing metadata', { status: 400 });
         }
 
         const validationResult = checkoutMetadataSchema.safeParse(event.data.metadata);
 
         if (!validationResult.success) {
+          log.warn({ eventId: event.id, errors: validationResult.error.issues }, "Invalid metadata")
           return new Response('Invalid metadata', { status: 400 });
         }
 
@@ -129,7 +143,7 @@ export const Route = createFileRoute('/api/webhook/chargily/$')({
 
         const pack = getPackById(metadata.packId);
         if (!pack || pack.credits !== metadata.credits) {
-          console.error('[Webhook] Pack mismatch', { packId: metadata.packId, eventId: event.id });
+          log.error({ packId: metadata.packId, eventId: event.id }, "Pack mismatch")
           return new Response('Invalid pack data', { status: 400 });
         }
 
@@ -139,14 +153,14 @@ export const Route = createFileRoute('/api/webhook/chargily/$')({
         const actualAmount = hasValidDiscount ? amountWithoutDiscount : event.data.amount;
 
         if (actualAmount !== expectedAmount) {
-          console.error('[Webhook] Amount mismatch', {
+          log.error({
             expected: expectedAmount,
             actual: actualAmount,
             eventId: event.id,
             amount: event.data.amount,
             amount_without_discount: event.data.amount_without_discount,
             discount: event.data.discount
-          });
+          }, "Amount mismatch")
           return new Response('Amount mismatch', { status: 400 });
         }
 
@@ -170,10 +184,12 @@ export const Route = createFileRoute('/api/webhook/chargily/$')({
         );
 
         if (paymentError) {
-          console.error('[Webhook] Failed to upsert payment', { eventId: event.id, error: paymentError });
+          log.error({ err: paymentError, eventId: event.id }, "Failed to upsert payment")
         }
 
         if (event.type === 'checkout.paid') {
+          log.info({ eventId: event.id, userId: metadata.userId, credits: metadata.credits }, "Processing successful payment")
+
           const [error] = await tryCatch(
             db.transaction(async (tx) => {
               const existingTransaction = await tx.query.transaction.findFirst({
@@ -185,6 +201,7 @@ export const Route = createFileRoute('/api/webhook/chargily/$')({
               });
 
               if (existingTransaction) {
+                log.warn({ eventId: event.id, transactionId: existingTransaction.id }, "Duplicate payment webhook - already processed")
                 return;
               }
 
@@ -202,11 +219,17 @@ export const Route = createFileRoute('/api/webhook/chargily/$')({
                 status: 'SUCCESS',
                 referenceId: event.data.id,
               });
+
+              log.info({ 
+                userId: metadata.userId, 
+                credits: metadata.credits, 
+                checkoutId: event.data.id 
+              }, "Credits added to user account")
             })
           );
 
           if (error) {
-            console.error('[Webhook] Payment processing failed', { eventId: event.id, userId: metadata.userId, error });
+            log.error({ err: error, eventId: event.id, userId: metadata.userId }, "Payment processing failed")
             return new Response('Internal server error', { status: 500 });
           }
 
@@ -220,8 +243,10 @@ export const Route = createFileRoute('/api/webhook/chargily/$')({
               amountPaidDzd: event.data.amount,
               discountDzd,
               paymentMethod: event.data.payment_method,
-            }).catch(err => console.error('[Webhook] Telegram notification failed:', err))
+            }).catch(err => log.error({ err }, "Telegram notification failed"))
           }
+        } else {
+          log.info({ eventId: event.id, type: event.type, userId: metadata.userId }, "Non-paid webhook event processed")
         }
 
         return new Response('OK', { status: 200 });

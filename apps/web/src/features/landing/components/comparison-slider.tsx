@@ -72,8 +72,22 @@ export function ComparisonSlider({
     return (
         <div 
             className={cn("relative w-full bg-card overflow-hidden select-none rounded-lg", className)} 
-            style={{ aspectRatio }}
+            style={aspectRatio ? { aspectRatio } : undefined}
         >
+            {/* Checkered background for transparent PNGs */}
+            <div 
+                className="absolute inset-0" 
+                style={{
+                    backgroundImage: `
+                        linear-gradient(45deg, #e5e5e5 25%, transparent 25%), 
+                        linear-gradient(-45deg, #e5e5e5 25%, transparent 25%), 
+                        linear-gradient(45deg, transparent 75%, #e5e5e5 75%), 
+                        linear-gradient(-45deg, transparent 75%, #e5e5e5 75%)
+                    `,
+                    backgroundSize: '20px 20px',
+                    backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
+                }}
+            />
             <div
                 ref={containerRef}
                 className="relative w-full h-full cursor-ew-resize"
@@ -83,7 +97,7 @@ export function ComparisonSlider({
                 <img
                     src={afterImage}
                     alt={afterLabel}
-                    className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+                    className="absolute inset-0 w-full h-full object-contain pointer-events-none"
                     draggable={false}
                 />
                 {showLabels && (
@@ -99,7 +113,7 @@ export function ComparisonSlider({
                     <img
                         src={beforeImage}
                         alt={beforeLabel}
-                        className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+                        className="absolute inset-0 w-full h-full object-contain pointer-events-none"
                         draggable={false}
                     />
                     {showLabels && (

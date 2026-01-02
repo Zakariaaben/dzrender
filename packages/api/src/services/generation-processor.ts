@@ -14,6 +14,7 @@ import type { GenerationTypeId, AspectRatioId, ResolutionId, AIModelId } from "@
 import { getPricingSnapshotCents, getDefaultModelId } from "@dzrender/config"
 import type { PresetsInput } from "@dzrender/schemas"
 import { tryCatch } from "@dzrender/common"
+import { createOperationLogger } from "@dzrender/logger"
 import { generateArchitecturalRender } from "./ai-generation"
 import { uploadFromBuffer } from "./uploadthing"
 
@@ -39,34 +40,19 @@ function generateResultFilename(generationId: string, mediaType: string): string
     return `generation-${generationId}-${timestamp}.${extension}`
 }
 
-function log(generationId: string, message: string, data?: Record<string, unknown>) {
-    const timestamp = new Date().toISOString()
-    const prefix = `[Generation:${generationId}]`
-    if (data) {
-        console.log(`${timestamp} ${prefix} ${message}`, JSON.stringify(data))
-    } else {
-        console.log(`${timestamp} ${prefix} ${message}`)
-    }
-}
-
-function logError(generationId: string, message: string, error?: unknown) {
-    const timestamp = new Date().toISOString()
-    const prefix = `[Generation:${generationId}]`
-    const errorMsg = error instanceof Error ? error.message : String(error)
-    console.error(`${timestamp} ${prefix} ERROR: ${message}`, errorMsg)
-}
-
 async function refundCredits(
     userId: string,
     generationId: string,
     cost: number
 ): Promise<void> {
+    const log = createOperationLogger("refund", generationId, { userId })
+
     if (cost <= 0 || cost > 1000) {
-        logError(generationId, `Invalid refund amount: ${cost}`)
+        log.error({ cost }, "Invalid refund amount")
         return
     }
 
-    log(generationId, "Initiating refund", { userId, cost })
+    log.info({ cost }, "Initiating refund")
 
     const [error] = await tryCatch(
         db.transaction(async (tx) => {
@@ -86,20 +72,22 @@ async function refundCredits(
     )
 
     if (error) {
-        logError(generationId, "Refund failed", error)
+        log.error({ err: error, cost }, "Refund failed")
     } else {
-        log(generationId, "Refund completed", { cost })
+        log.info({ cost }, "Refund completed")
     }
 }
 
 export async function processGeneration(generationId: string): Promise<ProcessingResult> {
+    const log = createOperationLogger("generation", generationId)
     const startTime = Date.now()
-    log(generationId, "Starting processing")
+    
+    log.info("Starting processing")
 
     const claimed = await claimGenerationForProcessingQuery(db, generationId)
 
     if (!claimed) {
-        log(generationId, "Failed to claim - already processing or not found")
+        log.warn("Failed to claim - already processing or not found")
         return {
             success: false,
             generationId,
@@ -107,12 +95,12 @@ export async function processGeneration(generationId: string): Promise<Processin
         }
     }
 
-    log(generationId, "Claimed for processing")
+    log.debug("Claimed for processing")
 
     const generation = await getGenerationForProcessingQuery(db, generationId)
 
     if (!generation) {
-        logError(generationId, "Generation not found after claiming")
+        log.error("Generation not found after claiming")
         return {
             success: false,
             generationId,
@@ -120,12 +108,15 @@ export async function processGeneration(generationId: string): Promise<Processin
         }
     }
 
-    log(generationId, "Loaded generation data", {
+    log.info({
         type: generation.type,
         userId: generation.userId,
         cost: generation.cost,
         imageCount: generation.images.length,
-    })
+        modelId: generation.modelId,
+        aspectRatio: generation.aspectRatio,
+        resolution: generation.resolution,
+    }, "Loaded generation data")
 
     const sourceImages = generation.images
         .filter((img) => img.role === "source" || img.role === "additional")
@@ -135,7 +126,7 @@ export async function processGeneration(generationId: string): Promise<Processin
         }))
 
     if (sourceImages.length === 0) {
-        logError(generationId, "No source images provided")
+        log.error("No source images provided")
         await updateGenerationStatusQuery(db, { id: generationId, status: "failed" })
         await refundCredits(generation.userId, generationId, generation.cost)
         return {
@@ -145,15 +136,15 @@ export async function processGeneration(generationId: string): Promise<Processin
         }
     }
 
-    log(generationId, "Source images ready", { count: sourceImages.length })
+    log.debug({ count: sourceImages.length }, "Source images ready")
 
     let lastError: Error | null = null
 
     for (let attempt = 1; attempt <= PROCESSOR_CONFIG.maxRetries + 1; attempt++) {
-        log(generationId, `Attempt ${attempt}/${PROCESSOR_CONFIG.maxRetries + 1}`)
+        log.info({ attempt, maxAttempts: PROCESSOR_CONFIG.maxRetries + 1 }, "Starting attempt")
 
         const [error, result] = await tryCatch(async () => {
-            log(generationId, "Calling AI generation service")
+            log.debug("Calling AI generation service")
             const aiStartTime = Date.now()
 
             const aiResult = await generateArchitecturalRender({
@@ -169,7 +160,7 @@ export async function processGeneration(generationId: string): Promise<Processin
             const aiDuration = Date.now() - aiStartTime
             const imageSizeBytes = aiResult.imageData.length
 
-            log(generationId, "AI generation completed", {
+            log.info({
                 durationMs: aiDuration,
                 modelId: aiResult.usage.modelId,
                 mediaType: aiResult.mediaType,
@@ -177,16 +168,14 @@ export async function processGeneration(generationId: string): Promise<Processin
                 inputTokens: aiResult.usage.inputTokens,
                 outputTokens: aiResult.usage.outputTokens,
                 totalTokens: aiResult.usage.totalTokens,
-            })
+            }, "AI generation completed")
 
-            // Snapshot current pricing (in cents)
             const pricingSnapshot = getPricingSnapshotCents(aiResult.usage.modelId)
             if (!pricingSnapshot) {
-                logError(generationId, `Unknown model pricing: ${aiResult.usage.modelId}`)
+                log.error({ modelId: aiResult.usage.modelId }, "Unknown model pricing")
                 throw new Error(`Unknown model pricing: ${aiResult.usage.modelId}`)
             }
 
-            // Calculate cost in cents
             const costCents = calculateCostCents(
                 aiResult.usage.inputTokens,
                 aiResult.usage.outputTokens,
@@ -194,7 +183,6 @@ export async function processGeneration(generationId: string): Promise<Processin
                 pricingSnapshot.priceOutputPer1MCents
             )
 
-            // Record metrics for this attempt (even if upload fails later)
             await insertGenerationMetricsQuery(db, {
                 generationId,
                 modelId: aiResult.usage.modelId,
@@ -223,15 +211,14 @@ export async function processGeneration(generationId: string): Promise<Processin
                 totalCreditsSpent: generation.cost,
             })
 
-            log(generationId, "Metrics recorded", {
+            log.debug({
                 attempt,
                 costCents,
                 costUsd: (costCents / 100).toFixed(4),
-                priceSnapshot: pricingSnapshot,
-            })
+            }, "Metrics recorded")
 
             const filename = generateResultFilename(generationId, aiResult.mediaType)
-            log(generationId, "Uploading to storage", { filename })
+            log.debug({ filename }, "Uploading to storage")
 
             const uploadStartTime = Date.now()
             const uploadResult = await uploadFromBuffer(
@@ -245,12 +232,9 @@ export async function processGeneration(generationId: string): Promise<Processin
             }
 
             const uploadDuration = Date.now() - uploadStartTime
-            log(generationId, "Upload completed", {
-                durationMs: uploadDuration,
-                url: uploadResult.url,
-            })
+            log.debug({ durationMs: uploadDuration }, "Upload completed")
 
-            log(generationId, "Saving result to database")
+            log.debug("Saving result to database")
             await db.transaction(async (tx) => {
                 await insertGenerationImageQuery(tx, {
                     generationId,
@@ -261,16 +245,16 @@ export async function processGeneration(generationId: string): Promise<Processin
                 await updateGenerationStatusQuery(tx, { id: generationId, status: "completed" })
             })
 
-            log(generationId, "Database updated successfully")
+            log.debug("Database updated successfully")
             return uploadResult.url
         })
 
         if (result) {
             const totalDuration = Date.now() - startTime
-            log(generationId, "Processing completed successfully", {
+            log.info({
                 totalDurationMs: totalDuration,
                 resultUrl: result,
-            })
+            }, "Processing completed successfully")
             return {
                 success: true,
                 generationId,
@@ -279,17 +263,16 @@ export async function processGeneration(generationId: string): Promise<Processin
         }
 
         lastError = error instanceof Error ? error : new Error(String(error))
-        logError(generationId, `Attempt ${attempt} failed`, lastError)
+        log.error({ err: lastError, attempt }, "Attempt failed")
 
         if (attempt <= PROCESSOR_CONFIG.maxRetries) {
-            log(generationId, `Waiting ${PROCESSOR_CONFIG.retryDelayMs}ms before retry`)
+            log.debug({ delayMs: PROCESSOR_CONFIG.retryDelayMs }, "Waiting before retry")
             await sleep(PROCESSOR_CONFIG.retryDelayMs)
         }
     }
 
     const totalDuration = Date.now() - startTime
-    logError(generationId, "All attempts exhausted", lastError)
-    log(generationId, "Marking as failed and refunding", { totalDurationMs: totalDuration })
+    log.error({ err: lastError, totalDurationMs: totalDuration }, "All attempts exhausted")
 
     await updateGenerationStatusQuery(db, { id: generationId, status: "failed" })
     await refundCredits(generation.userId, generationId, generation.cost)

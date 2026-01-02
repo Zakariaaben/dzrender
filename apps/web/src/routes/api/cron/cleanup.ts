@@ -8,7 +8,10 @@ import {
 } from "@dzrender/db/queries"
 import { deleteUploadThingFiles } from "@dzrender/api/services/uploadthing"
 import { getServerEnv } from "@dzrender/config"
+import { createLogger } from "@dzrender/logger"
 import { timingSafeEqual } from "crypto"
+
+const log = createLogger("cron:cleanup")
 
 interface CleanupStats {
     deletedProjects: number
@@ -34,13 +37,16 @@ export const Route = createFileRoute('/api/cron/cleanup')({
                 const cronSecret = request.headers.get('x-cron-secret')
 
                 if (!env.CRON_SECRET) {
-                    console.error('[Cron Cleanup] CRON_SECRET not configured')
+                    log.error("CRON_SECRET not configured")
                     return new Response('Server configuration error', { status: 500 })
                 }
 
                 if (!cronSecret || !safeCompare(cronSecret, env.CRON_SECRET)) {
+                    log.warn("Unauthorized cron request")
                     return new Response('Unauthorized', { status: 401 })
                 }
+
+                log.info("Starting cleanup job")
 
                 const stats: CleanupStats = {
                     deletedProjects: 0,
@@ -50,6 +56,7 @@ export const Route = createFileRoute('/api/cron/cleanup')({
                 }
 
                 const expiredProjects = await getExpiredProjectsWithImagesQuery(db)
+                log.debug({ count: expiredProjects.length }, "Found expired projects")
 
                 for (const project of expiredProjects) {
                     try {
@@ -65,13 +72,16 @@ export const Route = createFileRoute('/api/cron/cleanup')({
 
                         await deleteProjectByIdQuery(db, project.id)
                         stats.deletedProjects++
+                        log.debug({ projectId: project.id }, "Deleted expired project")
                     } catch (error) {
                         const errorMsg = error instanceof Error ? error.message : String(error)
                         stats.errors.push(`Project ${project.id}: ${errorMsg}`)
+                        log.error({ err: error, projectId: project.id }, "Failed to delete project")
                     }
                 }
 
                 const expiredOrphanGenerations = await getExpiredOrphanGenerationsQuery(db)
+                log.debug({ count: expiredOrphanGenerations.length }, "Found expired orphan generations")
 
                 for (const generation of expiredOrphanGenerations) {
                     try {
@@ -86,13 +96,20 @@ export const Route = createFileRoute('/api/cron/cleanup')({
 
                         await deleteGenerationQuery(db, generation.id)
                         stats.deletedOrphanGenerations++
+                        log.debug({ generationId: generation.id }, "Deleted orphan generation")
                     } catch (error) {
                         const errorMsg = error instanceof Error ? error.message : String(error)
                         stats.errors.push(`Generation ${generation.id}: ${errorMsg}`)
+                        log.error({ err: error, generationId: generation.id }, "Failed to delete generation")
                     }
                 }
 
-                console.log('[Cron Cleanup] Completed:', stats)
+                log.info({
+                    deletedProjects: stats.deletedProjects,
+                    deletedOrphanGenerations: stats.deletedOrphanGenerations,
+                    deletedFiles: stats.deletedFiles,
+                    errorCount: stats.errors.length,
+                }, "Cleanup job completed")
 
                 return new Response(JSON.stringify(stats), {
                     status: 200,

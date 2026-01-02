@@ -234,3 +234,16 @@ export {
     getStudentValidityDays,
     calculateStudentPrice,
 } from "./data/student-discount"
+
+// ============================================================================
+// Regeneration (client-safe functions only)
+// ============================================================================
+
+export {
+    REGENERATION_CONFIG,
+    getModelRegenerationLimits,
+    canRegenerateFree,
+    formatRemainingTime,
+    getRemainingRegenerations,
+    type ModelRegenerationLimits,
+} from "./data/regeneration"

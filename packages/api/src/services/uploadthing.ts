@@ -1,5 +1,8 @@
 import { UTApi } from "uploadthing/server"
 import { tryCatch } from "@dzrender/common"
+import { createLogger } from "@dzrender/logger"
+
+const log = createLogger("uploadthing")
 
 export const utapi = new UTApi()
 
@@ -42,16 +45,20 @@ export async function deleteUploadThingFiles(urls: string[]): Promise<{
         }
     }
 
+    log.debug({ count: fileKeys.length }, "Deleting files from storage")
+
     const [error] = await tryCatch(utapi.deleteFiles(fileKeys))
 
     if (error) {
-        console.error("[UploadThing] Failed to delete files:", error)
+        log.error({ err: error, fileKeys }, "Failed to delete files")
         return {
             success: false,
             deletedKeys: [],
             failedUrls: urls,
         }
     }
+
+    log.debug({ deletedCount: fileKeys.length }, "Files deleted successfully")
 
     return {
         success: true,
@@ -60,18 +67,16 @@ export async function deleteUploadThingFiles(urls: string[]): Promise<{
     }
 }
 
-/**
- * Upload a file from a buffer/Uint8Array to UploadThing
- * Used for uploading AI-generated images server-side
- */
 export async function uploadFromBuffer(
     data: Buffer | Uint8Array,
     filename: string,
     contentType: string = "image/png"
 ): Promise<{ url: string } | null> {
-    // Convert to ArrayBuffer then Blob for File constructor compatibility
     const arrayBuffer = data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer
     const blob = new Blob([arrayBuffer], { type: contentType })
+    
+    log.debug({ filename, contentType, sizeBytes: data.length }, "Uploading file to storage")
+
     const [error, result] = await tryCatch(
         utapi.uploadFiles(
             new File([blob], filename, { type: contentType })
@@ -79,14 +84,16 @@ export async function uploadFromBuffer(
     )
 
     if (error) {
-        console.error("[UploadThing] Failed to upload file from buffer:", error)
+        log.error({ err: error, filename }, "Failed to upload file")
         return null
     }
 
     if (!result.data?.ufsUrl) {
-        console.error("[UploadThing] Upload succeeded but no URL returned")
+        log.error({ filename }, "Upload succeeded but no URL returned")
         return null
     }
+
+    log.debug({ filename, url: result.data.ufsUrl }, "File uploaded successfully")
 
     return { url: result.data.ufsUrl }
 }

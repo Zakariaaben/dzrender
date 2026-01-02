@@ -19,12 +19,14 @@ export type GenerationStatusState =
     | { status: "failed"; generationId: string; error?: string }
     | { status: "timeout"; generationId: string }
 
+interface GenerationCompleteData {
+    generationId: string
+    resultImageUrl: string
+}
+
 interface UseGenerationStatusOptions {
-    /** Called when generation completes successfully */
-    onComplete?: (resultImageUrl: string) => void
-    /** Called when generation fails */
+    onComplete?: (data: GenerationCompleteData) => void
     onFailed?: (error?: string) => void
-    /** Called when polling times out */
     onTimeout?: () => void
 }
 
@@ -90,7 +92,7 @@ export function useGenerationStatus(options: UseGenerationStatusOptions = {}) {
 
             if (status === "completed" && resultImageUrl) {
                 setState({ status: "completed", generationId, resultImageUrl })
-                onComplete?.(resultImageUrl)
+                onComplete?.({ generationId, resultImageUrl })
             } else if (status === "failed") {
                 setState({ status: "failed", generationId })
                 onFailed?.()

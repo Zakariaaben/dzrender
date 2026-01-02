@@ -4,13 +4,12 @@ import { packIdSchema, type CheckoutMetadata } from "@dzrender/schemas"
 import { getPackById, getStudentDiscountPercent, isStudentDiscountEnabled } from "@dzrender/config"
 import { db } from "@dzrender/db"
 import { getUserByIdQuery } from "@dzrender/db/queries"
+import { createLogger } from "@dzrender/logger"
 import { protectedProcedure, router } from "../index"
 import { chargilyClient } from "../services/chargily-client"
 
-/**
- * Extended checkout params to include percentage_discount
- * (missing from @chargily/chargily-pay types but supported by API)
- */
+const log = createLogger("checkout")
+
 interface ChargilyCheckoutParams {
 	amount: number
 	currency: "dzd"
@@ -35,6 +34,8 @@ export const checkoutRouter = router({
 			const userId = ctx.session.user.id
 			const pack = getPackById(input.packId)
 
+			log.info({ userId, packId: input.packId, packName: pack.name, price: pack.price }, "Creating checkout")
+
 			const metadata: CheckoutMetadata = {
 				userId,
 				packId: input.packId,
@@ -57,6 +58,7 @@ export const checkoutRouter = router({
 				if (user && isValidStudent(user)) {
 					checkoutParams.percentage_discount = getStudentDiscountPercent()
 					checkoutParams.description = `Pack ${pack.name} - ${pack.credits} crédits (Réduction étudiant -${getStudentDiscountPercent()}%)`
+					log.info({ userId, discount: getStudentDiscountPercent() }, "Applied student discount")
 				}
 			}
 
@@ -65,12 +67,14 @@ export const checkoutRouter = router({
 			)
 
 			if (error || !checkout?.checkout_url) {
-				console.error("Checkout creation failed:", error)
+				log.error({ err: error, userId, packId: input.packId }, "Checkout creation failed")
 				throw new TRPCError({
 					code: "INTERNAL_SERVER_ERROR",
 					message: "Failed to create checkout",
 				})
 			}
+
+			log.info({ userId, checkoutId: checkout.id, packId: input.packId }, "Checkout created successfully")
 
 			return {
 				checkoutUrl: checkout.checkout_url,

@@ -154,3 +154,13 @@ export const updateGenerationStatusInputSchema = z.object({
     status: generationStatusSchema,
 })
 export type UpdateGenerationStatusInput = z.infer<typeof updateGenerationStatusInputSchema>
+
+// ============================================================================
+// Regeneration Schemas
+// ============================================================================
+
+export const regenerateInputSchema = z.object({
+    generationId: z.string().uuid(),
+    prompt: z.string().max(2000).optional(),
+})
+export type RegenerateInput = z.infer<typeof regenerateInputSchema>

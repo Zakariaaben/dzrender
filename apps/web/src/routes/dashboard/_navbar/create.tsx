@@ -12,12 +12,15 @@ import {
   ModelSelector,
   ImageUploader,
   PromptInput,
-  PreviewPanel
+  GeneratingView,
+  GenerationResultView,
 } from "@/features/generation"
 import { useTRPC } from "@/utils/trpc"
 import { useQuery } from "@tanstack/react-query"
 import { useCreateGeneration } from "@/hooks/use-create-generation"
 import { useGenerationStatus } from "@/hooks/use-generation-status"
+import { useRegenerate } from "@/hooks/use-regenerate"
+import { useRegenerationTimer } from "@/hooks/use-regeneration-timer"
 import { Label } from "@/components/ui/label"
 import {
   Popover,
@@ -33,7 +36,14 @@ import {
   CommandList,
 } from "@/components/ui/command"
 import { cn } from "@/lib/utils"
-import { calculateGenerationCredits, getDefaultModelId, findOptimalAspectRatio, type AspectRatioId } from "@dzrender/config/client"
+import { 
+  calculateGenerationCredits, 
+  getDefaultModelId, 
+  findOptimalAspectRatio, 
+  getRemainingRegenerations,
+  type AspectRatioId,
+  type AIModelId,
+} from "@dzrender/config/client"
 import { createGenerationInputSchema } from "@dzrender/schemas"
 import { z } from "zod"
 
@@ -41,29 +51,125 @@ export const Route = createFileRoute('/dashboard/_navbar/create')({
   component: RouteComponent,
 })
 
+type ViewState = "form" | "generating" | "result"
+
+interface ResultImage {
+  id: string
+  imageUrl: string
+  isRegeneration: boolean
+  createdAt: Date
+}
+
+interface CompletedGeneration {
+  originalId: string
+  sourceImage: string
+  modelId: AIModelId
+  completedAt: Date
+  prompt?: string
+  results: ResultImage[]
+}
+
 function RouteComponent() {
-  const [generatedImage, setGeneratedImage] = React.useState<string | null>(null)
+  const [viewState, setViewState] = React.useState<ViewState>("form")
+  const [completedGeneration, setCompletedGeneration] = React.useState<CompletedGeneration | null>(null)
   const [optimalAspectRatio, setOptimalAspectRatio] = React.useState<AspectRatioId | null>(null)
+  const [currentSourceImage, setCurrentSourceImage] = React.useState<string | null>(null)
+  const [pendingRegenerationId, setPendingRegenerationId] = React.useState<string | null>(null)
+  const [lastUsedPrompt, setLastUsedPrompt] = React.useState<string | undefined>(undefined)
 
   const trpc = useTRPC()
   const createGenerationMutation = useCreateGeneration()
   const { data: projects } = useQuery(trpc.projects.getAll.queryOptions())
 
-  // Polling hook for tracking generation status
+  const regenerateMutation = useRegenerate({
+    onSuccess: (data) => {
+      toast.success("Régénération lancée !")
+      setPendingRegenerationId(data.generationId)
+      startPolling(data.generationId)
+      setViewState("generating")
+    },
+    onError: (error) => {
+      toast.error(error.message || "Erreur lors de la régénération")
+    },
+  })
+
+  const regenerationCount = completedGeneration?.results.filter(r => r.isRegeneration).length ?? 0
+
+  const regenerationTimer = useRegenerationTimer({
+    modelId: completedGeneration?.modelId ?? getDefaultModelId(),
+    completedAt: completedGeneration?.completedAt ?? null,
+    regenerationCount,
+    enabled: viewState === "result" && !!completedGeneration,
+  })
+
+  const remainingRegenerations = React.useMemo(() => {
+    if (!completedGeneration) return 0
+    return getRemainingRegenerations(completedGeneration.modelId, regenerationCount)
+  }, [completedGeneration, regenerationCount])
+
   const {
     startPolling,
     reset: resetPolling,
     isPolling,
   } = useGenerationStatus({
-    onComplete: (resultImageUrl) => {
-      setGeneratedImage(resultImageUrl)
-      toast.success("Génération terminée !")
+    onComplete: ({ generationId, resultImageUrl }) => {
+      const formValues = form.state.values
+      const sourceImage = formValues.images[0]?.imageUrl || currentSourceImage
+
+      if (!resultImageUrl) {
+        toast.error("Erreur: pas d'image résultat")
+        setViewState("form")
+        return
+      }
+
+      if (pendingRegenerationId && completedGeneration) {
+        setCompletedGeneration(prev => {
+          if (!prev) return prev
+          return {
+            ...prev,
+            results: [
+              ...prev.results,
+              {
+                id: generationId,
+                imageUrl: resultImageUrl,
+                isRegeneration: true,
+                createdAt: new Date(),
+              },
+            ],
+          }
+        })
+        setPendingRegenerationId(null)
+        setViewState("result")
+        toast.success("Régénération terminée !")
+      } else if (sourceImage) {
+        setCompletedGeneration({
+          originalId: generationId,
+          sourceImage,
+          modelId: formValues.modelId ?? getDefaultModelId(),
+          completedAt: new Date(),
+          prompt: formValues.prompt,
+          results: [
+            {
+              id: generationId,
+              imageUrl: resultImageUrl,
+              isRegeneration: false,
+              createdAt: new Date(),
+            },
+          ],
+        })
+        setViewState("result")
+        toast.success("Génération terminée !")
+      }
     },
     onFailed: () => {
       toast.error("La génération a échoué. Vos crédits ont été remboursés.")
+      setPendingRegenerationId(null)
+      setViewState(completedGeneration ? "result" : "form")
     },
     onTimeout: () => {
       toast.error("La génération a pris trop de temps. Veuillez vérifier vos générations.")
+      setPendingRegenerationId(null)
+      setViewState(completedGeneration ? "result" : "form")
     },
   })
 
@@ -81,13 +187,13 @@ function RouteComponent() {
 
     } as z.input<typeof createGenerationInputSchema>,
     onSubmit: async ({ value }) => {
-      // Validate we have an image
       if (!value.images.length || !value.images[0]?.imageUrl) {
         toast.error("Veuillez uploader une image source")
         return
       }
 
-      setGeneratedImage(null)
+      setCurrentSourceImage(value.images[0].imageUrl)
+      setViewState("generating")
 
       try {
         toast.info("Création de la génération...")
@@ -103,13 +209,12 @@ function RouteComponent() {
         })
 
         toast.success(`Génération lancée ! ${result.cost} crédits utilisés. Solde: ${result.remainingCredits}`)
-
-        // Start polling for generation status
         startPolling(result.generationId)
 
       } catch (error) {
         console.error("Generation error:", error)
         toast.error(error instanceof Error ? error.message : "Erreur lors de la génération")
+        setViewState("form")
       }
     },
     validators: {
@@ -138,17 +243,57 @@ function RouteComponent() {
     form.setFieldValue('aspectRatio', optimal)
   }, [form])
 
-  const handleReset = () => {
-    setGeneratedImage(null)
+  const handleNewGeneration = React.useCallback(() => {
+    setViewState("form")
+    setCompletedGeneration(null)
+    setCurrentSourceImage(null)
+    setPendingRegenerationId(null)
+    setLastUsedPrompt(undefined)
     resetPolling()
+    form.reset()
+  }, [form, resetPolling])
+
+  const handleRegenerate = React.useCallback((prompt?: string) => {
+    if (!completedGeneration) return
+
+    setLastUsedPrompt(prompt)
+    regenerateMutation.mutate({
+      generationId: completedGeneration.originalId,
+      prompt,
+    })
+  }, [completedGeneration, regenerateMutation])
+
+  if (viewState === "generating" && currentSourceImage) {
+    return (
+      <div className="h-[calc(100vh-4rem)] w-full">
+        <GeneratingView 
+          sourceImage={currentSourceImage}
+          estimatedSeconds={45}
+        />
+      </div>
+    )
+  }
+
+  if (viewState === "result" && completedGeneration) {
+    return (
+      <div className="h-[calc(100vh-4rem)] w-full">
+        <GenerationResultView
+          sourceImage={completedGeneration.sourceImage}
+          results={completedGeneration.results}
+          onNewGeneration={handleNewGeneration}
+          onRegenerate={regenerationTimer.canRegenerate ? handleRegenerate : undefined}
+          canRegenerate={regenerationTimer.canRegenerate}
+          remainingTime={regenerationTimer.formattedTime}
+          remainingRegenerations={remainingRegenerations}
+          originalPrompt={lastUsedPrompt ?? completedGeneration.prompt}
+        />
+      </div>
+    )
   }
 
   return (
     <div className="flex h-[calc(100vh-4rem)] w-full bg-background overflow-hidden">
-      {/* Left Panel - Form */}
-      <div
-        className="w-full lg:w-[500px] xl:w-[600px] flex flex-col border-r border-border p-4 sm:p-6 overflow-y-auto scrollbar-hide bg-muted/30"
-      >
+      <div className="w-full lg:w-[500px] xl:w-[600px] flex flex-col border-r border-border p-4 sm:p-6 overflow-y-auto scrollbar-hide bg-muted/30">
         <Card className="mb-8 border-0 bg-transparent shadow-none">
           <CardHeader className="p-0">
             <CardTitle className="flex items-center gap-2">
@@ -169,7 +314,6 @@ function RouteComponent() {
           }}
           className="flex flex-col gap-8 flex-1"
         >
-          {/* Type Selection with Project Selector */}
           <div className="space-y-3">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <Label className="text-sm font-medium">Type de generation</Label>
@@ -194,7 +338,6 @@ function RouteComponent() {
             </form.Field>
           </div>
 
-          {/* Image Upload */}
           <form.Field name="images">
             {(field) => {
               const previewUrl = field.state.value[0]?.imageUrl ?? null
@@ -250,7 +393,6 @@ function RouteComponent() {
             }}
           </form.Subscribe>
 
-          {/* Aspect Ratio */}
           <form.Field name="aspectRatio">
             {(field) => (
               <AspectRatioSelector
@@ -261,7 +403,6 @@ function RouteComponent() {
             )}
           </form.Field>
 
-          {/* Prompt */}
           <form.Subscribe
             selector={(state) => state.values.modelId}
           >
@@ -328,28 +469,50 @@ function RouteComponent() {
         </form>
       </div>
 
-      {/* Right Panel - Preview & Result */}
       <form.Subscribe
         selector={(state) => ({
-          aspectRatio: state.values.aspectRatio,
           previewImage: state.values.images[0]?.imageUrl ?? null
         })}
       >
-        {({ aspectRatio, previewImage }) => (
-          <PreviewPanel
-            previewImage={previewImage}
-            generatedImage={generatedImage}
-            isGenerating={isPolling}
-            onReset={handleReset}
-            aspectRatio={aspectRatio}
-          />
+        {({ previewImage }) => (
+          <div className="flex-1 hidden lg:flex items-center justify-center bg-muted/30">
+            {previewImage ? (
+              <div className="relative max-w-2xl max-h-[70vh] p-8">
+                <img
+                  src={previewImage}
+                  alt="Aperçu de l'image source"
+                  className="w-full h-full object-contain rounded-lg shadow-lg opacity-50"
+                />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="bg-background/90 backdrop-blur-sm rounded-lg px-6 py-3 shadow-lg border">
+                    <p className="text-sm font-medium text-muted-foreground">
+                      Prêt à générer
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="text-center space-y-4 p-8">
+                <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-muted">
+                  <Sparkles className="w-8 h-8 text-muted-foreground" />
+                </div>
+                <div className="space-y-2">
+                  <p className="text-lg font-medium text-muted-foreground">
+                    Aucune image
+                  </p>
+                  <p className="text-sm text-muted-foreground/70 max-w-xs">
+                    Importez une image source pour voir l'aperçu et générer votre rendu
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
         )}
       </form.Subscribe>
     </div>
   )
 }
 
-// Project Combobox Component
 interface ProjectComboboxProps {
   projects: { id: string; name: string }[]
   value: string

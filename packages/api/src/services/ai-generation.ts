@@ -9,7 +9,10 @@ import {
   type ResolutionId,
 } from "@dzrender/config"
 import type { PresetsInput } from "@dzrender/schemas"
+import { createLogger } from "@dzrender/logger"
 import { buildGenerationPrompt } from "./prompt-builder"
+
+const log = createLogger("ai-generation")
 
 export interface GenerationResult {
   imageData: Uint8Array
@@ -109,6 +112,15 @@ export async function generateArchitecturalRender(
 
   const fullPrompt = `${basePrompt}${imageContextPrompt}`
 
+  log.debug({
+    modelId: input.modelId,
+    generationType: input.generationType,
+    aspectRatio: input.aspectRatio,
+    resolution: input.resolution,
+    imageCount: input.sourceImages.length,
+    promptLength: fullPrompt.length,
+  }, "Starting AI generation")
+
   const result = await generateText({
     model,
     abortSignal: AbortSignal.timeout(config.timeoutMs),
@@ -132,8 +144,16 @@ export async function generateArchitecturalRender(
   const imageFile = result.files?.find((f) => f.mediaType.startsWith("image/"))
 
   if (!imageFile) {
+    log.error({ modelId: input.modelId, generationType: input.generationType }, "AI did not generate an image")
     throw new Error(config.noImageGeneratedError)
   }
+
+  log.debug({
+    modelId: input.modelId,
+    mediaType: imageFile.mediaType,
+    inputTokens: result.totalUsage.inputTokens,
+    outputTokens: result.totalUsage.outputTokens,
+  }, "AI generation completed")
 
   return {
     imageData: imageFile.uint8Array,

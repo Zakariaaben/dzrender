@@ -8,6 +8,7 @@ import type {
     InsertGenerationImageInput,
     UpdateGenerationStatusInput,
 } from "@dzrender/schemas"
+import type { GenerationTypeId, AIModelId, ResolutionId, AspectRatioId } from "@dzrender/config"
 
 export const countSourceImagesInProjectQuery = async (
     db: DbOrTx,
@@ -164,9 +165,9 @@ export const claimGenerationForProcessingQuery = async (
 ): Promise<boolean> => {
     const result = await db
         .update(schema.generation)
-        .set({ 
+        .set({
             status: "processing",
-            updatedAt: new Date() 
+            updatedAt: new Date()
         })
         .where(
             and(
@@ -257,7 +258,7 @@ export const insertGenerationMetricsQuery = async (
             attemptNumber: input.attemptNumber,
         })
         .returning()
-    
+
     return result
 }
 
@@ -272,4 +273,82 @@ export const getGenerationMetricsQuery = async (
         where: eq(schema.generationMetrics.generationId, generationId),
         orderBy: [desc(schema.generationMetrics.attemptNumber)],
     })
+}
+
+// ============================================================================
+// Regeneration Queries
+// ============================================================================
+
+export const countRegenerationsQuery = async (
+    db: DbOrTx,
+    originalGenerationId: string
+): Promise<number> => {
+    const [result] = await db
+        .select({ count: count() })
+        .from(schema.generation)
+        .where(eq(schema.generation.regenerationOf, originalGenerationId))
+    return result?.count ?? 0
+}
+
+export const getGenerationWithRegenerationsQuery = async (
+    db: DbOrTx,
+    input: GetGenerationInput & { userId: string }
+) => {
+    return db.query.generation.findFirst({
+        where: and(
+            eq(schema.generation.id, input.id),
+            eq(schema.generation.userId, input.userId)
+        ),
+        with: {
+            images: true,
+            project: {
+                columns: {
+                    id: true,
+                    name: true,
+                },
+            },
+            regenerations: {
+                with: {
+                    images: true,
+                },
+                orderBy: [desc(schema.generation.createdAt)],
+            },
+        },
+    })
+}
+
+export interface InsertRegenerationInput {
+    userId: string
+    projectId?: string
+    regenerationOf: string
+    type: GenerationTypeId
+    modelId: AIModelId
+    resolution: ResolutionId
+    aspectRatio?: AspectRatioId
+    presets?: schema.GenerationPresets
+    prompt?: string
+    cost: number
+}
+
+export const insertRegenerationQuery = async (
+    db: DbOrTx,
+    input: InsertRegenerationInput
+) => {
+    const [result] = await db
+        .insert(schema.generation)
+        .values({
+            userId: input.userId,
+            projectId: input.projectId,
+            regenerationOf: input.regenerationOf,
+            type: input.type,
+            modelId: input.modelId,
+            resolution: input.resolution,
+            aspectRatio: input.aspectRatio,
+            presets: input.presets,
+            prompt: input.prompt,
+            cost: input.cost,
+            status: "pending",
+        })
+        .returning()
+    return result
 }

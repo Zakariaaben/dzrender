@@ -12,20 +12,21 @@ import { DataTableSkeleton } from "@/components/data-table/data-table-skeleton"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { authClient } from "@/lib/auth-client"
+import { useTRPC } from "@/utils/trpc"
+import { useDebouncedCallback } from "@/hooks/use-debounced-callback"
 import { toast } from "sonner"
-import { Search, RefreshCw, Users } from "lucide-react"
+import { Search, RefreshCw, Users, Loader2 } from "lucide-react"
 import { createUsersTableColumns, type UserTableRow } from "./users-table-columns"
 import { UserStatsSheet } from "./user-stats-sheet"
 import { UserCreditsDialog } from "./user-credits-dialog"
 import { UserBanDialog } from "./user-ban-dialog"
 import { useNavigate } from "@tanstack/react-router"
-import { useRouter } from "@tanstack/react-router"
 
 export function UsersDataTable() {
+    const trpc = useTRPC()
     const queryClient = useQueryClient()
     const navigate = useNavigate()
     const { refetch: refetchSession } = authClient.useSession()
-
 
     const [pagination, setPagination] = useState<PaginationState>({
         pageIndex: 0,
@@ -34,39 +35,57 @@ export function UsersDataTable() {
     const [sorting, setSorting] = useState<SortingState>([
         { id: "createdAt", desc: true },
     ])
-    const [search, setSearch] = useState("")
+    const [inputValue, setInputValue] = useState("")
+    const [debouncedSearch, setDebouncedSearch] = useState("")
     const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
 
     const [statsUser, setStatsUser] = useState<UserTableRow | null>(null)
     const [creditsUser, setCreditsUser] = useState<UserTableRow | null>(null)
     const [banUser, setBanUser] = useState<UserTableRow | null>(null)
 
-    const queryKey = ["admin-users", pagination, sorting, search]
+    const debouncedSetSearch = useDebouncedCallback((value: string) => {
+        setDebouncedSearch(value)
+        setPagination((prev) => ({ ...prev, pageIndex: 0 }))
+    }, 300)
 
-    const { data, isLoading, isRefetching, refetch } = useQuery({
-        queryKey,
-        queryFn: async () => {
-            const result = await authClient.admin.listUsers(
-                {
-                    query: {
-                        limit: pagination.pageSize,
-                        offset: pagination.pageIndex * pagination.pageSize,
-                        sortBy: sorting[0]?.id || "createdAt",
-                        sortDirection: sorting[0]?.desc ? "desc" : "asc",
-                        searchValue: search || undefined,
-                        searchField: "email",
-                        searchOperator: "contains",
-                    },
-                },
-                { throw: true }
-            )
-            return result
-        },
+    const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value
+        setInputValue(value)
+        debouncedSetSearch(value)
+    }
+
+    const queryOptions = trpc.users.getAll.queryOptions({
+        page: pagination.pageIndex + 1,
+        perPage: pagination.pageSize,
+        sort: sorting.length > 0 ? sorting : undefined,
+        search: debouncedSearch || undefined,
     })
 
-    const users = useMemo(() => (data?.users as UserTableRow[]) ?? [], [data])
+    const { data, isLoading, isFetching, refetch } = useQuery(queryOptions)
+
+    const users = useMemo(() => {
+        if (!data?.data) return []
+        return data.data.map((user): UserTableRow => ({
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            emailVerified: user.emailVerified,
+            image: user.image,
+            credits: user.credits,
+            role: user.role,
+            banned: user.banned,
+            banReason: user.banReason,
+            banExpires: user.banExpires ? new Date(user.banExpires) : null,
+            isStudent: null,
+            studentVerifiedAt: null,
+            studentExpiresAt: null,
+            createdAt: new Date(user.createdAt),
+            updatedAt: new Date(user.updatedAt),
+        }))
+    }, [data])
+
     const total = data?.total ?? 0
-    const pageCount = Math.ceil(total / pagination.pageSize)
+    const pageCount = data?.pageCount ?? 0
 
     const handleViewStats = (user: UserTableRow) => {
         setStatsUser(user)
@@ -141,21 +160,7 @@ export function UsersDataTable() {
         refetch()
     }
 
-    const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setSearch(e.target.value)
-        setPagination((prev) => ({ ...prev, pageIndex: 0 }))
-    }
-
-    if (isLoading) {
-        return (
-            <DataTableSkeleton
-                columnCount={7}
-                rowCount={10}
-                filterCount={1}
-                withPagination
-            />
-        )
-    }
+    const isRefetching = isFetching && !isLoading
 
     return (
         <div className="space-y-4">
@@ -163,8 +168,8 @@ export function UsersDataTable() {
                 <div className="relative flex-1 max-w-sm">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
-                        placeholder="Rechercher par email..."
-                        value={search}
+                        placeholder="Rechercher par nom ou email..."
+                        value={inputValue}
                         onChange={handleSearchChange}
                         className="pl-9"
                     />
@@ -178,14 +183,31 @@ export function UsersDataTable() {
                         variant="outline"
                         size="icon"
                         onClick={handleRefresh}
-                        disabled={isRefetching}
+                        disabled={isFetching}
                     >
-                        <RefreshCw className={`h-4 w-4 ${isRefetching ? "animate-spin" : ""}`} />
+                        <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
                     </Button>
                 </div>
             </div>
 
-            <DataTable table={table} />
+            {isLoading ? (
+                <DataTableSkeleton
+                    columnCount={7}
+                    rowCount={10}
+                    filterCount={0}
+                    withViewOptions={false}
+                    withPagination
+                />
+            ) : (
+                <div className="relative">
+                    {isRefetching && (
+                        <div className="absolute inset-0 bg-background/50 flex items-center justify-center z-10 rounded-md">
+                            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                        </div>
+                    )}
+                    <DataTable table={table} />
+                </div>
+            )}
 
             <UserStatsSheet
                 user={statsUser}

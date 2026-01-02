@@ -15,10 +15,12 @@ import {
     getStudentVerificationInputSchema,
 } from "@dzrender/schemas"
 import { TRPCError } from "@trpc/server"
+import { createLogger } from "@dzrender/logger"
 import { protectedProcedure, adminProcedure, router } from ".."
 import { deleteUploadThingFiles } from "../services/uploadthing"
 import { notifyStudentOfferRequest } from "@dzrender/config/telegram"
 
+const log = createLogger("students")
 const RESUBMIT_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
 export const studentsRouter = router({
@@ -40,9 +42,12 @@ export const studentsRouter = router({
         .mutation(async ({ ctx, input }) => {
             const userId = ctx.session.user.id
 
+            log.info({ userId, university: input.university }, "Student verification submission started")
+
             const existingRequest = await getLatestStudentVerificationByUserQuery(db, userId)
 
             if (existingRequest?.status === "pending") {
+                log.warn({ userId, existingRequestId: existingRequest.id }, "User has pending verification request")
                 throw new TRPCError({
                     code: "CONFLICT",
                     message: "Vous avez déjà une demande en attente de validation.",
@@ -51,6 +56,7 @@ export const studentsRouter = router({
 
             if (existingRequest?.status === "rejected") {
                 if (!existingRequest.canResubmit) {
+                    log.warn({ userId, existingRequestId: existingRequest.id }, "User cannot resubmit after rejection")
                     throw new TRPCError({
                         code: "FORBIDDEN",
                         message: "Votre demande a été rejetée. Veuillez contacter le support pour plus d'informations.",
@@ -63,6 +69,7 @@ export const studentsRouter = router({
                     const cooldownEndTime = new Date(rejectedAt).getTime() + RESUBMIT_COOLDOWN_MS
                     if (Date.now() < cooldownEndTime) {
                         const hoursRemaining = Math.ceil((cooldownEndTime - Date.now()) / (60 * 60 * 1000))
+                        log.debug({ userId, hoursRemaining }, "User in resubmission cooldown")
                         throw new TRPCError({
                             code: "TOO_MANY_REQUESTS",
                             message: `Veuillez attendre ${hoursRemaining} heure(s) avant de soumettre une nouvelle demande.`,
@@ -73,6 +80,7 @@ export const studentsRouter = router({
 
             const user = await getUserByIdQuery(db, userId)
             if (user?.is_student && user.student_expires_at && user.student_expires_at > new Date()) {
+                log.warn({ userId }, "User already verified as student")
                 throw new TRPCError({
                     code: "CONFLICT",
                     message: "Vous êtes déjà vérifié comme étudiant.",
@@ -84,6 +92,8 @@ export const studentsRouter = router({
                 userId,
             })
 
+            log.info({ userId, requestId: request.id, university: input.university }, "Student verification submitted")
+
             if (user) {
                 notifyStudentOfferRequest({
                     userName: user.name,
@@ -93,7 +103,7 @@ export const studentsRouter = router({
                     university: input.university,
                     fieldOfStudy: input.fieldOfStudy,
                     requestId: request.id,
-                }).catch(err => console.error('[Students] Telegram notification failed:', err))
+                }).catch(err => log.error({ err }, "Telegram notification failed"))
             }
 
             return { success: true, requestId: request.id }
@@ -148,6 +158,7 @@ export const studentsRouter = router({
                     requestId: input.requestId,
                     reviewerId,
                 })
+                log.info({ requestId: input.requestId, reviewerId, userId: request.userId }, "Student verification approved")
             } else {
                 await rejectStudentVerificationQuery(db, {
                     requestId: input.requestId,
@@ -155,6 +166,12 @@ export const studentsRouter = router({
                     rejectionReason: input.rejectionReason!,
                     canResubmit: input.canResubmit ?? false,
                 })
+                log.info({ 
+                    requestId: input.requestId, 
+                    reviewerId, 
+                    userId: request.userId,
+                    canResubmit: input.canResubmit,
+                }, "Student verification rejected")
 
                 const urlsToDelete = [request.certificateUrl, request.studentCardUrl].filter(Boolean)
                 if (urlsToDelete.length > 0) {

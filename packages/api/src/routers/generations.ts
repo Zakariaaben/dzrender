@@ -4,11 +4,14 @@ import {
     getAllGenerationsQuery,
     getGenerationByIdQuery,
     getGenerationWithChildrenQuery,
+    getGenerationWithRegenerationsQuery,
     insertGenerationQuery,
     insertGenerationImageQuery,
     insertTransactionQuery,
     deleteGenerationQuery,
     deductCreditsAtomicQuery,
+    countRegenerationsQuery,
+    insertRegenerationQuery,
 } from "@dzrender/db/queries"
 import {
     getAllGenerationsInputSchema,
@@ -16,23 +19,22 @@ import {
     deleteGenerationInputSchema,
     createSourceInputSchema,
     createGenerationInputSchema,
+    regenerateInputSchema,
 } from "@dzrender/schemas"
-import { calculateGenerationCredits, modelSupportsResolution, getDefaultModelId } from "@dzrender/config"
+import { 
+    calculateGenerationCredits, 
+    modelSupportsResolution, 
+    getDefaultModelId,
+    canRegenerateFree,
+} from "@dzrender/config"
 import { TRPCError } from "@trpc/server"
+import { createLogger } from "@dzrender/logger"
 import { protectedProcedure, router } from ".."
 import { deleteUploadThingFiles } from "../services/uploadthing"
 import { processGeneration } from "../services/generation-processor"
 
 const MAX_SOURCE_IMAGES_PER_PROJECT = 50
-
-function log(message: string, data?: Record<string, unknown>) {
-    const timestamp = new Date().toISOString()
-    if (data) {
-        console.log(`${timestamp} [Generations] ${message}`, JSON.stringify(data))
-    } else {
-        console.log(`${timestamp} [Generations] ${message}`)
-    }
-}
+const log = createLogger("generations")
 
 export const generationsRouter = router({
     getAll: protectedProcedure
@@ -52,6 +54,24 @@ export const generationsRouter = router({
             const generation = await getGenerationByIdQuery(db, {
                 ...input,
 
+                userId: ctx.session.user.id,
+            })
+
+            if (!generation) {
+                throw new TRPCError({
+                    code: "NOT_FOUND",
+                    message: "Génération non trouvée",
+                })
+            }
+
+            return generation
+        }),
+
+    getWithRegenerations: protectedProcedure
+        .input(getGenerationInputSchema)
+        .query(async ({ ctx, input }) => {
+            const generation = await getGenerationWithRegenerationsQuery(db, {
+                ...input,
                 userId: ctx.session.user.id,
             })
 
@@ -112,6 +132,8 @@ export const generationsRouter = router({
                 role: "result",
             })
 
+            log.info({ userId, generationId: generation.id, projectId: input.projectId }, "Source image created")
+
             return generation
         }),
 
@@ -130,13 +152,15 @@ export const generationsRouter = router({
 
             const cost = calculateGenerationCredits(input.modelId, input.resolution, promptLength)
 
-            log("Creating generation", {
+            log.info({
                 userId,
                 type: input.type,
                 modelId: input.modelId,
+                resolution: input.resolution,
+                aspectRatio: input.aspectRatio,
                 cost,
                 imageCount: input.images.length,
-            })
+            }, "Creating generation")
 
             const result = await db.transaction(async (tx) => {
                 const deductResult = await deductCreditsAtomicQuery(tx, {
@@ -145,6 +169,7 @@ export const generationsRouter = router({
                 })
 
                 if (!deductResult.success) {
+                    log.warn({ userId, cost, required: cost }, "Insufficient credits")
                     throw new TRPCError({
                         code: "FORBIDDEN",
                         message: `Crédits insuffisants. Cette génération coûte ${cost} crédits.`,
@@ -191,23 +216,21 @@ export const generationsRouter = router({
                 return { generation, remainingCredits: deductResult.newCredits }
             })
 
-            log("Generation created, starting async processing", {
-                generationId: result.generation.id,
-            })
+            log.info({ generationId: result.generation.id, userId }, "Generation created, starting async processing")
 
             const processingPromise = processGeneration(result.generation.id)
                 .then((processingResult) => {
-                    log("Async processing complete", {
+                    log.info({
                         generationId: result.generation.id,
                         success: processingResult.success,
                         resultUrl: processingResult.resultImageUrl,
-                    })
+                    }, "Async processing complete")
                 })
                 .catch((error) => {
-                    log("Async processing failed", {
+                    log.error({
                         generationId: result.generation.id,
-                        error: error instanceof Error ? error.message : String(error),
-                    })
+                        err: error,
+                    }, "Async processing failed")
                 })
 
             if (ctx.waitUntil) {
@@ -278,15 +301,134 @@ export const generationsRouter = router({
             if (imageUrls.length > 0) {
                 const deleteResult = await deleteUploadThingFiles(imageUrls)
                 if (!deleteResult.success) {
-                    console.warn(
-                        "[Generations] Some files could not be deleted from storage:",
-                        deleteResult.failedUrls
-                    )
+                    log.warn({ generationId: input.id, failedUrls: deleteResult.failedUrls }, "Some files could not be deleted from storage")
                 }
             }
 
             await deleteGenerationQuery(db, input.id)
 
+            log.info({ generationId: input.id, userId }, "Generation deleted")
+
             return { success: true }
+        }),
+
+    regenerate: protectedProcedure
+        .input(regenerateInputSchema)
+        .mutation(async ({ ctx, input }) => {
+            const userId = ctx.session.user.id
+
+            const original = await getGenerationByIdQuery(db, {
+                id: input.generationId,
+                userId,
+            })
+
+            if (!original) {
+                throw new TRPCError({
+                    code: "NOT_FOUND",
+                    message: "Génération originale non trouvée",
+                })
+            }
+
+            if (original.status !== "completed") {
+                throw new TRPCError({
+                    code: "BAD_REQUEST",
+                    message: "Seules les générations terminées peuvent être régénérées",
+                })
+            }
+
+            if (original.regenerationOf) {
+                throw new TRPCError({
+                    code: "BAD_REQUEST",
+                    message: "Impossible de régénérer à partir d'une régénération. Utilisez la génération originale.",
+                })
+            }
+
+            const regenerationCount = await countRegenerationsQuery(db, original.id)
+
+            const eligibility = canRegenerateFree(
+                original.modelId,
+                original.updatedAt,
+                regenerationCount
+            )
+
+            if (!eligibility.canRegenerate) {
+                log.debug({ userId, originalId: original.id, reason: eligibility.reason }, "Regeneration not eligible")
+                throw new TRPCError({
+                    code: "FORBIDDEN",
+                    message: eligibility.reason ?? "Régénération gratuite non disponible",
+                })
+            }
+
+            log.info({
+                userId,
+                originalId: original.id,
+                regenerationCount,
+                remainingSeconds: eligibility.remainingSeconds,
+            }, "Creating free regeneration")
+
+            const result = await db.transaction(async (tx) => {
+                const regeneration = await insertRegenerationQuery(tx, {
+                    userId,
+                    projectId: original.projectId ?? undefined,
+                    regenerationOf: original.id,
+                    type: original.type,
+                    modelId: original.modelId,
+                    resolution: original.resolution,
+                    aspectRatio: original.aspectRatio ?? undefined,
+                    presets: original.presets ?? undefined,
+                    prompt: input.prompt ?? original.prompt ?? undefined,
+                    cost: 0,
+                })
+
+                if (!regeneration) {
+                    throw new TRPCError({
+                        code: "INTERNAL_SERVER_ERROR",
+                        message: "Failed to create regeneration",
+                    })
+                }
+
+                const sourceImages = original.images.filter((img) => img.role === "source")
+                for (const image of sourceImages) {
+                    await insertGenerationImageQuery(tx, {
+                        generationId: regeneration.id,
+                        imageUrl: image.imageUrl,
+                        role: image.role,
+                        description: image.description ?? undefined,
+                    })
+                }
+
+                return { regeneration }
+            })
+
+            log.info({
+                regenerationId: result.regeneration.id,
+                originalId: original.id,
+                userId,
+            }, "Regeneration created, starting async processing")
+
+            const processingPromise = processGeneration(result.regeneration.id)
+                .then((processingResult) => {
+                    log.info({
+                        regenerationId: result.regeneration.id,
+                        success: processingResult.success,
+                    }, "Regeneration processing complete")
+                })
+                .catch((error) => {
+                    log.error({
+                        regenerationId: result.regeneration.id,
+                        err: error,
+                    }, "Regeneration processing failed")
+                })
+
+            if (ctx.waitUntil) {
+                ctx.waitUntil(processingPromise)
+            }
+
+            return {
+                success: true,
+                generationId: result.regeneration.id,
+                cost: 0,
+                remainingSeconds: eligibility.remainingSeconds,
+            }
         }),
 })

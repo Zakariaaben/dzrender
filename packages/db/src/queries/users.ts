@@ -1,4 +1,4 @@
-import { eq, sql, gte, and, count, sum } from "drizzle-orm"
+import { eq, sql, gte, and, count, sum, desc, asc, or, ilike, inArray } from "drizzle-orm"
 import type { DbOrTx } from ".."
 import * as schema from "../schema"
 import type { UserStats } from "@dzrender/schemas"
@@ -128,4 +128,105 @@ export const adjustUserCreditsQuery = async (
         .returning({ credits: schema.user.credits })
 
     return result?.credits ?? 0
+}
+
+export interface GetUsersTableInput {
+    page: number
+    perPage: number
+    sort?: { id: string; desc: boolean }[]
+    search?: string
+    filters?: { id: string; value: string | string[] }[]
+}
+
+export const getUsersTableQuery = async (
+    db: DbOrTx,
+    input: GetUsersTableInput
+) => {
+    const { page, perPage, sort, search, filters } = input
+    const conditions: ReturnType<typeof eq>[] = []
+
+    if (search && search.trim()) {
+        const searchTerm = `%${search.trim()}%`
+        conditions.push(
+            or(
+                ilike(schema.user.name, searchTerm),
+                ilike(schema.user.email, searchTerm)
+            )!
+        )
+    }
+
+    if (filters) {
+        for (const filter of filters) {
+            if (filter.id === "role" && filter.value) {
+                const values = Array.isArray(filter.value) ? filter.value : [filter.value]
+                if (values.length > 0) {
+                    conditions.push(inArray(schema.user.role, values))
+                }
+            }
+            if (filter.id === "banned" && filter.value) {
+                const value = Array.isArray(filter.value) ? filter.value[0] : filter.value
+                conditions.push(eq(schema.user.banned, value === "true"))
+            }
+        }
+    }
+
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined
+
+    const countResult = await db
+        .select({ count: sql<number>`count(*)::int` })
+        .from(schema.user)
+        .where(whereClause)
+
+    const total = countResult[0]?.count ?? 0
+    const pageCount = Math.ceil(total / perPage)
+
+    let orderBy: ReturnType<typeof desc>[] = [desc(schema.user.createdAt)]
+
+    if (sort && sort.length > 0) {
+        orderBy = sort.map((s) => {
+            const column = getUserColumn(s.id)
+            return s.desc ? desc(column) : asc(column)
+        })
+    }
+
+    const data = await db
+        .select({
+            id: schema.user.id,
+            name: schema.user.name,
+            email: schema.user.email,
+            emailVerified: schema.user.emailVerified,
+            image: schema.user.image,
+            credits: schema.user.credits,
+            role: schema.user.role,
+            banned: schema.user.banned,
+            banReason: schema.user.banReason,
+            banExpires: schema.user.banExpires,
+            createdAt: schema.user.createdAt,
+            updatedAt: schema.user.updatedAt,
+        })
+        .from(schema.user)
+        .where(whereClause)
+        .orderBy(...orderBy)
+        .offset((page - 1) * perPage)
+        .limit(perPage)
+
+    return { data, pageCount, total }
+}
+
+function getUserColumn(id: string) {
+    switch (id) {
+        case "name":
+            return schema.user.name
+        case "email":
+            return schema.user.email
+        case "credits":
+            return schema.user.credits
+        case "role":
+            return schema.user.role
+        case "banned":
+            return schema.user.banned
+        case "createdAt":
+        default:
+            return schema.user.createdAt
+    }
 }

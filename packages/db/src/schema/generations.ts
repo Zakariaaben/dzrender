@@ -32,6 +32,10 @@ export const generation = pgTable("generation", {
         .references(() => project.id, { onDelete: "cascade" }),
     parentId: uuid("parent_id").references((): PgColumn => generation.id, { onDelete: "set null" }),
 
+    // Regeneration tracking (free regenerations within time window)
+    regenerationOf: uuid("regeneration_of").references((): PgColumn => generation.id, { onDelete: "set null" }),
+    regenerationMode: text("regeneration_mode"),
+
     // Generation config
     type: text("type").notNull().$type<GenerationTypeId>(),
     modelId: text("model_id").notNull().$type<AIModelId>(),
@@ -52,6 +56,7 @@ export const generation = pgTable("generation", {
     index("idx_generation_project").on(table.projectId),
     index("idx_generation_status").on(table.status),
     index("idx_generation_parent").on(table.parentId),
+    index("idx_generation_regeneration_of").on(table.regenerationOf),
 ]);
 
 // ============================================================================
@@ -130,6 +135,14 @@ export const generationRelations = relations(generation, ({ one, many }) => ({
     }),
     children: many(generation, {
         relationName: "generation_history",
+    }),
+    originalGeneration: one(generation, {
+        fields: [generation.regenerationOf],
+        references: [generation.id],
+        relationName: "regenerations",
+    }),
+    regenerations: many(generation, {
+        relationName: "regenerations",
     }),
     images: many(generationImage),
     metrics: many(generationMetrics),

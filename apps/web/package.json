@@ -15,6 +15,7 @@
     "@dzrender/auth": "workspace:*",
     "@dzrender/common": "workspace:*",
     "@dzrender/db": "workspace:*",
+    "@dzrender/logger": "workspace:*",
     "@dzrender/schemas": "workspace:*",
     "@fontsource-variable/jetbrains-mono": "^5.2.8",
     "@hookform/resolvers": "^5.2.2",

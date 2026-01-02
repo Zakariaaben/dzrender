@@ -40,3 +40,18 @@ export type UserStats = {
     lastGenerationAt: Date | null
     lastPurchaseAt: Date | null
 }
+
+export const getUsersTableInputSchema = z.object({
+    page: z.number().int().min(1).default(1),
+    perPage: z.number().int().min(1).max(100).default(10),
+    sort: z.array(z.object({
+        id: z.string(),
+        desc: z.boolean(),
+    })).optional(),
+    search: z.string().optional(),
+    filters: z.array(z.object({
+        id: z.string(),
+        value: z.union([z.string(), z.array(z.string())]),
+    })).optional(),
+})
+export type GetUsersTableInput = z.infer<typeof getUsersTableInputSchema>

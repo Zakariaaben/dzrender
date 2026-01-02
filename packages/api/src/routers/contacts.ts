@@ -12,9 +12,11 @@ import {
 	updateContactStatusInputSchema,
 } from "@dzrender/schemas";
 import { TRPCError } from "@trpc/server";
+import { createLogger } from "@dzrender/logger";
 import { publicProcedure, adminProcedure, router } from "..";
 import { notifyNewContact } from "@dzrender/config/telegram";
 
+const log = createLogger("contacts");
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 5;
 const ipRequestMap = new Map<string, number[]>();
@@ -57,6 +59,7 @@ export const contactsRouter = router({
 			const clientIp = ctx.clientIp ?? "unknown";
 
 			if (!checkRateLimit(clientIp)) {
+				log.warn({ clientIp }, "Contact rate limit exceeded");
 				throw new TRPCError({
 					code: "TOO_MANY_REQUESTS",
 					message:
@@ -71,12 +74,14 @@ export const contactsRouter = router({
 				message: input.message,
 			});
 
+			log.info({ contactId: contact.id, subject: input.subject }, "New contact message received");
+
 			notifyNewContact({
 				name: input.name,
 				email: input.email,
 				subject: input.subject,
 				message: input.message,
-			}).catch(err => console.error('[Contacts] Telegram notification failed:', err))
+			}).catch(err => log.error({ err }, "Telegram notification failed"));
 
 			return {
 				success: true,
@@ -133,6 +138,8 @@ export const contactsRouter = router({
 					message: "Message non trouvé",
 				});
 			}
+
+			log.info({ contactId: input.contactId, status: input.status }, "Contact status updated");
 
 			return { success: true };
 		}),

@@ -25,6 +25,7 @@
     "@dzrender/auth": "workspace:*",
     "@dzrender/common": "workspace:*",
     "@dzrender/db": "workspace:*",
+    "@dzrender/logger": "workspace:*",
     "@dzrender/schemas": "workspace:*",
     "@trpc/client": "catalog:",
     "@trpc/server": "catalog:",
