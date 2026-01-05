@@ -43,9 +43,11 @@ export interface AIGenerationConfig {
 
 const DEFAULT_CONFIG: AIGenerationConfig = {
   buildImageContextPrompt: (count) =>
-    `\n\nYou are provided with ${count} images.
-   The first image is the main source image to transform. 
-   Additional images are reference images for style or context.`,
+    `\n\n### IMAGE CONTEXT:
+You are provided with ${count} images.
+- IMAGE 1 (First): This is the MAIN SOURCE image. You MUST transform this image.
+- OTHER IMAGES: These are REFERENCE images for style, materials, or lighting ONLY.
+CRITICAL: Do NOT transform the reference images. Only transform IMAGE 1.`,
   noImageGeneratedError:
     "AI did not generate an image. Please try again with different parameters.",
   timeoutMs: 120_000,
@@ -107,17 +109,16 @@ export async function generateArchitecturalRender(
     return 0
   })
 
-  const imageContents = sortedImages.map((img) => ({
-    type: "image" as const,
-    image: new URL(img.imageUrl),
-  }))
-
   const imageContextPrompt =
     sortedImages.length > 1
       ? config.buildImageContextPrompt(sortedImages.length)
       : ""
 
-  const fullPrompt = `${basePrompt}${imageContextPrompt}`
+  const mappingInstruction = sortedImages.length > 1
+    ? "\n\nIMPORTANT: When the instructions below refer to 'the provided image', 'the source', or 'the plan', they are referring EXCLUSIVELY to IMAGE 1."
+    : ""
+
+  const fullPrompt = `${imageContextPrompt}${mappingInstruction}\n\n${basePrompt}`
 
   log.debug({
     modelId: input.modelId,
@@ -138,13 +139,18 @@ export async function generateArchitecturalRender(
       {
         role: "user",
         content: [
-          { type: "text", text: fullPrompt },
-
-          ...imageContents,
+          { type: "text", text: "I am providing you with images for an architectural rendering task. Please follow the instructions carefully." },
+          ...sortedImages.flatMap((img, index) => [
+            {
+              type: "text" as const,
+              text: `\n\n### IMAGE ${index + 1} (${img.role === 'source' ? 'MAIN SOURCE' : 'REFERENCE'}):`
+            },
+            { type: "image" as const, image: new URL(img.imageUrl) }
+          ]),
+          { type: "text", text: `\n\n### INSTRUCTIONS:\n${fullPrompt}` },
         ]
       },
     ],
-
   })
 
 

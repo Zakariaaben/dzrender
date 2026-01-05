@@ -12,7 +12,11 @@ const modelId = (process.env.GOOGLE_MODEL || AI_MODEL_IDS.GEMINI_3_PRO_IMAGE_PRE
 
 const TEST_CONFIG: AIGenerationConfig = {
     buildImageContextPrompt: (count) =>
-        `\n\nYou are provided with ${count} images. The first image is the main source image to transform. Additional images are reference images for style or context.`,
+        `\n\n### IMAGE CONTEXT:
+You are provided with ${count} images.
+- IMAGE 1 (First): This is the MAIN SOURCE image. You MUST transform this image.
+- OTHER IMAGES: These are REFERENCE images for style, materials, or lighting ONLY.
+CRITICAL: Do NOT transform the reference images. Only transform IMAGE 1.`,
     noImageGeneratedError:
         "AI did not generate an image. Please try again with different parameters.",
     timeoutMs: 180_000,
