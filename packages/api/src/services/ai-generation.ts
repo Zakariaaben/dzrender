@@ -100,14 +100,21 @@ export async function generateArchitecturalRender(
   const aspectRatio = mapAspectRatio(input.aspectRatio)
   const googleOptions = buildGoogleProviderOptions(input.modelId, aspectRatio, input.resolution)
 
-  const imageContents = input.sourceImages.map((img) => ({
+  // Ensure the "source" image is always first, as the prompt expects it
+  const sortedImages = [...input.sourceImages].sort((a, b) => {
+    if (a.role === "source" && b.role !== "source") return -1
+    if (a.role !== "source" && b.role === "source") return 1
+    return 0
+  })
+
+  const imageContents = sortedImages.map((img) => ({
     type: "image" as const,
     image: new URL(img.imageUrl),
   }))
 
   const imageContextPrompt =
-    input.sourceImages.length > 1
-      ? config.buildImageContextPrompt(input.sourceImages.length)
+    sortedImages.length > 1
+      ? config.buildImageContextPrompt(sortedImages.length)
       : ""
 
   const fullPrompt = `${basePrompt}${imageContextPrompt}`
@@ -117,7 +124,7 @@ export async function generateArchitecturalRender(
     generationType: input.generationType,
     aspectRatio: input.aspectRatio,
     resolution: input.resolution,
-    imageCount: input.sourceImages.length,
+    imageCount: sortedImages.length,
     promptLength: fullPrompt.length,
   }, "Starting AI generation")
 
