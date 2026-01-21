@@ -15,7 +15,7 @@
 
 export const AI_MODEL_IDS = {
     GEMINI_3_PRO_IMAGE_PREVIEW: "gemini-3-pro-image-preview",
-    GEMINI_2_5_FLASH_IMAGE_PREVIEW: "gemini-2.5-flash-image-preview",
+    GEMINI_2_5_FLASH_IMAGE_PREVIEW: "gemini-2.5-flash-image",
 } as const
 
 export type AIModelId = (typeof AI_MODEL_IDS)[keyof typeof AI_MODEL_IDS]
